@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.system.SUserMenuInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.renhang.iot.project.entity.system.SUserMenuInfo">
+        <id column="id" property="id" />
+        <result column="menu_id" property="menuId" />
+        <result column="user_id" property="userId" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        id, menu_id, user_id
+    </sql>
+    <!-- 查询总记录 -->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam" resultType="java.lang.Long">
+       SELECT COUNT(*) FROM s_user_menu_info a
+       left join s_menu_info m on(a.menu_id=m.id)
+        <where>
+            <if test="condition.menuId != null and condition.menuId != ''">
+                and a.menu_id = #{condition.menuId}
+            </if>
+            <if test="condition.userId != null and condition.userId != ''">
+                and a.user_id = #{condition.userId}
+            </if>
+            <if test="condition.pid != null and condition.pid != ''">
+                and m.pid = #{condition.pid}
+            </if>
+        </where>
+    </select>
+
+    <!-- 查询列表信息 -->
+    <select id="getUserMenuInfoInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.system.SMenuInfo">
+       SELECT m.* FROM s_user_menu_info a
+       left join s_menu_info m on(a.menu_id=m.id)
+        <where>
+           <if test="condition.menuId != null and condition.menuId != ''">
+                and a.menu_id = #{condition.menuId}
+            </if>
+            <if test="condition.userId != null and condition.userId != ''">
+                and a.user_id = #{condition.userId}
+            </if>
+            <if test="condition.pid != null and condition.pid != ''">
+                and m.pid = #{condition.pid}
+            </if>
+        </where>
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    
+    
+     <!-- 删除用户菜单 -->
+    <delete id="deleteUserMenuInfo" parameterType="com.renhang.iot.project.entity.param.RelateInfoDeleteParam">
+     	delete from s_user_menu_info where  user_id= #{userId}
+    </delete>
+    
+
+</mapper>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+    <div th:fragment="head">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+        <meta http-equiv="Cache-Control" content="no-siteapp"/>
+        <meta name="renderer" content="webkit">
+        <meta name="apple-mobile-web-app-capable" content="yes"/>
+        <meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+        <title>政法委统一门户管理平台</title>
+        <meta name="keywords" content=""/>
+        <meta name="description" content=""/>
+        <!-- import CSS -->
+        <link rel="stylesheet" th:href="@{/css/elementui-index.css}">  
+        <link rel="stylesheet" th:href="@{/css/style.css}">
+        <link rel="stylesheet" th:href="@{/css/responsive.css}">
+        <link rel="stylesheet" th:href="@{/css/customize.css}">
+    </div>
+
+    <div th:fragment="commonjs">
+        <script th:src="@{/js/moment.min.js}"></script>
+        <script th:src="@{/js/zh-cn.js}"></script>
+        <script th:src="@{/js/vue.js}"></script>
+        <script th:src="@{/js/index.js}"></script>
+        <script th:src="@{/js/axios.min.js}"></script> 
+        
+        <script th:src="@{/js/echarts.min.js}"></script>
+        <script th:src="@{/js/autocustom.js}"></script>
+        <script th:src="@{/js/warterMarkJS.js}"></script>
+        <script th:src="@{/js/customize.js}"></script>
+        <script th:src="@{/js/datav.map.vue.js}"></script>
+        <script th:src="@{/js/datav.min.vue.js}"></script>
+        <script th:src="@{/js/jquery.min.js}"></script>
+        <script th:src="@{/js/config.js}"></script>
+		<script th:src="@{/js/iconfont/iconfont.js}"></script>
+		<script th:src="@{/js/xlsx.full.min.js}"></script>
+		
+		
+    </div>
+
+</body>
+
+</html>

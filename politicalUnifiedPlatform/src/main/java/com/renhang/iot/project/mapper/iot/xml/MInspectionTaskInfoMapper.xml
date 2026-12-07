@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.iot.MInspectionTaskInfoMapper">
+
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        r.id, r.plan_id, r.task_no, r.task_name, r.device_id, r.device_name, 
+        r.device_code, r.location_name, r.longitude, r.latitude, r.expect_time, 
+        r.actual_time, r.handler_person_name, r.handler_person_id,r.handler_dept, r.priority, r.status, 
+        r.inspect_result, r.inspect_photos, r.fault_id, r.remark, r.create_time, 
+        r.complete_time
+    </sql>
+    
+     <!--获取列表-->
+    <select id="getInspectionTaskInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.iot.MInspectionTaskInfo">
+        SELECT <include refid="Base_Column_List"/> ,m.plan_name as planName FROM m_inspection_task_info r
+        left join m_inspection_plan_info m on(r.plan_id=m.id)
+        <where>
+            <if test="condition.taskName != null and condition.taskName != ''">
+                and r.task_name like '%'||#{condition.taskName}||'%' 
+            </if>
+            <if test="condition.deviceName != null and condition.deviceName != ''">
+                and r.device_name like '%'||#{condition.deviceName}||'%' 
+            </if>
+            <if test="condition.taskNo != null and condition.taskNo != ''">
+                and r.task_no = #{condition.taskNo}
+            </if>
+            <if test="condition.deviceCode != null and condition.deviceCode != ''">
+                and r.device_code = #{condition.deviceCode}
+            </if>
+            <if test="condition.planId != null and condition.planId != ''">
+                and r.plan_id = #{condition.planId}
+            </if>
+             <if test="condition.handlerPersonId != null and condition.handlerPersonId != ''">
+                and r.handler_person_id = #{condition.handlerPersonId}
+            </if>
+            <if test="condition.handlerPersonName != null and condition.handlerPersonName != ''">
+                and r.handler_person_name like '%'||#{condition.handlerPersonName}||'%' 
+            </if>
+            
+            
+            
+            <if test="condition.status != null and condition.status != ''">
+                and r.status = #{condition.status}
+            </if>
+            <if test="condition.statusing == 'statusing'">
+                and r.status in('00','01')
+            </if>
+            
+            <if test="condition.expectStartDate != null and condition.expectStartDate != ''">
+                and r.expect_time >= #{condition.expectStartDate}
+            </if>
+            <if test="condition.expectEndDate != null and condition.expectEndDate != ''">
+                and r.expect_time &lt;= #{condition.expectEndDate}
+            </if>
+            
+            
+        </where>
+        order by r.create_time desc
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    <!--获取列表总记录数-->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam"
+            resultType="java.lang.Long">
+        select count(*) from m_inspection_task_info r
+        <where>
+            <if test="condition.taskName != null and condition.taskName != ''">
+                and r.task_name like '%'||#{condition.taskName}||'%' 
+            </if>
+            <if test="condition.deviceName != null and condition.deviceName != ''">
+                and r.device_name like '%'||#{condition.deviceName}||'%' 
+            </if>
+            <if test="condition.taskNo != null and condition.taskNo != ''">
+                and r.task_no = #{condition.taskNo}
+            </if>
+            <if test="condition.deviceCode != null and condition.deviceCode != ''">
+                and r.device_code = #{condition.deviceCode}
+            </if>
+             <if test="condition.planId != null and condition.planId != ''">
+                and r.plan_id = #{condition.planId}
+            </if>
+             <if test="condition.handlerPersonId != null and condition.handlerPersonId != ''">
+                and r.handler_person_id = #{condition.handlerPersonId}
+            </if>
+            <if test="condition.handlerPersonName != null and condition.handlerPersonName != ''">
+                and r.handler_person_name like '%'||#{condition.handlerPersonName}||'%' 
+            </if>
+            <if test="condition.status != null and condition.status != ''">
+                and r.status = #{condition.status}
+            </if>
+        </where>
+    </select>
+    
+    <!--统计任务各个状态总记录数-->
+    <select id="countTaskStatistic" parameterType="com.renhang.iot.project.entity.param.QueryParam"
+            resultType="com.renhang.iot.project.entity.vo.TaskNameCountVo">
+        select r.status as key,count(1) as count from m_inspection_task_info r 
+        <where>
+            <if test="condition.taskName != null and condition.taskName != ''">
+                and r.task_name like '%'||#{condition.taskName}||'%' 
+            </if>
+            <if test="condition.deviceName != null and condition.deviceName != ''">
+                and r.device_name like '%'||#{condition.deviceName}||'%' 
+            </if>
+            <if test="condition.taskNo != null and condition.taskNo != ''">
+                and r.task_no = #{condition.taskNo}
+            </if>
+            <if test="condition.deviceCode != null and condition.deviceCode != ''">
+                and r.device_code = #{condition.deviceCode}
+            </if>
+             <if test="condition.planId != null and condition.planId != ''">
+                and r.plan_id = #{condition.planId}
+            </if>
+             <if test="condition.handlerPersonId != null and condition.handlerPersonId != ''">
+                and r.handler_person_id = #{condition.handlerPersonId}
+            </if>
+            <if test="condition.handlerPersonName != null and condition.handlerPersonName != ''">
+                and r.handler_person_name like '%'||#{condition.handlerPersonName}||'%' 
+            </if>
+            <if test="condition.status != null and condition.status != ''">
+                and r.status = #{condition.status}
+            </if>
+        </where>
+        group by r.status
+        order by r.status
+    </select>
+    
+    
+
+</mapper>

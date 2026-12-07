@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.iot.MDeviceFaultInfoMapper">
+
+
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        r.FAULT_ID, r.DEVICE_ID, r.FAULT_TYPE, r.FAULT_DESC, r.FAULT_LEVEL, r.OCCUR_TIME, 
+        r.REPORT_USER_ID,r.REPORT_USER_NAME, r.REPORT_TIME, r.PROCESS_USER, 
+        r.PROCESS_TIME, r.PROCESS_RESULT, r.STATUS, r.CREATE_TIME,r.event_id
+    </sql>
+    
+    <!--获取列表-->
+    <select id="getDeviceFaultInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.iot.MDeviceFaultInfo">
+        SELECT <include refid="Base_Column_List"/>,
+        d.device_code as deviceCode,d.nick_name as nickName,d.IP_ADDRESS as ipAddress,d.device_status as deviceStatus
+        FROM M_DEVICE_FAULT_INFO r
+        left join m_device_info d on(r.DEVICE_ID=d.device_id)
+        left join s_user_device_info u on(u.device_code=d.device_code)
+        <where>
+        	 <if test="condition.nickName != null and condition.nickName != ''">
+                and d.nick_name like '%'||#{condition.nickName}||'%' 
+            </if>
+            <if test="condition.deviceId != null and condition.deviceId != ''">
+                and r.DEVICE_ID = #{condition.deviceId}
+            </if>
+            <if test="condition.faultType != null and condition.faultType != ''">
+                and r.FAULT_TYPE = #{condition.faultType}
+            </if>
+            <if test="condition.faultLevel != null and condition.faultLevel != ''">
+                and r.FAULT_LEVEL = #{condition.faultLevel}
+            </if>
+            <if test="condition.status != null and condition.status != ''">
+                and r.STATUS = #{condition.status}
+            </if>
+            <if test="condition.userId != null and condition.userId != ''">
+                and u.user_id = #{condition.userId}
+            </if>
+            <if test="condition.reportUserId != null and condition.reportUserId != ''">
+                and r.report_user_id = #{condition.reportUserId}
+            </if>
+        </where>
+        order by r.CREATE_TIME desc
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    <!--获取列表总记录数-->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam"
+            resultType="java.lang.Long">
+        select count(*) from M_DEVICE_FAULT_INFO r
+        left join m_device_info d on(r.DEVICE_ID=d.device_id)
+        left join s_user_device_info u on(u.device_code=d.device_code)
+        <where>
+        	<if test="condition.nickName != null and condition.nickName != ''">
+                and d.nick_name like '%'||#{condition.nickName}||'%' 
+            </if>
+            <if test="condition.deviceId != null and condition.deviceId != ''">
+                and r.DEVICE_ID = #{condition.deviceId}
+            </if>
+            <if test="condition.faultType != null and condition.faultType != ''">
+                and r.FAULT_TYPE = #{condition.faultType}
+            </if>
+            <if test="condition.faultLevel != null and condition.faultLevel != ''">
+                and r.FAULT_LEVEL = #{condition.faultLevel}
+            </if>
+            <if test="condition.status != null and condition.status != ''">
+                and r.STATUS = #{condition.status}
+            </if>
+            <if test="condition.userId != null and condition.userId != ''">
+                and u.user_id = #{condition.userId}
+            </if>
+            <if test="condition.reportUserId != null and condition.reportUserId != ''">
+                and r.report_user_id = #{condition.reportUserId}
+            </if>
+        </where>
+    </select>
+    
+    
+    
+
+</mapper>

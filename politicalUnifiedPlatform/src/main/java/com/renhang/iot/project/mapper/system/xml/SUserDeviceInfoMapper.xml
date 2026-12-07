@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.system.SUserDeviceInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.renhang.iot.project.entity.system.SUserDeviceInfo">
+        <id column="ID" property="id" />
+        <result column="DEVICE_CODE" property="deviceCode" />
+        <result column="USER_ID" property="userId" />
+        <result column="TYPE" property="type" />
+        <result column="SUB_TYPE" property="subType" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        a.ID, a.DEVICE_CODE, a.USER_ID, a.TYPE, a.SUB_TYPE
+    </sql>
+
+
+ 
+    
+     <!--删除用户设备-->
+    <delete id="deleteUserDeviceInfo" parameterType="com.renhang.iot.project.entity.system.SUserDeviceInfo">
+    	delete from S_USER_DEVICE_INFO u where u.user_id = #{userId} and u.DEVICE_CODE=#{deviceCode}
+    </delete>
+    
+    
+
+</mapper>

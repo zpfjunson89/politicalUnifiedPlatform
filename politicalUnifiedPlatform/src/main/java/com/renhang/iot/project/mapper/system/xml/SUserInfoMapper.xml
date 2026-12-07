@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.system.SUserInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.renhang.iot.project.entity.system.SUserInfo">
+        <id column="id" property="id" />
+        <result column="auth_user_id" property="authUserId" />
+        <result column="ACCOUNT" property="account" />
+        <result column="user_name" property="userName" />
+        <result column="PASSWORD" property="password" />
+        <result column="gender" property="gender" />
+        <result column="mobile" property="mobile" />
+        <result column="email" property="email" />
+        <result column="avatar" property="avatar" />
+        <result column="department_id" property="departmentId" />
+        <result column="position" property="position" />
+        <result column="user_type" property="userType" />
+        <result column="status" property="status" />
+        <result column="last_login_time" property="lastLoginTime" />
+        <result column="last_login_ip" property="lastLoginIp" />
+        <result column="login_fail_count" property="loginFailCount" />
+        <result column="sign_data_content" property="signDataContent" />
+        <result column="is_deleted" property="isDeleted" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="create_by" property="createBy" />
+        <result column="update_by" property="updateBy" />
+        <result column="remark" property="remark" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        a.id, a.auth_user_id, a.account, a.user_name, a.PASSWORD, a.gender, a.mobile, a.email, a.avatar, 
+        a.department_id, a.position, a.user_type, a.status, a.last_login_time, a.last_login_ip, a.login_fail_count, 
+        a.sign_data_content, a.is_deleted, a.create_time, a.update_time, a.create_by, a.update_by, a.remark, 
+        a.role_sign_data_content, a.menu_sign_data_content,a.notify_way,a.open_id
+    </sql>
+    
+      
+    <!-- 查询总数 -->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam" resultType="java.lang.Long">
+       SELECT COUNT(*) FROM S_USER_INFO a
+       left join S_DEPARTMENT_INFO d on(a.department_id=d.id)
+        <where>
+             <if test="condition.userName != null and condition.userName != ''">
+                and a.user_name like '%'||#{condition.userName}||'%' 
+            </if>
+            <if test="condition.account != null and condition.account != ''">
+                and a.account = #{condition.account}
+            </if>
+            <if test="condition.deptId != null and condition.deptId != ''">
+                and a.department_id = #{condition.deptId}
+            </if>
+            <if test="condition.signDataContentNull == 'isnotnull'">
+                and a.sign_data_content is not null
+            </if>
+            <if test="condition.status != null and condition.status != ''">
+                and a.status = #{condition.status}
+            </if>
+            <if test="condition.userType != null and condition.userType != ''">
+                and a.user_type = #{condition.userType}
+            </if>
+            <if test="condition.isDeleted != null and condition.isDeleted != ''">
+                and a.is_deleted = #{condition.isDeleted}
+            </if>
+        </where>
+    </select>
+
+    <!-- 查询列表 -->
+    <select id="getUserInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.system.SUserInfo">
+       SELECT <include refid="Base_Column_List"/> ,d.name as deptName FROM S_USER_INFO a
+       left join S_DEPARTMENT_INFO d on(a.department_id=d.id)
+        <where>
+           <if test="condition.userName != null and condition.userName != ''">
+                and a.user_name like '%'||#{condition.userName}||'%' 
+            </if>
+            <if test="condition.account != null and condition.account != ''">
+                and a.ACCOUNT = #{condition.account}
+            </if>
+            <if test="condition.deptId != null and condition.deptId != ''">
+                and a.department_id = #{condition.deptId}
+            </if>
+            <if test="condition.signDataContentNull == 'isnotnull'">
+                and a.sign_data_content is not null
+            </if>
+            <if test="condition.status != null and condition.status != ''">
+                and a.status = #{condition.status}
+            </if>
+            <if test="condition.userType != null and condition.userType != ''">
+                and a.user_type = #{condition.userType}
+            </if>
+            <if test="condition.isDeleted != null and condition.isDeleted != ''">
+                and a.is_deleted = #{condition.isDeleted}
+            </if>
+            
+        </where>
+        ORDER BY a.last_login_time DESC NULLS LAST
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    
+    
+    <!-- 通过角色code查询用户列表 -->
+    <select id="getUserInfoListByCode" parameterType="String" 
+    resultType="com.renhang.iot.project.entity.system.SUserInfo">
+       SELECT <include refid="Base_Column_List"/>  FROM S_USER_INFO a
+       left join S_USER_ROLE_INFO b on(b.user_id=a.id)
+       left join S_ROLE_INFO r on(r.id=b.role_id)
+       where r.status=1 and r.is_deleted=0 and r.role_code = #{code}
+    </select>
+    
+    
+    
+    
+    
+    
+    
+
+</mapper>

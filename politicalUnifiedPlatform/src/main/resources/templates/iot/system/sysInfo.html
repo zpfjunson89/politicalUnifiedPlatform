@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <div th:replace="share::head"></div>
+    <style lang="scss"scoped>
+
+	</style>
+</head>
+<body>
+<div id="app" v-cloak >
+    <div class="frame-main">
+        <div class="main-panel">
+            <div class="padd20">
+                <div class="panel" v-loading="loading" style="overflow-y:auto;height:91.1vh;">
+                    <div class="panel-hader">
+                        <i class="el-icon-s-tools"></i> 系统管理
+                    </div>
+                    <div class="panel-sub-hader">
+                        日志备份记录 
+                        <el-button size="mini" @click="backupLogInfo">日志备份</el-button>
+                    </div>
+                    <div class="panel-body" style="padding:5px 20px">
+                        <!-- 表格 -->
+                        <el-table
+                                :data="logbackupsList"
+                                 style="width: 100%;" 
+                                 :row-class-name="tableRowClassName">
+                            <el-table-column
+                                    type="index"
+                                    label="序号"
+                                    width="50">
+                            </el-table-column>
+                            <el-table-column
+                                    label="备份名称"
+                                    align="center"
+                                    property="name">
+                                    <template slot-scope="scope">
+								     <a :href="scope.row.downUrl" target="_blank">{{scope.row.name}}</a>
+								  </template>
+                            </el-table-column>
+                            <el-table-column
+                                    label="备份路径"
+                                    align="center"
+                                    property="path"
+                                    width="400">
+                            </el-table-column>
+                            <el-table-column
+                                    label="备份大小"
+                                    align="center"
+                                    property="size">
+                            </el-table-column>
+                             <el-table-column
+                                    label="创建时间"
+                                    align="center"
+                                    property="dateStr"
+                                    width="180">
+                            </el-table-column>
+
+                            <el-table-column label="操作" align="left">
+                                <template slot-scope="scope">
+                                    <el-button size="mini" type="text" icon="el-icon-delete" style="color: #F56C6C;" @click="deleteFile(scope.$index, scope.row)">删除</el-button>
+                                    <el-button size="mini" type="text" icon="el-icon-tickets" style="color: #67C23A;" @click="openSignLogDialog(scope.$index, scope.row)">程序日志签名</el-button>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                    </div>
+                    
+                    
+                     <div class="panel-sub-hader">
+                        签名记录 
+                        <el-button size="mini" @click="openSignProgramDialog">执行程序签名</el-button>
+                        <el-button size="mini" @click="openSignServiceControlDialog">服务器控制权限签名</el-button>
+                        <el-button size="mini" @click="openSignDMControlDialog">数据库控制权限签名</el-button>
+                        <el-button size="mini" @click="openSignDMLogDialog">数据库日志文件签名</el-button>
+                    </div>
+                    <div class="panel-body" style="padding:5px 20px">
+                        <!-- 表格 -->
+                        <el-table
+                                :data="signFileInfoList"
+                                 style="width: 100%;" 
+                                 :row-class-name="tableRowClassName">
+                            <el-table-column
+                                    type="index"
+                                    label="序号"
+                                    width="50">
+                            </el-table-column>
+                            <el-table-column
+                                    label="日志路径"
+                                    align="center"
+                                    property="path">
+                            </el-table-column>
+                            <el-table-column
+                                    label="签名值"
+                                    align="center"
+                                    property="signData">
+                            </el-table-column>
+                             <el-table-column
+                                    label="签名时间"
+                                    align="center"
+                                    property="date"
+                                    width="180">
+                            </el-table-column>
+
+                            <el-table-column label="操作" align="left">
+                                <template slot-scope="scope">
+                                	<el-button size="mini" type="text" icon="el-icon-delete" style="color: #F56C6C;" 
+                                		@click="deleteSignFileInfo(scope.$index, scope.row)">删除</el-button>
+                                    <el-button size="mini" type="text" icon="el-icon-link" style="color: #67C23A;"
+                                        @click="verifyFileInfo(scope.$index, scope.row)">验签</el-button>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                    </div>
+                    
+                    <div class="panel-sub-hader">
+                        日志数据总量信息统计
+                    </div>
+                    <div class="panel-body" style="padding:5px 20px">
+                        <el-row :gutter="20">
+							      <el-col :span="3">
+							        <div>
+							          <el-statistic title="日数据条数" :value="statiscsLogDataForm.deviceTotalDataDay" >
+								             	<template slot="prefix">
+									              <i class="el-icon-video-camera" style="color: blue"></i>
+									            </template>
+							            </el-statistic>
+							        </div>
+							      </el-col>
+							      <el-col :span="3">
+								        <div>
+								          <el-statistic title="周数据条数" :value="statiscsLogDataForm.deviceTotalDataWeek">
+								            <template slot="prefix">
+									              <i class="el-icon-video-camera" style="color: #23e10f"></i>
+									            </template>
+								          </el-statistic>
+								        </div>
+							      </el-col>
+							     <el-col :span="3">
+								        <div>
+								          <el-statistic title="月数据条数" :value="statiscsLogDataForm.deviceTotalDataMonth">
+								            <template slot="prefix">
+									              <i class="el-icon-video-camera" style="color: #c0c4cc"></i>
+									            </template>
+								          </el-statistic>
+								        </div>
+							      </el-col>
+							       <el-col :span="3">
+								        <div>
+								          <el-statistic title="年数据条数" :value="statiscsLogDataForm.deviceTotalDataYear">
+								            <template slot="prefix">
+									              <i class="el-icon-video-camera" style="color: #e7d920"></i>
+									            </template>
+								          </el-statistic>
+								        </div>
+							      </el-col>
+							       
+					    	 </el-row>
+                    </div>
+                    
+                    <div class="panel-sub-hader">
+                        系统资源及存储使用情况统计
+                    </div>
+                    <div class="panel-body" style="padding:5px 20px">
+                       <el-row>
+					      <el-col :span="12" style="padding-right: 15px; padding-left: 15px; margin-bottom: 10px;">
+					        <el-card>
+					          <div slot="header" class="el-icon-cpu"><b> CPU</b></div>
+					          <div class="el-table el-table--enable-row-hover el-table--medium">
+					            <table cellspacing="0" style="width: 100%;">
+					              <thead>
+					                <tr>
+					                  <th class="el-table__cell is-leaf"><div class="cell">属 性</div></th>
+					                  <th class="el-table__cell is-leaf"><div class="cell">值</div></th>
+					                </tr>
+					              </thead>
+					              <tbody>
+					              <tr>
+					                <td class="el-table__cell is-leaf"><div class="cell">核心数</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.cpu">{{ server.cpu.cpuNum }}</div></td>
+					              </tr>
+					              <tr>
+					                <td class="el-table__cell is-leaf"><div class="cell">用户使用率</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.cpu">{{ server.cpu.used }} %</div></td>
+					              </tr>
+					              <tr>
+					                <td class="el-table__cell is-leaf"><div class="cell">系统使用率</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.cpu">{{ server.cpu.sys }} %</div></td>
+					              </tr>
+					              <tr>
+					                <td class="el-table__cell is-leaf"><div class="cell">当前空闲率</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" :class="{'text-success': server.cpu.free > 70}" v-if="server.cpu">{{ server.cpu.free }} %</div></td>
+					              </tr>
+					              </tbody>
+					            </table>
+					          </div>
+					        </el-card>
+					      </el-col>
+					
+					      <el-col :span="12" style="padding-right: 15px; padding-left: 15px; margin-bottom: 10px;">
+					        <el-card>
+					          <div slot="header" class="el-icon-folder"><b> 内存</b></div>
+					          <div class="el-table el-table--enable-row-hover el-table--medium">
+					            <table cellspacing="0" style="width: 100%;">
+					              <thead>
+					              <tr>
+					                <th class="el-table__cell is-leaf"><div class="cell">属 性</div></th>
+					                <th class="el-table__cell is-leaf"><div class="cell">内 存</div></th>
+					                <th class="el-table__cell is-leaf"><div class="cell">JVM</div></th>
+					              </tr>
+					              </thead>
+					              <tbody>
+					              <tr>
+					                <td class="el-table__cell is-leaf"><div class="cell">总内存</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.mem">{{ server.mem.total }} G</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.total }} M</div></td>
+					              </tr>
+					              <tr>
+					                <td class="el-table__cell is-leaf"><div class="cell">已用内存</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.mem">{{ server.mem.used }} G</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.used }} M</div></td>
+					              </tr>
+					              <tr>
+					                <td class="el-table__cell is-leaf"><div class="cell">剩余内存</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.mem">{{ server.mem.free }} G</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.free }} M</div></td>
+					              </tr>
+					              <tr>
+					                <td class="el-table__cell is-leaf"><div class="cell">使用率</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.mem" :class="{'text-danger': server.mem.usage > 70}">{{ server.mem.usage }} %</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm" :class="{'text-danger': server.jvm.usage > 70}">{{ server.jvm.usage }} %</div></td>
+					              </tr>
+					              </tbody>
+					            </table>
+					          </div>
+					        </el-card>
+					      </el-col>
+					
+					      <el-col :span="24" style="padding-right: 15px; padding-left: 15px; margin-bottom: 10px;">
+					        <el-card>
+					          <div slot="header" class="el-icon-help"><b> 服务器信息</b></div>
+					          <div class="el-table el-table--enable-row-hover el-table--medium">
+					            <table cellspacing="0" style="width: 100%;">
+					              <tbody>
+					              <tr>
+					                <td class="el-table__cell is-leaf"><div class="cell">服务器名称</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.sys">{{ server.sys.computerName }}</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell">操作系统</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.sys">{{ server.sys.osName }}</div></td>
+					              </tr>
+					              <tr>
+					                <td class="el-table__cell is-leaf"><div class="cell">服务器IP</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.sys">{{ server.sys.computerIp }}</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell">系统架构</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.sys">{{ server.sys.osArch }}</div></td>
+					              </tr>
+					              </tbody>
+					            </table>
+					          </div>
+					        </el-card>
+					      </el-col>
+					
+					      <el-col :span="24" style="padding-right: 15px; padding-left: 15px; margin-bottom: 10px;">
+					        <el-card>
+					          <div slot="header" class="el-icon-set-up"><b> Java虚拟机信息</b></div>
+					          <div class="el-table el-table--enable-row-hover el-table--medium">
+					            <table cellspacing="0" style="width: 100%;table-layout:fixed;">
+					              <tbody>
+					              <tr>
+					                <td class="el-table__cell is-leaf"><div class="cell">Java名称</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.name }}</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell">Java版本</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.version }}</div></td>
+					              </tr>
+					              <tr>
+					                <td class="el-table__cell is-leaf"><div class="cell">启动时间</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.startTime }}</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell">运行时长</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.runTime }}</div></td>
+					              </tr>
+					              <tr>
+					                <td colspan="1" class="el-table__cell is-leaf"><div class="cell">安装路径</div></td>
+					                <td colspan="3" class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.home }}</div></td>
+					              </tr>
+					              <tr>
+					                <td colspan="1" class="el-table__cell is-leaf"><div class="cell">项目路径</div></td>
+					                <td colspan="3" class="el-table__cell is-leaf"><div class="cell" v-if="server.sys">{{ server.sys.userDir }}</div></td>
+					              </tr>
+					              <tr>
+					                <td colspan="1" class="el-table__cell is-leaf"><div class="cell">运行参数</div></td>
+					                <td colspan="3" class="el-table__cell is-leaf"><div class="cell" v-if="server.jvm">{{ server.jvm.inputArgs }}</div></td>
+					              </tr>
+					              </tbody>
+					            </table>
+					          </div>
+					        </el-card>
+					      </el-col>
+					
+					      <el-col :span="24" style="padding-right: 15px; padding-left: 15px; margin-bottom: 10px;">
+					        <el-card>
+					          <div slot="header" class="el-icon-copy-document"><b> 磁盘状态</b></div>
+					          <div class="el-table el-table--enable-row-hover el-table--medium">
+					            <table cellspacing="0" style="width: 100%;">
+					              <thead>
+					              <tr>
+					                <th class="el-table__cell el-table__cell is-leaf"><div class="cell">盘符路径</div></th>
+					                <th class="el-table__cell is-leaf"><div class="cell">文件系统</div></th>
+					                <th class="el-table__cell is-leaf"><div class="cell">盘符类型</div></th>
+					                <th class="el-table__cell is-leaf"><div class="cell">总大小</div></th>
+					                <th class="el-table__cell is-leaf"><div class="cell">可用大小</div></th>
+					                <th class="el-table__cell is-leaf"><div class="cell">已用大小</div></th>
+					                <th class="el-table__cell is-leaf"><div class="cell">已用百分比</div></th>
+					              </tr>
+					              </thead>
+					              <tbody v-if="server.sysFiles">
+					              <tr v-for="(sysFile, index) in server.sysFiles" :key="index">
+					                <td class="el-table__cell is-leaf"><div class="cell">{{ sysFile.dirName }}</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell">{{ sysFile.sysTypeName }}</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell">{{ sysFile.typeName }}</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell">{{ sysFile.total }}</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell">{{ sysFile.free }}</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell">{{ sysFile.used }}</div></td>
+					                <td class="el-table__cell is-leaf"><div class="cell" :class="{'text-danger': sysFile.usage > 70}">{{ sysFile.usage }}%</div></td>
+					              </tr>
+					              </tbody>
+					            </table>
+					          </div>
+					        </el-card>
+					      </el-col>
+					    </el-row>
+
+					    	 <div class="underline"></div>
+                        
+                        
+                        
+                    </div>
+                    
+                    
+                    
+                    
+                    
+                    
+                </div>
+                <div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+<div th:replace="share::commonjs"></div>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    new Vue({
+        el: '#app',
+        data() {
+            return {
+               
+                // 日志备份记录数据
+                logbackupsList: [],
+                loading: false,
+                statiscsLogDataForm:{
+                	deviceTotalDataDay:0,
+                	deviceTotalDataWeek:0,
+                	deviceTotalDataMonth:0,
+                	deviceTotalDataYear:0
+                },
+                // 服务器信息
+                server: [],
+                
+                signFileInfoList: [],
+              
+            }
+        },
+        mounted() {
+        	this.getBackupLogInfoList();//备份日志列表
+        	this.getSignFileInfoList();//签名验签列表
+        	this.getStatiscsLogDataInfo();//统计日志信息
+        	this.getStatiscsSystemDataInfo();//系统服务器详细信息
+        },
+        methods: {
+            tableRowClassName({row, rowIndex}) {
+                if (rowIndex % 2 === 1) {
+                    return 'success-row';
+                }
+                return '';
+            },
+            //格式化日期
+            dateFormatTime: function (row, column) {
+                var date = row[column.property];
+                if (date == undefined) {
+                    return '';
+                }
+                return moment(date).format("YYYY-MM-DD HH:mm:ss")
+            },
+          	//备份日志操作
+            backupLogInfo(){
+            	var me = this;
+            	me.loading = true;
+                axios.post('/iot/logInfo/excelLogData', JSON.stringify({enablePaging: false}))
+                    .then(function (response) {
+                        let res = response.data;
+                        if (res.code == HTTP.OK) {
+                        	me.loading = false;
+                        	me.$message({
+                                message: '备份日志成功',
+                                type: 'success'
+                            });
+                        	me.getBackupLogInfoList();
+                        } else if (res.code == HTTP.REDIRECT) {
+                        	//用户token过期
+                        	me.$message.error(res.data);
+                        	window.location.href = '/selfLogin';
+                        }else {
+                            console.log('备份日志操作失败: ', res.code, ':', res.messages);
+                        }
+                    })
+                    .catch(function (error) {
+                        console.log(error);
+                    });
+            },
+          	//查询备份日志列表
+            getBackupLogInfoList(){
+            	var me = this;
+            	me.loading = true;
+                axios.post('/iot/logInfo/getBackupLogInfoList')
+                    .then(function (response) {
+                        let res = response.data;
+                        if (res.code == HTTP.OK) {
+                        	me.loading = false;
+                        	me.logbackupsList=res.data;
+                        } else if (res.code == HTTP.REDIRECT) {
+                        	//用户token过期
+                        	me.$message.error(res.data);
+                        	window.location.href = '/selfLogin';
+                        }else {
+                            console.log('查看备份日志操作失败: ', res.code, ':', res.messages);
+                        }
+                    })
+                    .catch(function (error) {
+                        console.log(error);
+                    });
+            },
+            /**
+             * 删除文件
+             */
+            deleteFile(idx, row) {
+                var me = this;
+                var fileName=row.name;
+                this.$confirm('确定要删除当前备份['+fileName+']吗？', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    axios.post('/iot/logInfo/deleteFile' ,JSON.stringify({
+                        condition: {
+                            'path': row.path
+                        }
+                    }))
+                        .then(function (response) {
+                            let res = response.data;
+                            if (res.code == HTTP.OK) {
+                                me.$message({
+                                    type: 'success',
+                                    message: '删除成功!'
+                                });
+                                me.getBackupLogInfoList();
+                            } else if (res.code == HTTP.REDIRECT) {
+                            	//用户token过期
+                            	me.$message.error(res.data);
+                            	window.location.href = '/selfLogin';
+                            }else {
+                                me.$message.error('删除失败');
+                            }
+
+                        });
+                }).catch(() => {
+
+                });
+            },
+            
+            
+            /**
+             * 打开日志签名弹窗，输入文件名称
+             */
+            openSignLogDialog(idx, row) {
+                var fileName=row.name;
+                var me = this;
+                this.$confirm('确定要对当前文件['+fileName+']进行签名吗？', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                	me.signFileInfo('log', fileName);
+                }).catch(() => {
+
+                });
+            },
+            /**
+             * 调用执行签名
+             */
+            openSignProgramDialog(){
+            	this.signFileInfo('program','');
+            },
+            
+            openSignServiceControlDialog(){
+            	this.signFileInfo('serviceControl','');
+            },
+            openSignDMControlDialog(){
+            	this.signFileInfo('dmControl','');
+            },
+            openSignDMLogDialog(){
+            	this.signFileInfo('dmLog','');
+            },
+           
+            /**
+             * 对文件执行签名
+             */
+            signFileInfo(type, fileName) {
+            	var me = this;
+            	me.loading = true;
+                axios.post('/iot/signVerify/signFileInfo' ,JSON.stringify({
+                    condition: {
+                        'fileName': fileName,
+                        'type': type
+                    }
+                })).then(function (response) {
+                        let res = response.data;
+                        if (res.code == HTTP.OK) {
+                            me.$message({type: 'success',message: '执行签名成功!'});
+                            me.getSignFileInfoList();
+                        } else if (res.code == HTTP.REDIRECT) {
+                        	//用户token过期
+                        	me.$message.error(res.data);
+                        	window.location.href = '/selfLogin';
+                        }else {
+                            me.$message.error('执行签名失败:'+res.messages);
+                        }
+                        me.loading = false;
+                  }).catch(function (error) {
+                        console.log(error);
+                        me.loading = false;
+                  });
+            },
+            /**
+             * 执行文件列表
+             */
+             getSignFileInfoList(){
+            	var me = this;
+                axios.post('/iot/signVerify/getSignFileInfoList')
+                    .then(function (response) {
+                        let res = response.data;
+                        if (res.code == HTTP.OK) {
+                        	me.signFileInfoList=res.data;
+                        } else if (res.code == HTTP.REDIRECT) {
+                        	//用户token过期
+                        	me.$message.error(res.data);
+                        	window.location.href = '/selfLogin';
+                        }else {
+                            console.log('查看执行文件签名列表操作失败: ', res.code, ':', res.messages);
+                        }
+                    })
+                    .catch(function (error) {
+                        console.log(error);
+                    });
+            },
+            /**
+             * 删除验签日志文件
+             */
+            deleteSignFileInfo(idx, row){
+            	var me = this;
+            	var signData=row.signData;
+                this.$confirm('确定要删除当前签名文件['+signData+']吗？', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    axios.post('/iot/signVerify/deleteSignFileInfo' ,JSON.stringify({
+                        condition: {
+                            'fileId': row.fileId
+                        }
+                    }))
+                     .then(function (response) {
+                            let res = response.data;
+                            if (res.code == HTTP.OK) {
+                                me.$message({type: 'success',message: '删除成功!'});
+                                me.getSignFileInfoList();
+                            } else if (res.code == HTTP.REDIRECT) {
+                            	//用户token过期
+                            	me.$message.error(res.data);
+                            	window.location.href = '/selfLogin';
+                            }else {
+                                me.$message.error('删除失败');
+                            }
+
+                        });
+                }).catch(() => {
+
+                });
+            },
+            /**
+             * 验签签名文件信息
+             */
+            verifyFileInfo(idx, row){
+            	var me = this;
+            	var signData=row.signData;
+                this.$confirm('确定要验签当前签名文件['+signData+']吗？', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    axios.post('/iot/signVerify/verifyFileInfo' ,JSON.stringify({
+                        condition: {
+                            'originalData': row.originalData,
+                            'signData': row.signData
+                        }
+                    }))
+                     .then(function (response) {
+                            let res = response.data;
+                            if (res.code == HTTP.OK) {
+                                me.$message({type: 'success',message: '验签成功!'});
+                                me.getSignFileInfoList();
+                            } else if (res.code == HTTP.REDIRECT) {
+                            	//用户token过期
+                            	me.$message.error(res.data);
+                            	window.location.href = '/selfLogin';
+                            }else {
+                                me.$message.error('验签失败');
+                            }
+
+                        });
+                }).catch(() => {
+
+                });
+            },
+            
+            
+            
+            
+            
+            /**
+             * 统计日志条数
+             */
+            getStatiscsLogDataInfo(){
+            	var me = this;
+                axios.post('/iot/logInfo/countStatiscsLogDataInfo')
+                    .then(function (response) {
+                        let res = response.data;
+                        if (res.code == HTTP.OK) {
+                        	me.statiscsLogDataForm=res.data;
+                        } else if (res.code == HTTP.REDIRECT) {
+                        	//用户token过期
+                        	me.$message.error(res.data);
+                        	window.location.href = '/selfLogin';
+                        }else {
+                            console.log('查看备份日志操作失败: ', res.code, ':', res.messages);
+                        }
+                    })
+                    .catch(function (error) {
+                        console.log(error);
+                    });
+            },
+            /**
+             * 系统数据信息
+             */
+            getStatiscsSystemDataInfo(){
+            	var me = this;
+                axios.post('/iot/logInfo/countStatiscsSystemDataInfo')
+                    .then(function (response) {
+                        let res = response.data;
+                        if (res.code == HTTP.OK) {
+                        	me.server =res.data;
+                        } else if (res.code == HTTP.REDIRECT) {
+                        	//用户token过期
+                        	me.$message.error(res.data);
+                        	window.location.href = '/selfLogin';
+                        }else {
+                            console.log('查看系统数据信息失败: ', res.code, ':', res.messages);
+                        }
+                    })
+                    .catch(function (error) {
+                        console.log(error);
+                    });
+            }
+            
+            
+            
+            
+        }
+    });
+    /*]]>*/
+</script>
+</html>

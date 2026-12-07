@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <div th:replace="share::head"></div>
+   
+</head>
+<body>
+<div id="app" v-cloak>
+    <div class="frame-main" style="height: 99.6vh; overflow-y: hidden; overflow-x: hidden;">
+        
+       
+
+       
+    </div>
+</div>
+</body>
+<div th:replace="share::commonjs"></div>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    new Vue({
+        el: '#app',
+        data() {
+            return {
+                
+            }
+        },
+
+        /**
+         * 组件挂载后初始化
+         */
+        mounted() {
+        },
+
+        methods: {
+            /**
+             * 表格行样式（斑马纹）
+             */
+            tableRowClassName({ row, rowIndex }) {
+                return rowIndex % 2 === 1 ? 'success-row' : '';
+            },
+
+            /**
+             * 日期格式化
+             */
+            dateFormat(row, column) {
+                let val = row[column.property];
+                return val ? moment(val).format("YYYY-MM-DD HH:mm:ss") : '-';
+            },
+
+           
+        }
+    });
+    /*]]>*/
+</script>
+</html>

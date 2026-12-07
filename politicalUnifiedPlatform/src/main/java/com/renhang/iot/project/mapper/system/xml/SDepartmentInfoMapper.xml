@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.system.SDepartmentInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.renhang.iot.project.entity.system.SDepartmentInfo">
+        <id column="id" property="id" />
+        <result column="parent_id" property="parentId" />
+        <result column="name" property="name" />
+        <result column="code" property="code" />
+        <result column="dept_type" property="deptType" />
+        <result column="manager_id" property="managerId" />
+        <result column="sort_order" property="sortOrder" />
+        <result column="status" property="status" />
+        <result column="has_child" property="hasChild" />
+        <result column="is_deleted" property="isDeleted" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="remark" property="remark" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        a.id, a.parent_id, a.name, a.code, a.dept_type, a.manager_id, a.sort_order, a.status, a.has_child, 
+        a.is_deleted, a.create_time, a.update_time, remark
+    </sql>
+    
+    
+    <!-- 查询总数 -->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam" resultType="java.lang.Long">
+       SELECT COUNT(*) FROM S_DEPARTMENT_INFO a
+        <where>
+            <if test="condition.name != null and condition.name != ''">
+               and a.name like '%'||#{condition.name}||'%' 
+            </if>
+            <if test="condition.code != null and condition.code != ''">
+                and a.code = #{condition.code}
+            </if>
+            
+        </where>
+    </select>
+
+    <!-- 查询列表 -->
+    <select id="getDepartmentInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.system.SDepartmentInfo">
+       SELECT <include refid="Base_Column_List"/>,nvl(m.total_count, 0) as userCount
+       FROM S_DEPARTMENT_INFO a
+       left join(
+       		select  u.department_id as did , 
+       		sum(case when u.status=1 and u.is_deleted=0 then 1 else 0 end) as total_count from S_USER_INFO u
+       		group by u.department_id
+       )  m on (a.id=m.did)
+        <where>
+           <if test="condition.name != null and condition.name != ''">
+               and a.name like '%'||#{condition.name}||'%' 
+            </if>
+            <if test="condition.code != null and condition.code != ''">
+                and a.code = #{condition.code}
+            </if>
+        </where>
+        ORDER BY a.create_time desc
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+
+</mapper>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <div th:replace="share::head"></div>
+    <style>
+    .el-dialog__headerbtn {
+            right: 20px;
+            font-size: 24px;
+            top: 16px;
+            z-index: 30;
+        }
+        .el-dialog__headerbtn .el-dialog__close {
+            color: #909399;
+            transition: all 0.2s;
+        }
+        .el-dialog__headerbtn .el-dialog__close:hover {
+            color: #409EFF;
+            transform: scale(1.1);
+        }
+        .el-dialog__body .el-tabs__content {
+            overflow-y: auto;
+            padding: 0 12px;
+        }
+    </style>
+</head>
+<body>
+<div id="app" v-cloak >
+    <div class="frame-main">
+        <div class="main-panel">
+            <div class="padd20">
+                <el-row :gutter="20">
+                    <el-col :span="20">
+                        <el-form ref="form" :model="searchForm" label-width="80px" class="form-cont">
+                            <el-col :span="5">
+                                <el-input placeholder="请输入名称" v-model="searchForm.searchText"
+                                          clearable></el-input>
+                            </el-col>
+                            <el-button type="primary" size="small" @click="getMenuList">查询</el-button>
+                            <el-button type="success" size="small" @click="showDialog(true)">新增</el-button>
+                        </el-form>
+                    </el-col>
+                </el-row>
+
+
+                <div class="panel">
+                    <div class="panel-hader">
+                        <i class="el-icon-user"></i> 菜单列表
+                    </div>
+
+                    <div class="panel-body" >
+                        <!-- 表格 -->
+                         <el-table
+                         		 :key="tableKey"
+                                :data="menuList"
+                                style="width: 100%;height:71vh;overflow-y:auto;"
+                                row-key="id"
+							    border
+							    lazy
+							    :load="loadSubMenu"
+							    :tree-props="{children: 'children', hasChildren: 'hasChildren'}" :row-class-name="tableRowClassName">
+                           
+                            <el-table-column
+                                    label="名称"
+                                    align="left"
+                                    property="name">
+                            </el-table-column>
+                            <el-table-column
+                                    label="路径"
+                                    align="center"
+                                    property="path">
+                            </el-table-column>
+                            <el-table-column
+                                    label="图标"
+                                    align="center"
+                                    property="icon">
+                            </el-table-column>
+                            <el-table-column
+                                    label="类型"
+                                    align="center"
+                                    property="typeName">
+                            </el-table-column>
+							<el-table-column
+                                    label="排序"
+                                    align="center"
+                                    property="sorted">
+                            </el-table-column>
+                            <el-table-column label="操作" align="left" width="300">
+                                <template slot-scope="scope">
+                                    <el-button size="mini" type="text" icon="el-icon-edit" style="color: #E6A23C;" @click="editMenu(scope.$index, scope.row)">编辑</el-button>
+                                    <el-button size="mini" type="text" icon="el-icon-plus"  v-if="scope.row.type=='00'" @click="addMenu(scope.$index, scope.row)">新增</el-button>
+                                    <el-button size="mini" type="text" icon="el-icon-delete" style="color: #F56C6C;" @click="deleteMenu(scope.$index, scope.row)">删除
+                                    </el-button>
+                                    <el-button size="mini" type="text" icon="el-icon-document-copy" style="color: #67C23A;"
+                                            @click="copyMenu(scope.$index, scope.row)">复制
+                                    </el-button>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                        <!-- 分页条 -->
+                            <el-pagination align='center' 
+							   @size-change="handleSizeChange" 
+							   @current-change="pageChange"
+							   :current-page="currentPage" 
+							   :page-sizes="[1,5,10,20]" 
+							   :page-size="pageSize" 
+							   layout="total, sizes, prev, pager, next, jumper" 
+							   :total="pageCount">
+							</el-pagination>
+                    </div>
+                </div>
+                <!-- 保存面板 -->
+                 <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="65%">
+                   <button type="button" aria-label="Close" class="el-dialog__headerbtn" @click="dialogVisible=false"><i class="el-dialog__close el-icon el-icon-circle-close"></i></button>
+                    <el-form :model="menu" ref="menu" :rules="menuRule" label-position="right" label-width="100px">
+                        <el-form-item label="菜单名称" prop="name">
+                            <el-input v-model="menu.name" auto-complete="off"></el-input>
+                        </el-form-item>
+
+                        <el-form-item label="菜单路径" prop="path">
+                            <el-input v-model="menu.path" auto-complete="off"></el-input>
+                        </el-form-item>
+                        
+						<el-form-item label="菜单图标" prop="icon">
+                            <el-input v-model="menu.icon" auto-complete="off"></el-input>
+                        </el-form-item>
+                       
+                       <el-form-item label="菜单类型" prop="type">
+                            <el-radio v-model="menu.type" label="00">菜单</el-radio>
+  							<el-radio v-model="menu.type" label="01">按钮</el-radio>
+                        </el-form-item>
+                         <el-form-item label="菜单序号" prop="sorted">
+                            <el-input v-model="menu.sorted" auto-complete="off"></el-input>
+                        </el-form-item>
+                        
+
+
+                        <el-form-item>
+                            <el-button type="primary" @click="saveMenu('menu')">保存</el-button>
+                            <el-button @click="showDialog(false)">取消</el-button>
+                        </el-form-item>
+                    </el-form>
+                </el-dialog>
+                
+                <!-- 复制面板 -->
+                 <el-dialog :title="dialogCopyTitle" :visible.sync="dialogCopyVisible" width="65%">
+                    <button type="button" aria-label="Close" class="el-dialog__headerbtn" @click="dialogCopyVisible=false"><i class="el-dialog__close el-icon el-icon-circle-close"></i></button>
+                    <el-form :model="menu" ref="menu" :rules="menuRule" label-position="right" label-width="100px">
+                        <el-form-item label="菜单名称" prop="name">
+                            <el-input v-model="menu.name" auto-complete="off"></el-input>
+                        </el-form-item>
+
+                        <el-form-item label="菜单路径" prop="path">
+                            <el-input v-model="menu.path" auto-complete="off"></el-input>
+                        </el-form-item>
+                        
+						<el-form-item label="菜单图标" prop="icon">
+                            <el-input v-model="menu.icon" auto-complete="off"></el-input>
+                        </el-form-item>
+                       
+                       <el-form-item label="菜单类型" prop="type">
+                            <el-radio v-model="menu.type" label="00">菜单</el-radio>
+  							<el-radio v-model="menu.type" label="01">按钮</el-radio>
+                        </el-form-item>
+                         <el-form-item label="菜单序号" prop="sorted">
+                            <el-input v-model="menu.sorted" auto-complete="off"></el-input>
+                        </el-form-item>
+                        
+
+
+                        <el-form-item>
+                            <el-button type="primary" @click="saveMenu('menu')">保存</el-button>
+                            <el-button @click="closeCopyDialog()">取消</el-button>
+                        </el-form-item>
+                    </el-form>
+                </el-dialog>
+                
+                
+                
+                
+                <div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+<div th:replace="share::commonjs"></div>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    new Vue({
+        el: '#app',
+        data() {
+            let me = this;
+            let reg = /^(?![0-9]+$)(?![a-z]+$)(?![A-Z]+$)(?!([^(0-9a-zA-Z)])+$).{8,16}$/;
+            // 验证密码
+            function validatePass(rule, value, callback) {
+                if (!reg.test(value)) {
+                    callback(new Error('密码须为8~16位数字、大小写字母或符号的组合！'));
+                } else {
+                    callback();
+                }
+            }
+            return {
+                // 搜索表单
+                searchForm: {
+                    searchText: ''
+                },
+                tableKey: 0,  // 用于强制刷新表格
+             	// 数据
+                menuList: [],
+             	// 每页大小
+                pageSize: util.const.pageSize,
+                // 总页数
+                pageCount: 0,
+                // 当前页
+                currentPage: 1,
+                
+                
+                // form表单
+                menu: {
+                    id: null,
+                    name: '',
+                    path: '',
+                    pid: '1',
+                    icon: '',
+                    type: ''
+                },
+                // 表单验证
+                menuRule: {
+                	name: [
+                        {required: true, message: '请输入用户名', trigger: 'blur'},
+                        {min: 1, max: 30, message: '长度在 1 到 50 个字符', trigger: 'change'},
+                        /*{validator: validateAccount, trigger: 'change'}*/
+                    ]
+                },
+                dialogVisible: false,
+                dialogTitle :'',
+                //复制
+                dialogCopyVisible: false,
+                dialogCopyTitle :''
+            }
+        },
+        mounted() {
+            // 加载列表
+            this.getMenuList();
+        },
+        methods: {
+            tableRowClassName({row, rowIndex}) {
+                if (rowIndex % 2 === 1) {
+                    return 'success-row';
+                }
+                return '';
+            },
+            //格式化日期
+            dateFormatTime: function (row, column) {
+                var date = row[column.property];
+                if (date == undefined) {
+                    return '';
+                }
+                return moment(date).format("YYYY-MM-DD HH:mm:ss")
+            },
+            /**
+             * 显示添加面板
+             * @param visible
+             */
+            showDialog(visible) {
+                // 显示Dialog
+                this.dialogVisible = visible;
+                this.dialogTitle = '新增菜单';
+                // 重置form表达
+                util.reset(this.menu);
+                this.menu.pid=1;
+            },
+            
+            
+            /**
+             * 查询列表
+             */
+            getMenuList(){
+                var me = this;
+                me.menuList =[];
+                axios.post('/iot/menuInfo/getMenuList',
+                    JSON.stringify({
+                        enablePaging: true,
+                        start: util.calculateStartIndex(me.currentPage, me.pageSize),
+                        pageSize: me.pageSize,
+                        condition: {
+                            'name': me.searchForm.searchText,
+                            'pid':'1'
+                        }
+                    }))
+                    .then(function (response) {
+                        // 返回结果
+                        let res = response.data;
+                        if (res.code == HTTP.OK) {
+                            me.menuList = res.data;
+                            me.pageCount = res.count;
+                        } else if (res.code == HTTP.REDIRECT) {
+                        	//用户token过期
+                        	me.$message.error(res.data);
+                        	window.location.href = '/selfLogin';
+                        }else {
+                            console.log('查询失败: ', res.code, ':', res);
+                        }
+                    })
+                    .catch(function (error) {
+                        console.log(error)
+                    });
+            },
+            loadSubMenu(tree, treeNode, resolve) {
+    	        setTimeout(() => {
+    	        	var reUrl ='/iot/menuInfo/getMenuList';
+    	        	var mId=tree.id;//主菜单id
+    	        	axios.post(reUrl,
+	                    JSON.stringify({enablePaging: false,
+	                    	condition: {
+                            	'pid': mId
+                        }}))
+	                    .then(function (response) {
+	                        // 返回结果
+	                        let res = response.data;
+	                        if (res.code == HTTP.OK) {
+	                        	var data=res.data;
+	                        	if(data){
+	                        	   resolve(data)
+	                        	}
+	                           
+	                        } else {
+	                            console.log('查询失败: ', res.code, ':', res.messages);
+	                        }
+	                    })
+	                    .catch(function (error) {
+	                        console.log(error)
+	                    });
+    	        }, 500)
+    	  },
+
+            /**
+             * 保存
+             */
+            saveMenu(formName) {
+                var me = this;
+                this.$refs[formName].validate((valid) => {
+                    if (valid) {
+                        axios.post('/iot/menuInfo/saveOrUpdateMenu',
+                            JSON.stringify(me.menu))
+                            .then(function (response) {
+                                let res = response.data;
+                                if (res.code == HTTP.OK) {
+                                    // 关闭面板
+                                    me.dialogVisible = false;
+                                    me.dialogCopyVisible = false;
+                                    // 刷新列表
+                                    me.getMenuList();
+                                    // 弹出消息
+                                    me.$message({
+                                        message: '保存成功',
+                                        type: 'success'
+                                    });
+                                }else{
+                                	var mess=res.messages;
+                                	if(!mess){
+                                		mess=res;
+                                	}
+                                	 me.$message.error(mess);
+                                }
+                            })
+                            .catch(function (error) {
+                                console.log(error)
+                            });
+                    } else {
+                        return false;
+                    }
+                });
+            },
+            /**
+             * 新增
+             */
+            addMenu(idx, row) {
+            	// 显示Dialog
+                this.dialogVisible = true;
+                this.dialogTitle = '新增菜单';
+                // 重置form表达
+                util.reset(this.menu);
+                this.menu.pid=row.id;
+            },
+            /**
+             * 编辑
+             */
+            editMenu(idx, row) {
+                var temp = util.clone(row);
+                this.menu = temp;
+                this.dialogVisible = true;
+                this.dialogTitle = '修改菜单';
+            },
+            
+            
+            /**
+             * 删除菜单
+             */
+            deleteMenu(idx, row) {
+                var me = this;
+                var name=row.name;
+                this.$confirm('确定要删除当前菜单['+name+']吗？', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    axios.get('/iot/menuInfo/deleteMenu/' + row.id)
+                        .then(function (response) {
+                            let res = response.data;
+                            if (res.code == HTTP.OK) {
+                            	me.tableKey += 1;  // 改变key，强制重新渲染整个表格
+                                // 刷新列表
+                                me.getMenuList();
+                                me.$message({
+                                    type: 'success',
+                                    message: '删除成功!'
+                                });
+                            } else {
+                                me.$message.error('删除失败');
+                            }
+
+                        });
+                }).catch(() => {
+
+                });
+            },
+         
+            /**
+             * 翻页
+             */
+            pageChange(page) {
+                this.currentPage = page;
+                this.getMenuList();
+            },
+        	 //每页条数改变时触发 选择一页显示多少行
+			handleSizeChange(val) {
+			    this.currentPage = 1;
+			    this.pageSize = val;
+			    this.getMenuList();
+			},
+			
+			/**
+             * 复制
+             */
+            copyMenu(idx, row) {
+                var temp = util.clone(row);
+                this.menu = temp;
+                this.menu.id=null;
+                this.dialogCopyVisible = true;
+                this.dialogCopyTitle = '复制菜单';
+            },
+            /**
+             * 关闭复制dialog
+             * @param visible
+             */
+            closeCopyDialog() {
+                // 显示Dialog
+                this.dialogCopyVisible = false;
+                // 重置form表达
+                util.reset(this.menu);
+                this.menu.pid=1;
+            },
+			
+			
+        }
+    });
+    /*]]>*/
+</script>
+</html>

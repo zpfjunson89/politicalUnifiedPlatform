@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.system.SPermissionInfoMapper">
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        a.id, a.name,a.code,a.type
+    </sql>
+    
+    
+     <!-- 查询总数 -->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam" resultType="java.lang.Long">
+       SELECT COUNT(*) FROM S_PERMISSION_INFO a
+        <where>
+            <if test="condition.permName != null and condition.permName != ''">
+                and a.name like '%'||#{condition.permName}||'%' 
+            </if>
+            <if test="condition.permType != null and condition.permType != ''">
+                and a.type = #{condition.permType}
+            </if>
+             <if test="condition.permCode != null and condition.permCode != ''">
+                and a.code = #{condition.permCode}
+            </if>
+        </where>
+    </select>
+
+    <!-- 查询列表 -->
+    <select id="getPermissionInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.system.SPermissionInfo">
+       SELECT <include refid="Base_Column_List"/>   FROM S_PERMISSION_INFO a
+        <where>
+           <if test="condition.permName != null and condition.permName != ''">
+                and a.name like '%'||#{condition.permName}||'%' 
+            </if>
+            <if test="condition.permType != null and condition.permType != ''">
+                and a.type = #{condition.permType}
+            </if>
+             <if test="condition.permCode != null and condition.permCode != ''">
+                and a.code = #{condition.permCode}
+            </if>
+        </where>
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    
+    
+    <!-- 查询用户权限列表 -->
+    <select id="getUserPermissionInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.system.SPermissionInfo">
+       SELECT DISTINCT <include refid="Base_Column_List"/>   FROM S_PERMISSION_INFO a
+       left join S_ROLE_PERMISSION_INFO p on(a.id=p.perm_id)
+       left join S_ROLE_INFO r on(r.id=p.role_id)
+       left join S_USER_ROLE_INFO n on(n.role_id=r.id)
+        <where>
+           <if test="condition.permName != null and condition.permName != ''">
+                and a.name like '%'||#{condition.permName}||'%' 
+            </if>
+            <if test="condition.permType != null and condition.permType != ''">
+                and a.type = #{condition.permType}
+            </if>
+             <if test="condition.permCode != null and condition.permCode != ''">
+                and a.code = #{condition.permCode}
+            </if>
+             <if test="condition.userId != null and condition.userId != ''">
+                and n.user_id = #{condition.userId}
+            </if>
+        </where>
+    </select>
+    
+    
+    
+    
+
+</mapper>

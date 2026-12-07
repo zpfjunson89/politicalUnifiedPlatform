@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.system.SUserPermissionInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.renhang.iot.project.entity.system.SUserPermissionInfo">
+        <id column="id" property="id" />
+        <result column="perm_id" property="permId" />
+        <result column="user_id" property="userId" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        a.id, a.perm_id, a.user_id
+    </sql>
+    
+    
+    <!-- 查询总数 -->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam" resultType="java.lang.Long">
+       SELECT COUNT(r.id) FROM s_user_permission_info a
+        left join S_PERMISSION_INFO r on(r.id=a.perm_id)
+        <where>
+            <if test="condition.userId != null and condition.userId != ''">
+                and a.user_id = #{condition.userId}
+            </if>
+             <if test="condition.permId != null and condition.permId != ''">
+                and a.perm_id = #{condition.permId}
+            </if>
+        </where>
+    </select>
+
+    <!-- 查询列表 -->
+    <select id="getUserPermissionInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.system.SPermissionInfo">
+       SELECT r.*  FROM s_user_permission_info a
+        left join S_PERMISSION_INFO r on(r.id=a.perm_id)
+        <where>
+           <if test="condition.userId != null and condition.userId != ''">
+                and a.user_id = #{condition.userId}
+            </if>
+             <if test="condition.permId != null and condition.permId != ''">
+                and a.perm_id = #{condition.permId}
+            </if>
+        </where>
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    
+    <!-- 删除用户权限 -->
+    <delete id="deleteUserPermissionInfo" parameterType="com.renhang.iot.project.entity.param.RelateInfoDeleteParam">
+     	delete from s_user_permission_info where user_id= #{userId}
+    </delete>
+
+</mapper>

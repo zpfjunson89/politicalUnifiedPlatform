@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.system.SUserExcludeInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.renhang.iot.project.entity.system.SUserExcludeInfo">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="exclude_id" property="excludeId" />
+        <result column="exclude_type" property="excludeType" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        a.id, a.user_id, a.exclude_id, a.exclude_type
+    </sql>
+    
+    
+    
+    
+     <!-- 查询总数 -->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="java.lang.Long">
+       SELECT COUNT(a.id) FROM s_user_exclude_info a
+        <where>
+            <if test="condition.userId != null and condition.userId != ''">
+                and a.user_id = #{condition.userId}
+            </if>
+            <if test="condition.excludeId != null and condition.excludeId != ''">
+                and a.exclude_id = #{condition.excludeId}
+            </if>
+            <if test="condition.excludeType != null and condition.excludeType != ''">
+                and a.exclude_type = #{condition.excludeType}
+            </if>
+        </where>
+    </select>
+
+    <!-- 查询列表 -->
+    <select id="getUserExcludeInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.system.SUserExcludeInfo">
+       SELECT a.*  FROM s_user_exclude_info a
+        <where>
+           <if test="condition.userId != null and condition.userId != ''">
+                and a.user_id = #{condition.userId}
+            </if>
+            <if test="condition.excludeId != null and condition.excludeId != ''">
+                and a.exclude_id = #{condition.excludeId}
+            </if>
+            <if test="condition.excludeType != null and condition.excludeType != ''">
+                and a.exclude_type = #{condition.excludeType}
+            </if>
+        </where>
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    
+     <!-- 删除用户排除 -->
+    <delete id="deleteUserExcludeInfo" parameterType="com.renhang.iot.project.entity.param.RelateInfoDeleteParam">
+     	delete from s_user_exclude_info where user_id= #{userId} and exclude_id = #{excludeId}
+    </delete>
+    
+    
+    
+    
+    
+    
+    
+    
+
+</mapper>

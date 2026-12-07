@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.iot.MEventAlertRuleInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.renhang.iot.project.entity.iot.MEventAlertRuleInfo">
+        <id column="id" property="id" />
+        <result column="rule_code" property="ruleCode" />
+        <result column="rule_name" property="ruleName" />
+        <result column="rule_category" property="ruleCategory" />
+        <result column="alert_source" property="alertSource" />
+        <result column="event_type" property="eventType" />
+        <result column="alert_level" property="alertLevel" />
+        <result column="trigger_condition" property="triggerCondition" />
+        <result column="duplicate_check_enabled" property="duplicateCheckEnabled" />
+        <result column="duplicate_window_minutes" property="duplicateWindowMinutes" />
+        <result column="escalation_enabled" property="escalationEnabled" />
+        <result column="escalation_minutes" property="escalationMinutes" />
+        <result column="escalation_target_level" property="escalationTargetLevel" />
+        <result column="auto_create_workorder" property="autoCreateWorkorder" />
+        <result column="auto_assign_enabled" property="autoAssignEnabled" />
+        <result column="auto_assign_handler" property="autoAssignHandler" />
+        <result column="auto_assign_dept" property="autoAssignDept" />
+        <result column="priority" property="priority" />
+        <result column="expect_handle_minutes" property="expectHandleMinutes" />
+        <result column="notify_enabled" property="notifyEnabled" />
+        <result column="notify_channels" property="notifyChannels" />
+        <result column="is_enabled" property="isEnabled" />
+        <result column="sort_order" property="sortOrder" />
+        <result column="description" property="description" />
+        <result column="remark" property="remark" />
+        <result column="create_by" property="createBy" />
+        <result column="create_time" property="createTime" />
+        <result column="update_by" property="updateBy" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        r.id, r.rule_code, r.rule_name, r.rule_category, r.alert_source, r.event_type, 
+        r.alert_level, r.trigger_condition, r.duplicate_check_enabled, r.duplicate_window_minutes, 
+        r.escalation_enabled, r.escalation_minutes, r.escalation_target_level, 
+        r.auto_create_workorder, r.priority, r.expect_handle_minutes, r.notify_enabled, 
+        r.notify_channels, r.is_enabled, r.sort_order, r.description, r.remark, 
+        r.create_by, r.create_time, r.update_by, r.update_time
+    </sql>
+    
+    
+     <!--获取列表-->
+    <select id="getEventAlertRuleInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.iot.MEventAlertRuleInfo">
+        SELECT <include refid="Base_Column_List"/> FROM m_event_alert_rule_info r
+        <where>
+            <if test="condition.ruleName != null and condition.ruleName != ''">
+                and r.rule_name like '%'||#{condition.ruleName}||'%' 
+            </if>
+             <if test="condition.ruleCategory != null and condition.ruleCategory != ''">
+                and r.rule_category = #{condition.ruleCategory}
+            </if>
+            <if test="condition.alertSource != null and condition.alertSource != ''">
+                and r.alert_source = #{condition.alertSource}
+            </if>
+            <if test="condition.eventType != null and condition.eventType != ''">
+                and r.event_type = #{condition.eventType}
+            </if>
+            <if test="condition.alertLevel != null and condition.alertLevel != ''">
+                and r.alert_level = #{condition.alertLevel}
+            </if>
+            <if test="condition.isEnabled != null and condition.isEnabled != ''">
+                and r.is_enabled = #{condition.isEnabled}
+            </if>
+            <if test="condition.id != null and condition.id != ''">
+                and r.id = #{condition.id}
+            </if>
+        </where>
+        order by r.create_time desc
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    <!--获取列表总记录数-->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam"
+            resultType="java.lang.Long">
+        select count(*) from m_event_alert_rule_info r
+        <where>
+           <if test="condition.ruleName != null and condition.ruleName != ''">
+                and r.rule_name like '%'||#{condition.ruleName}||'%' 
+            </if>
+             <if test="condition.ruleCategory != null and condition.ruleCategory != ''">
+                and r.rule_category = #{condition.ruleCategory}
+            </if>
+            <if test="condition.alertSource != null and condition.alertSource != ''">
+                and r.alert_source = #{condition.alertSource}
+            </if>
+            <if test="condition.eventType != null and condition.eventType != ''">
+                and r.event_type = #{condition.eventType}
+            </if>
+            <if test="condition.alertLevel != null and condition.alertLevel != ''">
+                and r.alert_level = #{condition.alertLevel}
+            </if>
+            <if test="condition.isEnabled != null and condition.isEnabled != ''">
+                and r.is_enabled = #{condition.isEnabled}
+            </if>
+             <if test="condition.id != null and condition.id != ''">
+                and r.id = #{condition.id}
+            </if>
+        </where>
+    </select>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+</mapper>

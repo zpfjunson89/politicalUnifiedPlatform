@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.system.SRoleMenuInfoMapper">
+
+   
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        a.id, a.role_id, a.menu_id
+    </sql>
+    
+    
+    
+     <!-- 查询总数 -->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam" resultType="java.lang.Long">
+       SELECT COUNT(r.id) FROM S_ROLE_MENU_INFO a
+        left join S_MENU_INFO r on(r.id=a.menu_id)
+        <where>
+            <if test="condition.roleId != null and condition.roleId != ''">
+                and a.role_id = #{condition.roleId}
+            </if>
+             <if test="condition.menuId != null and condition.menuId != ''">
+                and a.menu_id = #{condition.menuId}
+            </if>
+        </where>
+    </select>
+
+    <!-- 查询列表 -->
+    <select id="getRoleMenuInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.system.SMenuInfo">
+       SELECT r.*  FROM S_ROLE_MENU_INFO a
+       left join S_MENU_INFO r on(r.id=a.menu_id)
+        <where>
+             <if test="condition.roleId != null and condition.roleId != ''">
+                and a.role_id = #{condition.roleId}
+            </if>
+             <if test="condition.menuId != null and condition.menuId != ''">
+                and a.menu_id = #{condition.menuId}
+            </if>
+        </where>
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    
+    <!-- 删除角色菜单 -->
+    <delete id="deleteRoleMenuInfo" parameterType="com.renhang.iot.project.entity.param.RelateInfoDeleteParam">
+     	delete from S_ROLE_MENU_INFO where role_id= #{roleId}
+    </delete>
+  
+    
+    
+    
+    
+
+</mapper>

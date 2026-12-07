@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Properties>
+        <!-- 开发环境日志路径，按需修改 -->
+        <Property name="log.path">/usr/local/projectRun/config/logs</Property>
+        <Property name="log.pattern">%d{HH:mm:ss.SSS} [%thread] %-5level %logger{20} - [%method,%line] - %msg%n</Property>
+        <!-- 彩色日志格式 -->
+        <Property name="CONSOLE_LOG_PATTERN">%style{%d{yyyy-MM-dd HH:mm:ss.SSS}}{Dim} %highlight{%5p} %style{%pid}{magenta} %style{---}{Dim} %style{[%15.15t]}{Dim} %style{%-40.40logger{39}}{cyan} %style{:}{Dim} %m%n%wEx</Property>
+    </Properties>
+
+    <Appenders>
+        <!-- 控制台输出 -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="${CONSOLE_LOG_PATTERN}" charset="UTF-8"/>
+        </Console>
+
+        <!-- Debug 级别日志文件 -->
+        <RollingFile name="DebugFile" fileName="${log.path}/debug.log"
+                     filePattern="${log.path}/debug-%d{yyyy-MM-dd}.%i.log">
+            <LevelRangeFilter minLevel="DEBUG" maxLevel="DEBUG" onMatch="ACCEPT" onMismatch="DENY"/>
+            <PatternLayout pattern="${log.pattern}" charset="UTF-8"/>
+            <SizeBasedTriggeringPolicy size="100 MB"/>
+            <DefaultRolloverStrategy max="30"/>
+        </RollingFile>
+
+        <!-- Info 级别日志文件 -->
+        <RollingFile name="InfoFile" fileName="${log.path}/info.log"
+                     filePattern="${log.path}/info-%d{yyyy-MM-dd}.%i.log">
+            <LevelRangeFilter minLevel="INFO" maxLevel="INFO" onMatch="ACCEPT" onMismatch="DENY"/>
+            <PatternLayout pattern="${log.pattern}" charset="UTF-8"/>
+            <SizeBasedTriggeringPolicy size="100 MB"/>
+            <DefaultRolloverStrategy max="30"/>
+        </RollingFile>
+
+        <!-- Error 级别日志文件 (包含 ERROR 及以上) -->
+        <RollingFile name="ErrorFile" fileName="${log.path}/error.log"
+                     filePattern="${log.path}/error-%d{yyyy-MM-dd}.%i.log">
+            <ThresholdFilter level="ERROR" onMatch="ACCEPT" onMismatch="DENY"/>
+            <PatternLayout pattern="${log.pattern}" charset="UTF-8"/>
+            <SizeBasedTriggeringPolicy size="100 MB"/>
+            <DefaultRolloverStrategy max="30"/>
+        </RollingFile>
+    </Appenders>
+
+    <Loggers>
+        <!-- 第三方框架日志级别控制 -->
+        <Logger name="org.springframework" level="warn"/>
+        <Logger name="com.renhang.iot.common.util" level="warn"/>
+        
+        <!-- 你的业务包日志级别 -->
+        <Logger name="com.renhang.iot.project" level="DEBUG"/>
+
+        <!-- 根据 Spring Profile 激活不同的 Root 配置 -->
+        <SpringProfile name="dev">
+            <Root level="INFO">
+                <AppenderRef ref="Console"/>
+                <AppenderRef ref="DebugFile"/>
+                <AppenderRef ref="InfoFile"/>
+                <AppenderRef ref="ErrorFile"/>
+            </Root>
+        </SpringProfile>
+        
+        <SpringProfile name="test">
+            <Root level="INFO">
+                <AppenderRef ref="Console"/>
+                <AppenderRef ref="DebugFile"/>
+                <AppenderRef ref="InfoFile"/>
+                <AppenderRef ref="ErrorFile"/>
+            </Root>
+        </SpringProfile>
+    </Loggers>
+</Configuration>

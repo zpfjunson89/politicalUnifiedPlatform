@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.system.SRoleInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.renhang.iot.project.entity.system.SRoleInfo">
+        <id column="id" property="id" />
+        <result column="role_code" property="roleCode" />
+        <result column="role_name" property="roleName" />
+        <result column="role_type" property="roleType" />
+        <result column="data_scope" property="dataScope" />
+        <result column="status" property="status" />
+        <result column="sort_order" property="sortOrder" />
+        <result column="is_system" property="isSystem" />
+        <result column="is_deleted" property="isDeleted" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="create_by" property="createBy" />
+        <result column="update_by" property="updateBy" />
+        <result column="remark" property="remark" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        a.id, a.role_code, a.role_name, a.role_type, a.data_scope, a.status, a.sort_order, a.is_system, 
+        a.is_deleted, a.create_time, a.update_time, a.create_by, a.update_by, a.remark
+    </sql>
+    
+    <!-- 查询总数 -->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam" resultType="java.lang.Long">
+       SELECT COUNT(*) FROM S_ROLE_INFO a
+        <where>
+            <if test="condition.roleName != null and condition.roleName != ''">
+                and a.role_name like '%'||#{condition.roleName}||'%' 
+            </if>
+            <if test="condition.roleCode != null and condition.roleCode != ''">
+                and a.role_code = #{condition.roleCode}
+            </if>
+            
+        </where>
+    </select>
+
+    <!-- 查询列表 -->
+    <select id="getRoleInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.system.SRoleInfo">
+       SELECT <include refid="Base_Column_List"/>,nvl(m.total_count, 0) as userCount  FROM S_ROLE_INFO a
+       left join(
+       		select  u.role_id as did , 
+       		count(*) as total_count 
+       		from S_USER_ROLE_INFO u
+       		group by u.role_id
+       )  m on (a.id=m.did)
+        <where>
+           <if test="condition.roleName != null and condition.roleName != ''">
+                and a.role_name like '%'||#{condition.roleName}||'%' 
+            </if>
+            <if test="condition.roleCode != null and condition.roleCode != ''">
+                and a.role_code = #{condition.roleCode}
+            </if>
+        </where>
+        ORDER BY a.create_time desc
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    
+    
+   <!--  根据角色code获取角色信息  -->
+   <select id="getRoleInfoByCode" parameterType="String" 
+   resultType="com.renhang.iot.project.entity.system.SRoleInfo">
+    SELECT <include refid="Base_Column_List"/>  FROM S_ROLE_INFO a 
+    where a.role_code = #{code}
+   </select>
+    
+    
+
+</mapper>

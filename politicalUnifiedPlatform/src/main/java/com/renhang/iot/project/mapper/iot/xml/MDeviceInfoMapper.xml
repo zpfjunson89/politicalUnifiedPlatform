@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.iot.MDeviceInfoMapper">
+
+
+    <sql id="Base_Column_List">
+        r.DEVICE_ID, r.DEVICE_CODE, r.DEVICE_NAME, r.NICK_NAME, r.DEVICE_TYPE, r.DEVICE_STATUS, r.LONGITUDE, 
+        r.LATITUDE, r.IP_ADDRESS, r.SIGNAL_STRENGTH, r.MANAGEMENT_UNIT, r.SIGN_DATA_CONTENT, r.BRAND, r.MODEL, 
+        r.SERIAL_NUMBER, r.INSTALL_LOCATION, r.INSTALL_DATE, r.PARENT_DEVICE_ID, r.ORG_CODE, r.CREATE_TIME, 
+        r.UPDATE_TIME, r.REMARK,r.area_id,r.device_sub_type
+    </sql>
+    
+    
+    <!--获取列表-->
+    <select id="getDeviceInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.iot.MDeviceInfo">
+        SELECT <include refid="Base_Column_List"/>,b.name as areaName FROM m_device_info r
+        left join m_area_basic_info b on(r.area_id=b.id)
+        <where>
+             <if test="condition.nickName != null and condition.nickName != ''">
+                and r.nick_name like '%'||#{condition.nickName}||'%' 
+              </if>
+             <if test="condition.deviceCode != null and condition.deviceCode != ''">
+                and r.DEVICE_CODE = #{condition.deviceCode}
+             </if>
+             <if test="condition.deviceStatus != null and condition.deviceStatus != ''">
+                and r.device_status = #{condition.deviceStatus}
+             </if>
+             <if test="condition.ipAddress != null and condition.ipAddress != ''">
+                and r.ip_address = #{condition.ipAddress}
+             </if>
+             <if test="condition.areaId != null and condition.areaId != ''">
+                and r.area_id = #{condition.areaId}
+             </if>
+             <if test="condition.deviceType != null and condition.deviceType != ''">
+                and r.device_type = #{condition.deviceType}
+             </if>
+             <if test="condition.deviceSubType != null and condition.deviceSubType != ''">
+                and r.device_sub_type = #{condition.deviceSubType}
+             </if>
+        </where>
+        order by r.CREATE_TIME desc
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    <!--获取列表总记录数-->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam"
+            resultType="java.lang.Long">
+        select count(*) from m_device_info r
+        <where>
+            <if test="condition.nickName != null and condition.nickName != ''">
+                and r.nick_name like '%'||#{condition.nickName}||'%' 
+              </if>
+             <if test="condition.deviceCode != null and condition.deviceCode != ''">
+                and r.DEVICE_CODE = #{condition.deviceCode}
+             </if>
+             <if test="condition.deviceStatus != null and condition.deviceStatus != ''">
+                and r.device_status = #{condition.deviceStatus}
+             </if>
+             <if test="condition.ipAddress != null and condition.ipAddress != ''">
+                and r.ip_address = #{condition.ipAddress}
+             </if>
+             <if test="condition.areaId != null and condition.areaId != ''">
+                and r.area_id = #{condition.areaId}
+             </if>
+             <if test="condition.deviceType != null and condition.deviceType != ''">
+                and r.device_type = #{condition.deviceType}
+             </if>
+             <if test="condition.deviceSubType != null and condition.deviceSubType != ''">
+                and r.device_sub_type = #{condition.deviceSubType}
+             </if>
+        </where>
+    </select>
+    <!--获取设备统计-->
+    <select id="countDeviceStatistic" resultType="com.renhang.iot.project.entity.vo.DeviceStatisticVo">
+	   SELECT 
+		    "DEVICE_TYPE" AS type,
+		    COUNT(*) AS totalCount,
+		    SUM(CASE WHEN "DEVICE_STATUS" = '00' THEN 1 ELSE 0 END) AS onLineCount,
+		    SUM(CASE WHEN "DEVICE_STATUS" = '01' THEN 1 ELSE 0 END) AS lostLineCount,
+		    SUM(CASE WHEN "DEVICE_STATUS" = '02' THEN 1 ELSE 0 END) AS faultCount,
+		    SUM(CASE WHEN "DEVICE_STATUS" = '03' THEN 1 ELSE 0 END) AS maintenanceCount
+		FROM "SYSDBA"."m_device_info" 
+		GROUP BY "DEVICE_TYPE" 
+    </select>
+    
+    
+    
+    
+    
+    <!--获取用户关联设备列表-->
+    <select id="getUserDeviceInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.iot.MDeviceInfo">
+        SELECT <include refid="Base_Column_List"/> ,m.name as areaName
+        FROM m_device_info r
+        left join m_area_basic_info m on(r.area_id=m.id)
+        left join S_USER_DEVICE_INFO u on(u.DEVICE_CODE = r.DEVICE_CODE)
+        <where>
+            <if test="condition.userId != null and condition.userId != ''">
+                and u.user_id= #{condition.userId}
+            </if>
+             <if test="condition.areaId != null and condition.areaId != ''">
+                and r.area_id = #{condition.areaId}
+            </if>
+            <if test="condition.nickName != null and condition.nickName != ''">
+                and r.nick_name like '%'||#{condition.nickName}||'%' 
+            </if>
+            <if test="condition.keyword != null and condition.keyword != ''">
+                and (
+                r.nick_name like '%'||#{condition.keyword}||'%' 
+                or r.ip_address like '%'||#{condition.keyword}||'%' 
+                or r.device_code like '%'||#{condition.keyword}||'%' 
+                )
+            </if>
+            <if test="condition.deviceCode != null and condition.deviceCode != ''">
+                and r.DEVICE_CODE = #{condition.deviceCode}
+            </if>
+            <if test="condition.deviceStatus != null and condition.deviceStatus != ''">
+                and r.device_status = #{condition.deviceStatus}
+            </if>
+             <if test="condition.ipAddress != null and condition.ipAddress != ''">
+                and r.ip_address = #{condition.ipAddress}
+             </if>
+             <if test="condition.areaId != null and condition.areaId != ''">
+                and r.area_id = #{condition.areaId}
+             </if>
+             <if test="condition.deviceType != null and condition.deviceType != ''">
+                and r.device_type = #{condition.deviceType}
+             </if>
+             <if test="condition.deviceSubType != null and condition.deviceSubType != ''">
+                and r.device_sub_type = #{condition.deviceSubType}
+             </if>
+        </where>
+       order by r.CREATE_TIME desc
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    
+    <!--获取用户关联设备列表总记录数-->
+    <select id="getUserDeviceCount" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="java.lang.Long">
+        SELECT count(1)
+        FROM m_device_info r
+        left join m_area_basic_info m on(r.area_id=m.id)
+        left join S_USER_DEVICE_INFO u on(u.DEVICE_CODE = r.DEVICE_CODE)
+        <where>
+            <if test="condition.userId != null and condition.userId != ''">
+                and u.user_id= #{condition.userId}
+            </if>
+             <if test="condition.areaId != null and condition.areaId != ''">
+                and r.area_id = #{condition.areaId}
+            </if>
+            <if test="condition.nickName != null and condition.nickName != ''">
+                and r.nick_name like '%'||#{condition.nickName}||'%' 
+              </if>
+             <if test="condition.deviceCode != null and condition.deviceCode != ''">
+                and r.DEVICE_CODE = #{condition.deviceCode}
+             </if>
+             <if test="condition.deviceStatus != null and condition.deviceStatus != ''">
+                and r.device_status = #{condition.deviceStatus}
+             </if>
+             <if test="condition.ipAddress != null and condition.ipAddress != ''">
+                and r.ip_address = #{condition.ipAddress}
+             </if>
+             <if test="condition.areaId != null and condition.areaId != ''">
+                and r.area_id = #{condition.areaId}
+             </if>
+             <if test="condition.deviceType != null and condition.deviceType != ''">
+                and r.device_type = #{condition.deviceType}
+             </if>
+             <if test="condition.deviceSubType != null and condition.deviceSubType != ''">
+                and r.device_sub_type = #{condition.deviceSubType}
+             </if>
+        </where>
+    </select>
+    
+     
+    
+
+</mapper>

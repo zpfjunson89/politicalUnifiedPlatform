@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.system.SMenuInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.renhang.iot.project.entity.system.SMenuInfo">
+        <id column="id" property="id" />
+        <result column="name" property="name" />
+        <result column="path" property="path" />
+        <result column="icon" property="icon" />
+        <result column="pid" property="pid" />
+        <result column="sorted" property="sorted" />
+        <result column="type" property="type" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        a.id, a.name, a.path, a.icon, a.pid, a.sorted, a.type,a.describe
+    </sql>
+    
+    
+    <!-- 查询总记录 -->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam" resultType="java.lang.Long">
+       SELECT COUNT(*) FROM s_menu_info a
+        <where>
+            <if test="condition.name != null and condition.name != ''">
+                and a.name = #{condition.name}
+            </if>
+            <if test="condition.pid != null and condition.pid != ''">
+                and a.pid = #{condition.pid}
+            </if>
+            <if test="condition.type != null and condition.type != ''">
+                and a.type = #{condition.type}
+            </if>
+            
+        </where>
+    </select>
+
+    <!-- 查询列表信息 -->
+    <select id="getMenuInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.system.SMenuInfo">
+       SELECT <include refid="Base_Column_List"/>,
+       CASE WHEN (select count(*) from s_menu_info b where b.pid = a.id) > 0 THEN true ELSE false END AS hasChildren
+        FROM s_menu_info a
+        <where>
+           <if test="condition.name != null and condition.name != ''">
+                and a.name = #{condition.name}
+            </if>
+            <if test="condition.pid != null and condition.pid != ''">
+                and a.pid = #{condition.pid}
+            </if>
+            <if test="condition.type != null and condition.type != ''">
+                and a.type = #{condition.type}
+            </if>
+           
+        </where>
+        ORDER BY a.sorted
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    
+    
+    
+    <!-- 查询用户菜单列表 -->
+    <select id="getUserMenuOrButtonInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.system.SMenuInfo">
+       SELECT DISTINCT <include refid="Base_Column_List"/>   FROM S_MENU_INFO a
+       left join S_ROLE_MENU_INFO p on(p.menu_id=a.id)
+       left join S_ROLE_INFO r on(r.id=p.role_id)
+       left join S_USER_ROLE_INFO n on(n.role_id=r.id)
+        <where>
+             <if test="condition.menuName != null and condition.menuName != ''">
+                and a.menu_name like '%'||#{condition.menuName}||'%' 
+             </if>
+             <if test="condition.menuType != null and condition.menuType != ''">
+                and a.menu_type = #{condition.menuType}
+             </if>
+             <if test="condition.menuCode != null and condition.menuCode != ''">
+                and a.menu_code = #{condition.menuCode}
+             </if>
+             <if test="condition.userId != null and condition.userId != ''">
+                and n.user_id = #{condition.userId}
+             </if>
+        </where>
+    </select>
+    
+    
+    
+    
+    
+    
+
+</mapper>

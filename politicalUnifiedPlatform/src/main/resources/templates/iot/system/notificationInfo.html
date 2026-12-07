@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <div th:replace="share::head"></div>
+    <style type="text/css">
+
+        /* ==================== 弹窗通用美化 ==================== */
+        .el-dialog__header {
+            display: none;
+        }
+
+        .el-dialog__headerbtn {
+            right: 20px;
+            font-size: 24px;
+            top: 16px;
+            z-index: 30;
+        }
+
+        .el-dialog__headerbtn .el-dialog__close {
+            color: #909399;
+            transition: all 0.2s;
+        }
+
+        .el-dialog__headerbtn .el-dialog__close:hover {
+            color: #409EFF;
+            transform: scale(1.1);
+        }
+
+        .self-dialog {
+            border: 1px solid #71b8ff;
+            border-radius: 12px;
+            height: 72vh;
+        }
+
+        .self-dialog .el-dialog__body {
+            text-align: left;
+            height: calc(100% - 40px);
+            overflow: hidden;
+            padding: 0;
+        }
+
+        /* ==================== 主容器 ==================== */
+        .manage-main {
+            padding: 16px;
+            background: #f0f2f5;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==================== 顶部统计卡片 ==================== */
+        .stat-cards {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-card .icon-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .stat-card .icon-wrap.blue { background: linear-gradient(135deg, #409EFF, #66b1ff); }
+        .stat-card .icon-wrap.orange { background: linear-gradient(135deg, #E6A23C, #f0b25c); }
+        .stat-card .icon-wrap.red { background: linear-gradient(135deg, #F56C6C, #f78989); }
+        .stat-card .icon-wrap.green { background: linear-gradient(135deg, #67C23A, #85ce61); }
+
+        .stat-card .info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .stat-card .label {
+            font-size: 13px;
+            color: #909399;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2c3e50;
+            line-height: 1;
+        }
+
+        .stat-card .unit {
+            font-size: 13px;
+            color: #909399;
+            font-weight: normal;
+            margin-left: 4px;
+        }
+
+        /* ==================== 筛选+操作栏 ==================== */
+        .action-bar {
+            background: #fff;
+            border-radius: 12px;
+            padding: 14px 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .action-bar .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            flex-wrap: wrap;
+        }
+
+        .action-bar .el-select,
+        .action-bar .el-input,
+        .action-bar .el-date-editor {
+            width: 160px;
+        }
+
+        .action-bar .el-date-editor {
+            width: 260px;
+        }
+
+        /* ==================== 列表容器 ==================== */
+        .table-wrap {
+            flex: 1;
+            background: #fff;
+            border-radius: 12px;
+            padding: 4px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .table-wrap .el-table {
+            flex: 1;
+        }
+
+        .table-wrap .el-table th {
+            background: #fafbfc !important;
+            color: #606266;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .table-wrap .el-table td {
+            font-size: 13px;
+        }
+
+        /* 表格内标题 */
+        .cell-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cell-title .title-text {
+            font-weight: 500;
+            color: #2c3e50;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 320px;
+        }
+
+        /* 表格内标签 */
+        .tag-mini {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            line-height: 18px;
+            flex-shrink: 0;
+        }
+
+        .tag-normal { background: #ecf5ff; color: #409EFF; }
+        .tag-important { background: #fdf6ec; color: #E6A23C; }
+        .tag-urgent { background: #fef0f0; color: #F56C6C; }
+        .tag-priority-high { background: #fef0f0; color: #F56C6C; }
+        .tag-priority-mid { background: #fdf6ec; color: #E6A23C; }
+        .tag-priority-low { background: #f4f4f5; color: #909399; }
+
+        /* 状态徽章 */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        .status-badge.draft { background: #f4f4f5; color: #909399; }
+        .status-badge.sent { background: #f0f9eb; color: #67C23A; }
+        .status-badge.recalled { background: #fef0f0; color: #F56C6C; }
+
+        /* 阅读进度 */
+        .read-progress {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 130px;
+        }
+
+        .read-progress .el-progress {
+            flex: 1;
+        }
+
+        .read-progress .text {
+            font-size: 12px;
+            color: #909399;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* ==================== 发布按钮 ==================== */
+        .publish-btn {
+            position: fixed;
+            right: 40px;
+            bottom: 40px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #409EFF, #66b1ff);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px rgba(64, 158, 255, 0.4);
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.2s;
+        }
+
+        .publish-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 24px rgba(64, 158, 255, 0.5);
+        }
+
+        /* ==================== 详情弹窗 ==================== */
+        .detail-content {
+            height: 100%;
+            overflow-y: auto;
+            padding: 20px 28px;
+        }
+
+        .detail-content .title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-content .meta {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 10px 0;
+            border-bottom: 1px solid #ebeef5;
+            font-size: 13px;
+            color: #909399;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .detail-content .body {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #303133;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 3px solid #409EFF;
+        }
+
+        /* 阅读统计卡 */
+        .statistics-wrap {
+            background: linear-gradient(135deg, #f5f9ff, #eef6ff);
+            border-radius: 10px;
+            padding: 18px 22px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(64, 158, 255, 0.15);
+        }
+
+        .statistics-wrap .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .statistics-wrap .stat-header .title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .statistics-wrap .stat-header .rate {
+            font-size: 22px;
+            font-weight: 700;
+            color: #409EFF;
+        }
+
+        .statistics-wrap .stat-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .statistics-wrap .stat-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .statistics-wrap .stat-item .num {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .statistics-wrap .stat-item .num.blue { color: #409EFF; }
+        .statistics-wrap .stat-item .num.green { color: #67C23A; }
+        .statistics-wrap .stat-item .num.red { color: #F56C6C; }
+
+        .statistics-wrap .stat-item .lbl {
+            font-size: 12px;
+            color: #909399;
+            margin-top: 4px;
+        }
+
+        /* 接收对象标签 */
+        .receiver-section {
+            margin-bottom: 18px;
+        }
+
+        .receiver-section .section-label {
+            font-size: 13px;
+            color: #606266;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .receiver-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .receiver-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 14px;
+            border-radius: 14px;
+            font-size: 12px;
+        }
+
+        .receiver-tag.dept { background: #ecf5ff; color: #409EFF; }
+        .receiver-tag.role { background: #f0f9eb; color: #67C23A; }
+        .receiver-tag.user { background: #fdf6ec; color: #E6A23C; }
+
+        /* 附件 */
+        .attach-list {
+            border-top: 1px solid #ebeef5;
+            padding-top: 16px;
+            margin-bottom: 40px;
+        }
+
+        .attach-list .label {
+            font-size: 13px;
+            color: #606266;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .attach-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border: 1px solid #ebeef5;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .attach-item:hover {
+            background: #f5f7fa;
+            border-color: #409EFF;
+        }
+
+        .attach-item .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .attach-item .file-icon {
+            font-size: 22px;
+            color: #409EFF;
+        }
+
+        .attach-item .file-name {
+            font-size: 14px;
+            color: #303133;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .attach-item .file-size {
+            font-size: 12px;
+            color: #909399;
+            margin-left: 8px;
+        }
+
+        /* ==================== 发布弹窗表单 ==================== */
+        .publish-form {
+            height: 100%;
+            overflow-y: auto;
+            padding: 20px 28px 10px;
+        }
+
+        .publish-form .el-form-item {
+            margin-bottom: 18px;
+        }
+
+        .publish-form .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            padding: 6px 0 12px;
+            border-bottom: 1px solid #ebeef5;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .publish-form .section-title .required {
+            color: #F56C6C;
+        }
+
+        .publish-form .section-title .tip {
+            font-size: 12px;
+            color: #909399;
+            font-weight: normal;
+        }
+
+        .receiver-tabs {
+            background: #f5f7fa;
+            border-radius: 8px;
+            padding: 4px;
+            display: flex;
+            margin-bottom: 14px;
+        }
+
+        .receiver-tabs .tab-btn {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0;
+            font-size: 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #606266;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .receiver-tabs .tab-btn.active {
+            background: #fff;
+            color: #409EFF;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .selected-area {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px 16px;
+            min-height: 56px;
+            margin-bottom: 12px;
+        }
+
+        .selected-area .empty-tip {
+            font-size: 13px;
+            color: #c0c4cc;
+            text-align: center;
+            padding: 8px 0;
+        }
+
+        .select-scroll {
+            max-height: 240px;
+            overflow-y: auto;
+            border: 1px solid #ebeef5;
+            border-radius: 8px;
+        }
+
+        .select-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+            border-bottom: 1px solid #f5f7fa;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .select-item:last-child { border-bottom: none; }
+        .select-item:hover { background: #f5f7fa; }
+
+        .select-item .item-name {
+            margin-left: 10px;
+            font-size: 14px;
+            color: #303133;
+            flex: 1;
+        }
+
+        .select-item .item-desc {
+            font-size: 12px;
+            color: #909399;
+        }
+
+        .user-count-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: #ecf5ff;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 13px;
+            color: #409EFF;
+        }
+
+        /* 弹窗底部按钮 */
+        .dialog-footer {
+            padding: 12px 28px;
+            border-top: 1px solid #ebeef5;
+            text-align: right;
+            background: #fff;
+            border-radius: 0 0 12px 12px;
+        }
+
+        /* 滚动条 */
+        .detail-content::-webkit-scrollbar,
+        .publish-form::-webkit-scrollbar,
+        .select-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .detail-content::-webkit-scrollbar-thumb,
+        .publish-form::-webkit-scrollbar-thumb,
+        .select-scroll::-webkit-scrollbar-thumb {
+            background: #c0c4cc;
+            border-radius: 3px;
+        }
+
+        .detail-content::-webkit-scrollbar-thumb:hover,
+        .publish-form::-webkit-scrollbar-thumb:hover,
+        .select-scroll::-webkit-scrollbar-thumb:hover {
+            background: #909399;
+        }
+    </style>
+</head>
+<body>
+<div id="app" v-cloak >
+    <div class="manage-main">
+
+        <!-- ==================== 顶部统计卡片 ==================== -->
+        <div class="stat-cards">
+            <div class="stat-card">
+                <div class="icon-wrap blue"><i class="el-icon-bell"></i></div>
+                <div class="info">
+                    <div class="label">通知总数</div>
+                    <div class="value">{{ stats.total }}<span class="unit">条</span></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="icon-wrap green"><i class="el-icon-success"></i></div>
+                <div class="info">
+                    <div class="label">已发送</div>
+                    <div class="value">{{ stats.sent }}<span class="unit">条</span></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="icon-wrap orange"><i class="el-icon-edit-outline"></i></div>
+                <div class="info">
+                    <div class="label">草稿</div>
+                    <div class="value">{{ stats.draft }}<span class="unit">条</span></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="icon-wrap red"><i class="el-icon-refresh-left"></i></div>
+                <div class="info">
+                    <div class="label">已撤回</div>
+                    <div class="value">{{ stats.recalled }}<span class="unit">条</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 筛选 + 操作栏 ==================== -->
+        <div class="action-bar">
+            <div class="filter-group">
+                <el-select v-model="queryForm.notifyType" placeholder="通知类型" clearable size="small">
+                    <el-option 
+                            v-for="item in typeList" 
+                            :key="item.key" 
+                            :label="item.value" 
+                            :value="item.key">
+                    </el-option>
+                </el-select>
+                <el-select v-model="queryForm.priority" placeholder="优先级" clearable size="small">
+                    <el-option 
+                            v-for="item in priorityList" 
+                            :key="item.key" 
+                            :label="item.value" 
+                            :value="item.key">
+                    </el-option>
+                </el-select>
+                <el-select v-model="queryForm.status" placeholder="状态" clearable size="small">
+                    <el-option 
+                            v-for="item in statusList" 
+                            :key="item.key" 
+                            :label="item.value" 
+                            :value="item.key">
+                    </el-option>
+                </el-select>
+                <el-date-picker
+                    v-model="queryForm.dateRange"
+                    type="daterange"
+                    size="small"
+                    range-separator="至"
+                    start-placeholder="开始日期"
+                    end-placeholder="结束日期"
+                    value-format="yyyy-MM-dd">
+                </el-date-picker>
+                <el-input
+                    v-model="queryForm.keyword"
+                    placeholder="搜索标题/内容"
+                    size="small"
+                    clearable
+                    style="width: 250px;">
+                </el-input>
+                <el-button type="primary" size="small" @click="searchList">查询</el-button>
+                <el-button type="success" size="small" icon="el-icon-plus" @click="openPublishDialog">发布通知</el-button>
+            </div>
+        </div>
+
+        <!-- ==================== 通知列表表格 ==================== -->
+        <div class="table-wrap">
+            <el-table
+                :data="noticeList"
+                v-loading="loading"
+                element-loading-text="加载中..."
+                height="100%"
+                :header-cell-style="{ background: '#fafbfc' }">
+
+                <el-table-column type="index" label="序号" align="center" width="60"></el-table-column>
+
+                <el-table-column label="标题" min-width="100" show-overflow-tooltip>
+                    <template slot-scope="scope">
+                        <div class="cell-title">
+                            <span class="tag-mini" :class="getTypeClass(scope.row.notifyType)">{{ scope.row.notifyTypeName }}</span>
+                            <span class="tag-mini" :class="getPriorityClass(scope.row.priority)">{{ scope.row.priorityName }}</span>
+                            <span class="title-text" :title="scope.row.title">{{ scope.row.title }}</span>
+                        </div>
+                    </template>
+                </el-table-column>
+
+                <el-table-column label="发送人" prop="senderName" align="center" width="120"></el-table-column>
+
+                <el-table-column label="发送时间" align="center" width="150">
+                    <template slot-scope="scope">
+                        {{ formatTime(scope.row.sendTime) }}
+                    </template>
+                </el-table-column>
+
+                <el-table-column label="状态" align="center" width="100">
+                    <template slot-scope="scope">
+                        <span class="status-badge" :class="getStatusClass(scope.row.status)">
+                            <i :class="getStatusIcon(scope.row.status)"></i>
+                            {{ scope.row.statusName }}
+                        </span>
+                    </template>
+                </el-table-column>
+
+                <el-table-column label="阅读进度" align="center" width="180">
+                    <template slot-scope="scope">
+                        <div class="read-progress" v-if="scope.row.status === 1">
+                            <el-progress
+                                :percentage="calcReadRate(scope.row)"
+                                :stroke-width="8"
+                                :show-text="false"
+                                :color="getProgressColor(calcReadRate(scope.row))">
+                            </el-progress>
+                            <span class="text">{{ scope.row.readCount || 0 }}/{{ scope.row.totalCount || 0 }}</span>
+                        </div>
+                        <span v-else style="color: #c0c4cc; font-size: 12px;">-</span>
+                    </template>
+                </el-table-column>
+
+                <el-table-column label="操作" align="left" width="250">
+                    <template slot-scope="scope">
+                        <el-button size="mini" type="text" icon="el-icon-view" style="color: #409EFF;" @click="openDetail(scope.row)">详情</el-button>
+                        <el-button
+                            v-if="scope.row.status === 1"
+                            size="mini"
+                            type="text"
+                            icon="el-icon-refresh-left"
+                            style="color: #E6A23C;"
+                            @click="recallNotice(scope.row)">撤回</el-button>
+                    </template>
+                </el-table-column>
+            </el-table>
+
+            <!-- 分页 -->
+            <div style="text-align: center; padding: 12px 0; border-top: 1px solid #ebeef5;">
+                <el-pagination
+                    background
+                    layout="total, prev, pager, next, jumper"
+                    :page-size="pageSize"
+                    :current-page="currentPage"
+                    :total="total"
+                    @current-change="pageChange">
+                </el-pagination>
+            </div>
+        </div>
+
+        <!-- ==================== 发布通知弹窗 ==================== -->
+        <el-dialog
+            :title="publishDialogTitle"
+            :visible.sync="publishDialogVisible"
+            :close-on-click-modal="false"
+            custom-class="self-dialog"
+            width="65%">
+            <button type="button" aria-label="Close" class="el-dialog__headerbtn" @click="closePublishDialog">
+                <i class="el-dialog__close el-icon el-icon-circle-close"></i>
+            </button>
+            <div class="publish-form">
+                <el-form :model="publishForm" :rules="publishRules" ref="publishFormRef" label-width="100px">
+                    <!-- 基本信息 -->
+                    <div class="section-title"><i class="el-icon-document"></i> 基本信息</div>
+
+                    <el-form-item label="标题" prop="title">
+                        <el-input v-model="publishForm.title" placeholder="请输入通知标题" maxlength="100" show-word-limit></el-input>
+                    </el-form-item>
+
+                    <el-form-item label="内容" prop="content">
+                        <el-input
+                            type="textarea"
+                            v-model="publishForm.content"
+                            placeholder="请输入通知内容"
+                            :rows="5"
+                            maxlength="2000"
+                            show-word-limit>
+                        </el-input>
+                    </el-form-item>
+
+                    <el-row :gutter="16">
+                        <el-col :span="12">
+                            <el-form-item label="通知类型" prop="notifyType">
+                                <el-radio-group v-model="publishForm.notifyType">
+                                    <el-radio 
+			                            v-for="item in typeList" 
+			                            :key="item.key"
+      									:label="item.key">{{ item.value }}
+			                    	</el-radio>
+                                </el-radio-group>
+                            </el-form-item>
+                        </el-col>
+                        <el-col :span="12">
+                            <el-form-item label="优先级" prop="priority">
+                                <el-radio-group v-model="publishForm.priority">
+                                    <el-radio 
+			                            v-for="item in priorityList" 
+			                             :key="item.key"
+      									:label="item.key">{{ item.value }}
+			                    	</el-radio>
+                                </el-radio-group>
+                            </el-form-item>
+                        </el-col>
+                    </el-row>
+
+                    <el-form-item label="过期时间">
+                        <el-date-picker
+                            v-model="publishForm.expireTime"
+                            type="datetime"
+                            placeholder="选择过期时间（可不填）"
+                            value-format="yyyy-MM-dd HH:mm:ss"
+                            style="width: 100%;">
+                        </el-date-picker>
+                    </el-form-item>
+
+                    <!-- 接收对象 -->
+                    <div class="section-title">
+                        <i class="el-icon-position"></i> 接收对象
+                        <span class="required">*</span>
+                        <span class="tip">（可多选，支持部门/角色/人员组合）</span>
+                    </div>
+
+                    <el-form-item label="发送范围" prop="sendToAll">
+                        <el-checkbox v-model="publishForm.receivers.sendToAll" @change="onSendToAllChange">发送给所有人</el-checkbox>
+                    </el-form-item>
+
+                    <template v-if="!publishForm.receivers.sendToAll">
+                        <div class="receiver-tabs">
+                            <div class="tab-btn" :class="{ active: receiverTab === 'dept' }" @click="receiverTab = 'dept'">
+                                部门 ({{ publishForm.receivers.departmentList.length }})
+                            </div>
+                            <div class="tab-btn" :class="{ active: receiverTab === 'role' }" @click="receiverTab = 'role'">
+                                角色 ({{ publishForm.receivers.roleList.length }})
+                            </div>
+                            <div class="tab-btn" :class="{ active: receiverTab === 'user' }" @click="receiverTab = 'user'">
+                                人员 ({{ publishForm.receivers.userList.length }})
+                            </div>
+                        </div>
+
+                        <div class="selected-area">
+                            <div v-if="hasSelectedReceiver">
+                                <span
+                                    class="receiver-tag dept"
+                                    v-for="(d, idx) in publishForm.receivers.departmentList"
+                                    :key="'d-' + d.id"
+                                    style="margin-right: 6px; margin-bottom: 6px;">
+                                    <i class="el-icon-folder"></i> {{ d.name }}
+                                    <i class="el-icon-close" style="cursor: pointer; margin-left: 4px;" @click="removeDept(idx)"></i>
+                                </span>
+                                <span
+                                    class="receiver-tag role"
+                                    v-for="(r, idx) in publishForm.receivers.roleList"
+                                    :key="'r-' + r.roleCode"
+                                    style="margin-right: 6px; margin-bottom: 6px;">
+                                    <i class="el-icon-user-solid"></i> {{ r.roleName }}
+                                    <i class="el-icon-close" style="cursor: pointer; margin-left: 4px;" @click="removeRole(idx)"></i>
+                                </span>
+                                <span
+                                    class="receiver-tag user"
+                                    v-for="(u, idx) in publishForm.receivers.userList"
+                                    :key="'u-' + u.id"
+                                    style="margin-right: 6px; margin-bottom: 6px;">
+                                    <i class="el-icon-user"></i> {{ u.userName }}
+                                    <i class="el-icon-close" style="cursor: pointer; margin-left: 4px;" @click="removeUser(idx)"></i>
+                                </span>
+                            </div>
+                            <div v-else class="empty-tip">暂未选择任何接收对象</div>
+                        </div>
+
+                        <el-form-item label="选择部门" v-show="receiverTab === 'dept'">
+                            <el-input
+                                v-model="deptKeyword"
+                                placeholder="搜索部门"
+                                size="small"
+                                prefix-icon="el-icon-search"
+                                clearable
+                                style="margin-bottom: 8px;">
+                            </el-input>
+                            <div class="select-scroll">
+                                <div class="select-item" v-for="dept in filteredDeptList" :key="dept.id" @click="toggleDept(dept)">
+                                    <el-checkbox :value="isDeptSelected(dept.id)" @click.native.prevent></el-checkbox>
+                                    <span class="item-name">{{ dept.name }}</span>
+                                    <span class="item-desc">{{ dept.userCount || 0 }} 人</span>
+                                </div>
+                                <div v-if="filteredDeptList.length === 0" style="padding: 20px; text-align: center; color: #c0c4cc;">暂无部门</div>
+                            </div>
+                        </el-form-item>
+
+                        <el-form-item label="选择角色" v-show="receiverTab === 'role'">
+                            <el-input
+                                v-model="roleKeyword"
+                                placeholder="搜索角色"
+                                size="small"
+                                prefix-icon="el-icon-search"
+                                clearable
+                                style="margin-bottom: 8px;">
+                            </el-input>
+                            <div class="select-scroll">
+                                <div class="select-item" v-for="role in filteredRoleList" :key="role.id" @click="toggleRole(role)">
+                                    <el-checkbox :value="isRoleSelected(role.roleCode)" @click.native.prevent></el-checkbox>
+                                    <span class="item-name">{{ role.roleName }}({{ role.roleCode }})</span>
+                                    <span class="item-desc">{{ role.userCount || 0 }} 人</span>
+                                </div>
+                                <div v-if="filteredRoleList.length === 0" style="padding: 20px; text-align: center; color: #c0c4cc;">暂无角色</div>
+                            </div>
+                        </el-form-item>
+
+                        <el-form-item label="选择人员" v-show="receiverTab === 'user'">
+                            <el-input
+                                v-model="userKeyword"
+                                placeholder="搜索姓名/部门"
+                                size="small"
+                                prefix-icon="el-icon-search"
+                                clearable
+                                style="margin-bottom: 8px;">
+                            </el-input>
+                            <div class="select-scroll">
+                                <div class="select-item" v-for="user in filteredUserList" :key="user.id" @click="toggleUser(user)">
+                                    <el-checkbox :value="isUserSelected(user.id)" @click.native.prevent></el-checkbox>
+                                    <span class="item-name">{{ user.userName }}</span>
+                                    <span class="item-desc">{{ user.deptName || '未分配' }}</span>
+                                </div>
+                                <div v-if="filteredUserList.length === 0" style="padding: 20px; text-align: center; color: #c0c4cc;">暂无人员</div>
+                            </div>
+                        </el-form-item>
+
+                        <div class="user-count-bar" v-if="hasSelectedReceiver">
+                            <span><i class="el-icon-info"></i> 已选 {{ totalSelectedCount }} 个对象，预估接收人数：</span>
+                            <span style="font-weight: 600;">{{ previewUserCount }} 人</span>
+                        </div>
+                    </template>
+
+                    <!-- 附件 -->
+                    <div class="section-title" style="margin-top: 20px;">
+                        <i class="el-icon-paperclip"></i> 附件上传
+                        <span class="tip">（支持 PDF/Excel/图片等，最多10个）</span>
+                    </div>
+
+                    <el-form-item label="附件">
+                        <el-upload
+                            action="/iot/notification/uploadFile"
+                            :headers="uploadHeaders"
+                            :file-list="publishForm.fileList"
+                            :on-success="onUploadSuccess"
+                            :on-error="onUploadError"
+                            :on-remove="onUploadRemove"
+                            :before-upload="beforeUpload"
+                            :limit="10"
+                            multiple>
+                            <el-button size="small" type="primary" plain icon="el-icon-upload2">选择文件</el-button>
+                            <div slot="tip" style="font-size: 12px; color: #909399; margin-top: 4px;">
+                                支持 pdf、doc、docx、xls、xlsx、png、jpg、jpeg 格式，单个文件不超过 20MB
+                            </div>
+                        </el-upload>
+                    </el-form-item>
+
+                </el-form>
+            </div>
+
+            <span slot="footer" class="dialog-footer">
+                <el-button size="small" @click="saveDraft">存草稿</el-button>
+                <el-button size="small" type="primary" @click="submitPublish" :loading="submitLoading">立即发送</el-button>
+        		<el-button size="small" @click="closePublishDialog">取消</el-button>
+        	</span>
+        </el-dialog>
+
+        <!-- ==================== 详情弹窗 ==================== -->
+        <el-dialog
+            :title="detailDialogTitle"
+            :visible.sync="detailDialogVisible"
+            :close-on-click-modal="false"
+            custom-class="self-dialog"
+            width="65%">
+            <button type="button" aria-label="Close" class="el-dialog__headerbtn" @click="closeDetailDialog">
+                <i class="el-dialog__close el-icon el-icon-circle-close"></i>
+            </button>
+            <div class="detail-content">
+                <div class="title">
+                    <span class="tag-mini" :class="getTypeClass(detail.notifyType)">{{ detail.notifyTypeName }}</span>
+                    <span class="tag-mini" :class="getPriorityClass(detail.priority)">{{ detail.priorityName }}</span>
+                    {{ detail.title || '-' }}
+                </div>
+
+                <div class="meta">
+                    <span><i class="el-icon-user"></i> {{ detail.senderName || '-' }}</span>
+                    <span><i class="el-icon-time"></i> {{ formatTime(detail.sendTime) }}</span>
+                    <span v-if="detail.expireTime"><i class="el-icon-alarm-clock"></i> 有效期至 {{ formatTime(detail.expireTime) }}</span>
+                    <span class="status-badge" :class="getStatusClass(detail.status)">
+                        <i :class="getStatusIcon(detail.status)"></i>
+                        {{ detail.statusName }}
+                    </span>
+                </div>
+
+                <div class="body">{{ detail.content || '暂无内容' }}</div>
+
+                <!-- 阅读统计 -->
+                <div class="statistics-wrap" v-if="statistics">
+                    <div class="stat-header">
+                        <span class="title"><i class="el-icon-data-analysis"></i> 阅读统计</span>
+                    </div>
+                    <div class="stat-row">
+                        <div class="stat-item">
+                            <div class="num blue">{{ statistics.totalCount || 0 }}</div>
+                            <div class="lbl">接收总数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="num green">{{ statistics.readCount || 0 }}</div>
+                            <div class="lbl">已读</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="num red">{{ statistics.unreadCount || 0 }}</div>
+                            <div class="lbl">未读</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 接收对象 -->
+                <div class="receiver-section" v-if="detail.receiverList && detail.receiverList.length > 0">
+                    <div class="section-label"><i class="el-icon-position"></i> 接收对象</div>
+                    <div class="receiver-tags">
+                        <span
+                            class="receiver-tag"
+                            :class="getReceiverClass(r.receiverType)"
+                            v-for="(r, idx) in detail.receiverList"
+                            :key="idx">
+                            <i :class="getReceiverIcon(r.receiverType)"></i>
+                            {{ r.receiverName }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 附件 -->
+                <div class="attach-list" v-if="detail.attachmentList && detail.attachmentList.length > 0">
+                    <div class="label"><i class="el-icon-paperclip"></i> 附件（{{ detail.attachmentList.length }}）</div>
+                    <div class="attach-item" v-for="(att, idx) in detail.attachmentList" :key="idx">
+                        <div class="file-info">
+                            <i class="file-icon" :class="getFileIcon(att.fileType)"></i>
+                            <span class="file-name" :title="att.fileName">{{ att.fileName }}</span>
+                            <span class="file-size">{{ formatFileSize(att.fileSize) }}</span>
+                        </div>
+                        <el-button size="mini" type="text" icon="el-icon-download" style="color: #409EFF;" @click="downloadFile(att)">下载</el-button>
+                    </div>
+                </div>
+            </div>
+            <div class="dialog-footer">
+                <el-button size="small" @click="closeDetailDialog">关闭</el-button>
+                <el-button
+                    v-if="detail.status === 1"
+                    size="small"
+                    type="danger"
+                    plain
+                    icon="el-icon-refresh-left"
+                    @click="recallNotice(detail)">撤回</el-button>
+            </div>
+        </el-dialog>
+
+
+    </div>
+</div>
+</body>
+<div th:replace="share::commonjs"></div>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    new Vue({
+        el: '#app',
+        data() {
+            return {
+                // ========== 列表与查询 ===        
+                loading: false,
+                noticeList: [],
+                currentPage: 1,
+                pageSize: 10,
+                total: 0,
+                queryForm: {
+                    notifyType: null,
+                    priority: null,
+                    status: null,
+                    dateRange: [],
+                    keyword: ''
+                },
+                stats: {
+                    total: 0,
+                    sent: 0,
+                    draft: 0,
+                    recalled: 0
+                },
+
+                // ========== 详情 ==========
+                detailDialogTitle: '通知详情',
+                detailDialogVisible: false,
+                detail: {},
+                statistics: {
+                    totalCount: 0,
+                    readCount: 0,
+                    unreadCount: 0,
+                },
+
+
+                // ========== 发布 ==========
+                publishDialogTitle: '发布通知',
+                publishDialogVisible: false,
+                submitLoading: false,
+                receiverTab: 'dept',
+                deptKeyword: '',
+                roleKeyword: '',
+                userKeyword: '',
+                publishForm: {
+                    title: '',
+                    content: '',
+                    notifyType: 1,
+                    priority: 1,
+                    expireTime: '',
+                    receivers: {
+                        sendToAll: false,
+                        departmentList: [],
+                        roleList: [],
+                        userList: []
+                    },
+                    fileList: [],
+                    attachments: []
+                },
+                publishRules: {
+                    title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
+                    content: [{ required: true, message: '请输入内容', trigger: 'blur' }]
+                },
+
+                // ========== 选择源数据 ==========
+                deptList: [],
+                roleList: [],
+                userList: [],
+                uploadHeaders: {},
+                
+            	// ========== 列表数据 ==========
+                priorityList: [],
+                statusList: [],
+                typeList: [],
+            }
+        },
+
+        computed: {
+            hasSelectedReceiver() {
+                let r = this.publishForm.receivers;
+                return r.departmentList.length > 0 || r.roleList.length > 0 || r.userList.length > 0;
+            },
+            totalSelectedCount() {
+                let r = this.publishForm.receivers;
+                return r.departmentList.length + r.roleList.length + r.userList.length;
+            },
+            previewUserCount() {
+                let count = 0;
+                this.publishForm.receivers.departmentList.forEach(d => count += (d.userCount || 0));
+                this.publishForm.receivers.roleList.forEach(r => count += (r.userCount || 0));
+                count += this.publishForm.receivers.userList.length;
+                return count;
+            },
+            filteredDeptList() {
+                if (!this.deptKeyword) return this.deptList;
+                return this.deptList.filter(d => d.name && d.name.includes(this.deptKeyword));
+            },
+            filteredRoleList() {
+                if (!this.roleKeyword) return this.roleList;
+                return this.roleList.filter(r => r.roleName && r.roleName.includes(this.roleKeyword));
+            },
+            filteredUserList() {
+                if (!this.userKeyword) return this.userList;
+                let kw = this.userKeyword;
+                return this.userList.filter(u =>
+                    (u.userName && u.userName.includes(kw)) ||
+                    (u.deptName && u.deptName.includes(kw))
+                );
+            }
+        },
+
+        mounted() {
+        	//加载数据
+        	this.getPriorityList();
+        	this.getStatusList();
+        	this.getTypeList();
+        	//加载通知数据
+            this.getNoticeList();
+        },
+        
+        methods: {
+        	getPriorityList() {
+                let me = this;
+                axios.post('/iot/commonInfo/getNotificationPriorityList').then(res => {
+                    if (res.data.code == HTTP.OK && res.data.data) {
+                        me.priorityList = res.data.data;
+                    }
+                });
+            },
+            getStatusList() {
+                let me = this;
+                axios.post('/iot/commonInfo/getNotificationStatusList').then(res => {
+                    if (res.data.code == HTTP.OK && res.data.data) {
+                        me.statusList = res.data.data;
+                    }
+                });
+            },
+            getTypeList() {
+                let me = this;
+                axios.post('/iot/commonInfo/getNotificationTypeList').then(res => {
+                    if (res.data.code == HTTP.OK && res.data.data) {
+                        me.typeList = res.data.data;
+                    }
+                });
+            },
+            
+            // ==================== 列表 ====================
+            getNoticeList() {
+                let me = this;
+                me.loading = true;
+                let startDate = me.queryForm.dateRange && me.queryForm.dateRange[0] ? me.queryForm.dateRange[0] + ' 00:00:00' : null;
+                let endDate = me.queryForm.dateRange && me.queryForm.dateRange[1] ? me.queryForm.dateRange[1] + ' 23:59:59' : null;
+
+                let condition = {
+                    notifyType: me.queryForm.notifyType,
+                    priority: me.queryForm.priority,
+                    status: me.queryForm.status,
+                    keyword: me.queryForm.keyword,
+                    startTime: startDate,
+                    endTime: endDate
+                };
+
+                axios.post('/iot/notification/getNotificationList', 
+                JSON.stringify({
+                    enablePaging: true,
+                    start: util.calculateStartIndex(me.currentPage, me.pageSize),
+                    pageSize: me.pageSize,
+                    condition: condition
+                })).then(res => {
+                    me.loading = false;
+                    if (res.data.code == HTTP.OK) {
+                        me.noticeList = res.data.data || [];
+                        me.total = res.data.count || 0;
+                        me.calcStats();
+                    }
+                }).catch(() => {
+                    me.loading = false;
+                });
+            },
+
+            calcStats() {
+                let me = this;
+                let total = me.noticeList.length;
+                let sent = 0, draft = 0, recalled = 0;
+                me.noticeList.forEach(n => {
+                    if (n.status === 0) draft++;
+                    else if (n.status === 1) sent++;
+                    else if (n.status === 2) recalled++;
+                });
+                me.stats = { total: me.total, sent: sent, draft: draft, recalled: recalled };
+            },
+
+            searchList() {
+                this.currentPage = 1;
+                this.getNoticeList();
+            },
+
+            pageChange(page) {
+                this.currentPage = page;
+                this.getNoticeList();
+            },
+
+            // ==================== 详情 ====================
+            openDetail(row) {
+                let me = this;
+                axios.get('/iot/notification/getNotificationDetail/' + row.id).then(res => {
+                    if (res.data.code == HTTP.OK && res.data.data) {
+                        me.detail = res.data.data;
+                        me.detailDialogVisible = true;
+
+                        // 已发送的通知加载阅读统计
+                        if (me.detail.status === 1) {
+                            me.loadStatistics(me.detail.id);
+                        }
+                    }
+                });
+            },
+
+            closeDetailDialog() {
+                this.detailDialogVisible = false;
+                this.detail = {};
+                this.statistics = { totalCount: 0, readCount: 0, unreadCount: 0 };
+            },
+
+            loadStatistics(notificationId) {
+                let me = this;
+                axios.get('/iot/notification/getReadStatistics/' + notificationId).then(res => {
+                    if (res.data.code == HTTP.OK){
+                    	me.statistics = res.data.data;
+                    }
+                });
+            },
+
+            recallNotice(row) {
+                let me = this;
+                me.$confirm('确定要撤回该通知吗？撤回后所有接收人将无法查看。', '提示', {
+                    confirmButtonText: '确定撤回',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    axios.post('/iot/notification/recallNotification/' + row.id).then(res => {
+                        if (res.data.code == HTTP.OK) {
+                            me.$message.success('撤回成功');
+                            if (me.detailDialogVisible) me.closeDetailDialog();
+                            me.getNoticeList();
+                        } else {
+                            me.$message.error(res.data.message || '撤回失败');
+                        }
+                    });
+                }).catch(() => {});
+            },
+
+            // ==================== 发布 ====================
+            openPublishDialog() {
+                this.publishDialogVisible = true;
+                this.receiverTab = 'dept';
+                this.resetPublishForm();
+                this.loadSelectSource();
+            },
+
+            closePublishDialog() {
+                this.publishDialogVisible = false;
+            },
+
+            resetPublishForm() {
+                this.publishForm = {
+                    title: '',
+                    content: '',
+                    notifyType: 1,
+                    priority: 1,
+                    expireTime: '',
+                    receivers: {
+                        sendToAll: false,
+                        departmentList: [],
+                        roleList: [],
+                        userList: []
+                    },
+                    fileList: [],
+                    attachments: []
+                };
+                this.deptKeyword = '';
+                this.roleKeyword = '';
+                this.userKeyword = '';
+                if (this.$refs.publishFormRef) this.$refs.publishFormRef.clearValidate();
+            },
+
+            loadSelectSource() {
+                let me = this;
+                axios.post('/iot/departmentInfo/getTreeDepartmentList', JSON.stringify({ 
+                		enablePaging: false,
+                		condition: {}
+                	})).then(res => {
+                    if (res.data.code == HTTP.OK){
+                    	me.deptList = res.data.data || [];
+                    } 
+                }).catch(() => {});
+                axios.post('/iot/roleInfo/getRoleInfoList', JSON.stringify({
+						enablePaging: false 
+				})).then(res => {
+                    if (res.data.code == HTTP.OK){
+                    	me.roleList = res.data.data || [];
+                    } 
+                }).catch(() => {});
+                axios.post('/iot/userInfo/getUserInfoList', JSON.stringify({ 
+                	enablePaging: false 
+                })).then(res => {
+                    if (res.data.code == HTTP.OK) {
+                    	me.userList = res.data.data || [];
+                    }
+                }).catch(() => {});
+            },
+
+            onSendToAllChange(val) {
+                if (val) {
+                    this.publishForm.receivers.departmentList = [];
+                    this.publishForm.receivers.roleList = [];
+                    this.publishForm.receivers.userList = [];
+                }
+            },
+
+            isDeptSelected(id) {
+                return this.publishForm.receivers.departmentList.some(d => d.id === id);
+            },
+            toggleDept(dept) {
+                let list = this.publishForm.receivers.departmentList;
+                let idx = list.findIndex(d => d.id === dept.id);
+                if (idx > -1) list.splice(idx, 1);
+                else list.push({ id: dept.id, name: dept.name, userCount: dept.userCount });
+            },
+            removeDept(idx) {
+                this.publishForm.receivers.departmentList.splice(idx, 1);
+            },
+
+            isRoleSelected(roleCode) {
+                return this.publishForm.receivers.roleList.some(r => r.roleCode === roleCode);
+            },
+            toggleRole(role) {
+                let list = this.publishForm.receivers.roleList;
+                let idx = list.findIndex(r => r.roleCode === role.roleCode);
+                if (idx > -1) list.splice(idx, 1);
+                else list.push({ roleCode: role.roleCode, roleName: role.roleName, userCount: role.userCount });
+            },
+            removeRole(idx) {
+                this.publishForm.receivers.roleList.splice(idx, 1);
+            },
+
+            isUserSelected(id) {
+                return this.publishForm.receivers.userList.some(u => u.id === id);
+            },
+            toggleUser(user) {
+                let list = this.publishForm.receivers.userList;
+                let idx = list.findIndex(u => u.id === user.id);
+                if (idx > -1) list.splice(idx, 1);
+                else list.push({ id: user.id, userName: user.userName, deptName: user.deptName });
+            },
+            removeUser(idx) {
+                this.publishForm.receivers.userList.splice(idx, 1);
+            },
+
+            // ==================== 附件 ====================
+            beforeUpload(file) {
+                const maxSize = 20 * 1024 * 1024;
+                if (file.size > maxSize) {
+                    this.$message.error('文件大小不能超过 20MB');
+                    return false;
+                }
+                return true;
+            },
+            onUploadSuccess(res, file, fileList) {
+                if (res.code == HTTP.OK && res.data) {
+                    this.publishForm.attachments.push({
+                        fileName: res.data.fileName,
+                        filePath: res.data.filePath,
+                        fileSize: res.data.fileSize,
+                        fileType: res.data.fileType
+                    });
+                    this.$message.success('上传成功');
+                } else {
+                    this.$message.error(res.message || '上传失败');
+                }
+            },
+            onUploadError() {
+                this.$message.error('上传失败');
+            },
+            onUploadRemove(file) {
+                let fileName = file.name;
+                let idx = this.publishForm.attachments.findIndex(a => a.fileName === fileName);
+                if (idx > -1) this.publishForm.attachments.splice(idx, 1);
+            },
+
+            saveDraft() {
+                this.doPublish(0);
+            },
+
+            submitPublish() {
+                let me = this;
+                me.$refs.publishFormRef.validate(valid => {
+                    if (!valid) return;
+                    if (!me.publishForm.receivers.sendToAll && !me.hasSelectedReceiver) {
+                        me.$message.warning('请选择接收对象');
+                        return;
+                    }
+                    me.doPublish(1);
+                });
+            },
+
+            doPublish(status) {
+                let me = this;
+                me.submitLoading = true;
+                let payload = {
+                    title: me.publishForm.title,
+                    content: me.publishForm.content,
+                    notifyType: me.publishForm.notifyType,
+                    priority: me.publishForm.priority,
+                    expireTime: me.publishForm.expireTime || null,
+                    status: status,
+                    receivers: {
+                        sendToAll: me.publishForm.receivers.sendToAll,
+                        departmentList: me.publishForm.receivers.departmentList.map(d => ({
+                            id: d.id, name: d.name, includeSubDept: true
+                        })),
+                        roleList: me.publishForm.receivers.roleList.map(r => ({
+                        	code: r.roleCode, name: r.roleName
+                        })),
+                        userList: me.publishForm.receivers.userList.map(u => ({
+                            id: u.id, name: u.userName
+                        }))
+                    },
+                    attachments: me.publishForm.attachments
+                };
+
+                axios.post('/iot/notification/sendNotification', JSON.stringify(payload)).then(res => {
+                    me.submitLoading = false;
+                    if (res.data.code == HTTP.OK) {
+                        me.$message.success(status === 0 ? '已保存为草稿' : '发送成功');
+                        me.closePublishDialog();
+                        me.searchList();
+                    } else {
+                        me.$message.error(res.data.message || '操作失败');
+                    }
+                }).catch(() => {
+                    me.submitLoading = false;
+                });
+            },
+
+            // ==================== 工具方法 ====================
+
+            getTypeClass(type) {
+                return { 1: 'tag-normal', 2: 'tag-important', 3: 'tag-urgent' }[type] || 'tag-normal';
+            },
+            getPriorityClass(p) {
+                return { 3: 'tag-priority-low', 2: 'tag-priority-mid', 1: 'tag-priority-high' }[p] || 'tag-priority-low';
+            },
+            getReceiverClass(type) {
+                return { 1: 'user', 2: 'dept', 3: 'role', 4: 'user' }[type] || 'user';
+            },
+            getReceiverIcon(type) {
+                return { 1: 'el-icon-user', 2: 'el-icon-folder', 3: 'el-icon-user-solid', 4: 'el-icon-user' }[type] || 'el-icon-user';
+            },
+            getStatusClass(status) {
+                return { 0: 'draft', 1: 'sent', 2: 'recalled' }[status] || 'draft';
+            },
+            getStatusIcon(status) {
+                return { 0: 'el-icon-edit-outline', 1: 'el-icon-success', 2: 'el-icon-refresh-left' }[status] || 'el-icon-info';
+            },
+            getFileIcon(fileType) {
+                if (!fileType) return 'el-icon-document';
+                let t = fileType.toLowerCase();
+                if (t.includes('pdf')) return 'el-icon-document';
+                if (t.includes('xls') || t.includes('excel')) return 'el-icon-s-grid';
+                if (t.includes('doc')) return 'el-icon-document';
+                if (t.includes('png') || t.includes('jpg') || t.includes('jpeg') || t.includes('gif')) return 'el-icon-picture';
+                return 'el-icon-document';
+            },
+            formatTime(time) {
+                if (!time) return '-';
+                return moment(time).format('YYYY-MM-DD HH:mm');
+            },
+            formatFileSize(size) {
+                if (!size) return '0 B';
+                if (size < 1024) return size + ' B';
+                if (size < 1024 * 1024) return (size / 1024).toFixed(1) + ' KB';
+                return (size / 1024 / 1024).toFixed(1) + ' MB';
+            },
+            calcReadRate(row) {
+                let t = row.totalCount || 0;
+                let r = row.readCount || 0;
+                return t > 0 ? Math.round(r * 100 / t) : 0;
+            },
+            getProgressColor(rate) {
+                if (rate >= 80) return '#67C23A';
+                if (rate >= 50) return '#409EFF';
+                if (rate >= 20) return '#E6A23C';
+                return '#F56C6C';
+            },
+            downloadFile(att) {
+                window.open('/iot/notification/downloadFile?filePath=' + encodeURIComponent(att.filePath), '_blank');
+            }
+        }
+    });
+    /*]]>*/
+</script>
+</html>

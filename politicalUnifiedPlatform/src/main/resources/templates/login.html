@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+<div th:replace="share::head"></div>
+   <style>
+        /* ====== 政务厚重风全局重置 ====== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body.login-bg {
+            /* 深色背景，压住阵脚 */
+            background-color: #0b162c;
+            /* 添加极其微弱的网格纹理增加质感 */
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* 背景大面积深蓝几何切割，增加厚重感 */
+        body.login-bg::before {
+            content: "";
+            position: absolute;
+            top: 0; right: 0;
+            width: 50vw; height: 100vh;
+            background: linear-gradient(135deg, #122547 0%, #0b162c 100%);
+            clip-path: polygon(25% 0%, 100% 0%, 100% 100%, 0% 100%);
+            z-index: 1;
+        }
+
+        #app {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 960px; /* 整体宽卡片 */
+            display: flex;
+            align-items: stretch;
+            /* 巨大的阴影，像一块厚重的石碑压在页面上 */
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+            border-radius: 4px;
+            margin: 0 20px;
+        }
+
+        /* ================= 左侧：深色品牌区 ================= */
+        .login-brand {
+            width: 420px;
+            background: linear-gradient(160deg, #1f3366 0%, #0d1c38 100%);
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* 左侧背景装饰：致敬国徽的圆环/齿轮几何意象 */
+        .login-brand::before {
+            content: "";
+            position: absolute;
+            bottom: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            z-index: 0;
+        }
+        .login-brand::after {
+            content: "";
+            position: absolute;
+            bottom: -60px;
+            right: -60px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 0;
+        }
+
+        .brand-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 顶部标识 */
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+        .brand-logo-icon {
+            width: 36px;
+            height: 36px;
+            background: #e53935; /* 政法红 */
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(229, 57, 53, 0.4);
+        }
+        .brand-logo-text {
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+        .brand-title {
+            color: #ffffff;
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1.4;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .brand-divider {
+            width: 60px;
+            height: 4px;
+            background: #e53935; /* 红色点缀，严肃感 */
+            margin-bottom: 24px;
+        }
+
+        .brand-desc {
+            color: #a2b5d8;
+            font-size: 14px;
+            line-height: 1.8;
+            letter-spacing: 1px;
+             margin-top: 40px;
+        }
+
+        .brand-footer {
+            position: relative;
+            z-index: 1;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+
+        /* ================= 右侧：白色操作区 ================= */
+        .login-main {
+            flex: 1;
+            background: #ffffff;
+            padding: 60px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-header {
+            text-align: left;
+            margin-bottom: 40px;
+        }
+
+        .title-main {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1f2d4d;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .title-sub {
+            font-size: 14px;
+            color: #8896ab;
+            letter-spacing: 0.5px;
+        }
+
+        /* 表单样式 */
+        .login-item {
+            margin-bottom: 22px;
+            position: relative;
+            background: #f4f6fa;
+            border: 1px solid #e1e6ef;
+            border-radius: 4px; /* 极简方正 */
+            transition: all 0.2s;
+        }
+
+        .login-item:focus-within {
+            border-color: #1f3366;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(31, 51, 102, 0.08);
+        }
+
+        .login-item input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 16px 20px;
+            font-size: 15px;
+            color: #333333;
+            font-weight: 500;
+            outline: none;
+        }
+
+        .login-item input::placeholder {
+            color: #b0bac9;
+        }
+
+        /* 滑块验证区域 - 彻底去圆润化，采用直角/小圆角 */
+        .drag {
+            position: relative;
+            width: 100%;
+            height: 48px;
+            line-height: 48px;
+            text-align: center;
+            background: #f4f6fa;
+            border-radius: 4px;
+            border: 1px solid #e1e6ef;
+            margin: 30px 0 24px;
+            cursor: default;
+            overflow: hidden;
+        }
+
+        .drag_bg {
+            background: #1f3366; /* 深蓝底 */
+            height: 48px;
+            width: 0px;
+            transition: width 0.03s linear;
+            opacity: 0.1;
+        }
+
+        .drag_text {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            color: #7a889c;
+            letter-spacing: 0.5px;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .handler {
+            width: 52px;
+            height: 46px;
+            background: #ffffff;
+            border-radius: 3px;
+            cursor: grab;
+            border: 1px solid #c8d0dd;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            transition: left 0.02s;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231f3366' width='24px' height='24px'%3E%3Cpath d='M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 24px;
+        }
+
+        .handler:active {
+            cursor: grabbing;
+        }
+
+        .handler_ok_bg {
+            background-color: #1f3366 !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white' width='24px' height='24px'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z'/%3E%3C/svg%3E");
+            background-size: 24px;
+            cursor: default;
+            border-color: #1f3366;
+        }
+
+        /* 登录按钮 - 沉稳深蓝，直角 */
+        .login-footer {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .btn-submit {
+            width: 100%;
+            height: 48px;
+            line-height: 48px;
+            background: #1f3366;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 4px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            outline: none;
+            box-shadow: 0 4px 15px rgba(31, 51, 102, 0.2);
+        }
+
+        .btn-submit:hover {
+            background: #2a4488;
+            box-shadow: 0 6px 20px rgba(31, 51, 102, 0.3);
+        }
+        
+        .btn-submit:active {
+            background: #152242;
+        }
+
+        [v-cloak] {
+            display: none;
+        }
+
+        /* 响应式：移动端变回上下结构 */
+        @media (max-width: 850px) {
+            #app {
+                flex-direction: column;
+                max-width: 460px;
+                margin-top: 40px;
+                margin-bottom: 40px;
+            }
+            .login-brand {
+                width: 100%;
+                padding: 40px 30px;
+                align-items: center;
+                text-align: center;
+            }
+            .brand-logo {
+                justify-content: center;
+            }
+            .brand-divider {
+                margin: 0 auto 24px auto;
+            }
+            .brand-footer {
+                display: none;
+            }
+            .login-main {
+                padding: 40px 30px;
+            }
+        }
+    </style>
+</head>
+<body class="login-bg">
+<div id="app" v-cloak>
+    
+    <!-- 左侧厚重感品牌区 -->
+    <div class="login-brand">
+        <div class="brand-content">
+            <div class="brand-logo">
+                <div class="brand-logo-icon">政</div>
+                <div class="brand-logo-text">政法委员会</div>
+            </div>
+            
+            <div class="brand-title">
+                统一门户管理平台
+            </div>
+            
+            <div class="brand-divider"></div>
+            
+            <div class="brand-desc">
+                虹口区综合治理协同工作空间<br>
+                构建高效、安全、有序的政法工作体系
+            </div>
+        </div>
+        
+        <div class="brand-footer">
+            SECURE ACCESS SYSTEM
+        </div>
+    </div>
+
+    <!-- 右侧表单操作区 -->
+    <div class="login-main">
+        <div class="login-header">
+            <div class="title-main">用户登录</div>
+            <div class="title-sub">欢迎使用政法统一门户，请验证身份</div>
+        </div>
+
+        <div class="login-form">
+            <div>
+                <div class="login-item">
+                    <input type="text" v-model="loginForm.formUserName" id="formUserName" placeholder="请输入用户名 / 管理员账号">
+                </div>
+                <div class="login-item">
+                    <input id="formPassword" v-model="loginForm.formPassword" type="password" placeholder="请输入密码">
+                </div>
+                <!-- 滑块验证区 -->
+                <div ref="dragDiv" class="drag">
+                    <div class="drag_bg"></div>
+                    <div class="drag_text">{{ confirmWords }}</div>
+                    <div ref="moveDiv" :class="{'handler_ok_bg':confirmSuccess}" class="handler"
+                         style="position: absolute;top: 1px;left: 0px;" @mousedown="mousedownFn($event)"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-footer">
+            <button class="btn-submit" @click="submitFormInfo">安全登录</button>
+        </div>
+    </div>
+
+</div>
+
+<div th:replace="share::commonjs"></div>
+<script th:src="@{/js/crypto-js.js}"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    if (window != top) {
+        top.location.href = location.href;
+    }
+    // AES加密配置（与后端保持一致）
+    const SECRET_KEY = CryptoJS.enc.Utf8.parse("1234567890123456");
+    const SECRET_IV = CryptoJS.enc.Utf8.parse("1234567890123456")
+    function encrypt(word) {
+        let srcs = CryptoJS.enc.Utf8.parse(word);
+        let encrypted = CryptoJS.AES.encrypt(srcs, SECRET_KEY, {
+            iv: SECRET_IV,
+            mode: CryptoJS.mode.CBC,
+            padding: CryptoJS.pad.ZeroPadding
+        })
+        return CryptoJS.enc.Base64.stringify(encrypted.ciphertext);
+    }
+
+    new Vue({
+        el: '#app',
+        data() {
+            return {
+                loginForm: {
+                    formUserName: '',
+                    formPassword: ''
+                },
+                beginClientX: 0,
+                mouseMoveStata: false,
+                maxwidth: 0,
+                confirmWords: '按住滑块，拖动到最右侧',
+                confirmSuccess: false,
+                message: eval(/*[[${message}]]*/ null),
+            }
+        },
+        mounted() {
+            this.$nextTick(() => {
+                if (this.$refs.dragDiv && this.$refs.moveDiv) {
+                    this.maxwidth = this.$refs.dragDiv.clientWidth - this.$refs.moveDiv.clientWidth - 2;
+                }
+            });
+            document.documentElement.addEventListener('mousemove', this.mouseMoveFn);
+            document.documentElement.addEventListener('mouseup', this.moseUpFn);
+            window.addEventListener('keyup', this.onSubmit, false);
+            this.showMessage();
+            window.addEventListener('resize', this.resetDragWidth);
+        },
+        beforeDestroy() {
+            document.documentElement.removeEventListener('mousemove', this.mouseMoveFn);
+            document.documentElement.removeEventListener('mouseup', this.moseUpFn);
+            window.removeEventListener('keyup', this.onSubmit);
+            window.removeEventListener('resize', this.resetDragWidth);
+        },
+        methods: {
+            resetDragWidth() {
+                if (this.$refs.dragDiv && this.$refs.moveDiv && !this.confirmSuccess) {
+                    this.maxwidth = this.$refs.dragDiv.clientWidth - this.$refs.moveDiv.clientWidth - 2;
+                }
+            },
+            showMessage() {
+                if (this.message && this.message !== 'null' && this.message !== '') {
+                    this.$message.error(this.message);
+                }
+            },
+            onSubmit(e) {
+                if (e.keyCode === 13 || e.keyCode === 100) {
+                    this.submitFormInfo();
+                }
+            },
+            submitFormInfo() {
+                let me = this;
+                if (!me.loginForm.formUserName) {
+                    me.$message.error("用户名不能为空");
+                    return;
+                }
+                if (!me.loginForm.formPassword) {
+                    me.$message.error("密码不能为空");
+                    return;
+                }
+                if (!me.confirmSuccess) {
+                    me.$message.error("请拖动滑块完成验证");
+                    return;
+                }
+                let un = encrypt(me.loginForm.formUserName);
+                let pp = encrypt(me.loginForm.formPassword);
+                axios.post('/iot/loginInfo/verifyLogin', JSON.stringify({
+                    'account': un,
+                    'password': pp
+                })).then(response => {
+                    let res = response.data;
+                    console.log("res=====",res);
+                    if (res.code == HTTP.OK) {
+                        window.location.href = "/iot/redirect/index";
+                    } else {
+                        me.$message.error(res.messages || "登录失败，请检查账号或密码");
+                    }
+                }).catch(err => {
+                    console.error(err);
+                    me.$message.error("网络错误，请稍后重试");
+                });
+            },
+            // 滑块验证逻辑
+            mousedownFn(e) {
+                if (!this.confirmSuccess) {
+                    e.preventDefault && e.preventDefault();
+                    this.mouseMoveStata = true;
+                    this.beginClientX = e.clientX;
+                }
+            },
+            mouseMoveFn(e) {
+                if (this.mouseMoveStata && this.$refs.moveDiv && this.$refs.dragDiv && !this.confirmSuccess) {
+                    let moveX = e.clientX - this.beginClientX;
+                    let maxLimit = this.maxwidth;
+                    if (moveX > 0 && moveX <= maxLimit) {
+                        this.$refs.moveDiv.style.left = moveX + 'px';
+                        this.$refs.dragDiv.querySelector('.drag_bg').style.width = moveX + 'px';
+                    } else if (moveX > maxLimit) {
+                        this.successFunction();
+                    }
+                }
+            },
+            moseUpFn(e) {
+                if (this.mouseMoveStata && !this.confirmSuccess && this.$refs.moveDiv) {
+                    let width = e.clientX - this.beginClientX;
+                    if (width < this.maxwidth) {
+                        this.$refs.moveDiv.style.left = '0px';
+                        if (this.$refs.dragDiv) {
+                            this.$refs.dragDiv.querySelector('.drag_bg').style.width = '0px';
+                        }
+                    }
+                    this.mouseMoveStata = false;
+                } else {
+                    this.mouseMoveStata = false;
+                }
+            },
+            successFunction() {
+                if (this.confirmSuccess) return;
+                this.confirmSuccess = true;
+                this.confirmWords = '身份验证通过';
+                if (this.$refs.moveDiv) this.$refs.moveDiv.style.left = this.maxwidth + 'px';
+                if (this.$refs.dragDiv) this.$refs.dragDiv.querySelector('.drag_bg').style.width = this.maxwidth + 'px';
+                const dragText = document.querySelector('.drag_text');
+                if (dragText) dragText.style.color = '#1f3366'; 
+                document.documentElement.removeEventListener('mousemove', this.mouseMoveFn);
+                document.documentElement.removeEventListener('mouseup', this.moseUpFn);
+            }
+        }
+    });
+    /*]]>*/
+</script>
+</body>
+</html>

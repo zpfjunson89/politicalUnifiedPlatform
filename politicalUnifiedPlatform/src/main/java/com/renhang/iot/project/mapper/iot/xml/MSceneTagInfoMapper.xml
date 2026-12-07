@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.iot.MSceneTagInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.renhang.iot.project.entity.iot.MSceneTagInfo">
+        <id column="id" property="id" />
+        <result column="pid" property="pid" />
+        <result column="name" property="name" />
+        <result column="remark" property="remark" />
+        <result column="type" property="type" />
+        <result column="sorted" property="sorted" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        r.id, r.pid, r.name, r.remark, r.type, r.sorted
+    </sql>
+    
+     <!--获取列表-->
+    <select id="getSceneAndTagInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.iot.MSceneTagInfo">
+        SELECT <include refid="Base_Column_List"/> FROM m_scene_tag_info r
+        <where>
+            <if test="condition.name != null and condition.name != ''">
+                and r.name like '%'||#{condition.name}||'%' 
+            </if>
+             <if test="condition.type != null and condition.type != ''">
+                and r.type = #{condition.type}
+            </if>
+            <!-- 根据ID列表查询 -->
+	        <if test="condition.ids != null and condition.ids.size() > 0">
+	            and r.id in
+	            <foreach collection="condition.ids" item="id" open="(" separator="," close=")">
+	                #{id}
+	            </foreach>
+	        </if>
+            <!-- 根据父级ID查询 -->
+	        <if test="condition.pid != null and condition.pid != ''">
+	            and r.pid = #{condition.pid}
+	        </if>
+	        <!-- 根据排序字段排序 -->
+	        <if test="condition.orderBy != null and condition.orderBy != ''">
+	            order by ${condition.orderBy}
+	        </if>
+	        <if test="condition.orderBy == null or condition.orderBy == ''">
+	            order by r.sorted asc
+	        </if>
+        </where>
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    <!--获取列表总记录数-->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam"
+            resultType="java.lang.Long">
+        select count(*) from m_scene_tag_info r
+        <where>
+            <if test="condition.name != null and condition.name != ''">
+                and r.name like '%'||#{condition.name}||'%' 
+            </if>
+             <if test="condition.type != null and condition.type != ''">
+                and r.type = #{condition.type}
+            </if>
+            <!-- 根据ID列表查询 -->
+	        <if test="condition.ids != null and condition.ids.size() > 0">
+	            and r.id in
+	            <foreach collection="condition.ids" item="id" open="(" separator="," close=")">
+	                #{id}
+	            </foreach>
+	        </if>
+            <!-- 根据父级ID查询 -->
+	        <if test="condition.pid != null and condition.pid != ''">
+	            and r.pid = #{condition.pid}
+	        </if>
+        </where>
+    </select>
+    
+    
+    
+    <!-- ============================关联关系============================== -->
+    
+    <!--查询场景和标签关联列表-->
+    <select id="getSceneOrTagInfoListByDeviceId" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.iot.MSceneTagInfo">
+        SELECT distinct b.* FROM m_scene_tag_info b
+        left join m_scene_related_info d on(d.scene_id = b.id)
+        <where>
+            <if test="condition.deviceId != null and condition.deviceId != ''">
+                and d.device_id = #{condition.deviceId}
+            </if>
+            <if test="condition.sceneId != null and condition.sceneId != ''">
+                and d.scene_id = #{condition.sceneId}
+            </if>
+             <if test="condition.type != null and condition.type != ''">
+                and b.type = #{condition.type}
+            </if>
+        </where>
+         <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    
+    <!--查询场景和标签关联的设备列表-->
+    <select id="getSceneRelateDeviceList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.iot.MDeviceInfo">
+        SELECT distinct b.* FROM m_device_info b
+        left join m_scene_related_info d on(d.device_id = b.device_id)
+        left join m_scene_tag_info m on(d.scene_id=m.id)
+        
+        <where>
+            <if test="condition.name != null and condition.name != ''">
+                and m.name like '%'||#{condition.name}||'%' 
+            </if>
+             <if test="condition.type != null and condition.type != ''">
+                and m.type = #{condition.type}
+            </if>
+            <if test="condition.deviceId != null and condition.deviceId != ''">
+                and d.device_id = #{condition.deviceId}
+            </if>
+            <if test="condition.sceneId != null and condition.sceneId != ''">
+                and d.scene_id = #{condition.sceneId}
+            </if>
+        </where>
+    </select>
+    <!--查询场景和标签关联的设备列表-->
+    <select id="getSceneRelateDeviceCount" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="java.lang.Long">
+        SELECT count(distinct b.device_id) FROM m_device_info b
+        left join m_scene_related_info d on(d.device_id = b.device_id)
+        left join m_scene_tag_info m on(d.scene_id=m.id)
+        
+        <where>
+            <if test="condition.name != null and condition.name != ''">
+                and m.name like '%'||#{condition.name}||'%' 
+            </if>
+             <if test="condition.type != null and condition.type != ''">
+                and m.type = #{condition.type}
+            </if>
+            <if test="condition.deviceId != null and condition.deviceId != ''">
+                and d.device_id = #{condition.deviceId}
+            </if>
+            <if test="condition.sceneId != null and condition.sceneId != ''">
+                and d.scene_id = #{condition.sceneId}
+            </if>
+        </where>
+    </select>
+    
+    
+    
+    
+    
+    
+     <!--新增场景和标签关联的设备-->
+    <insert id="addSceneRelateDeviceInfo" parameterType="com.renhang.iot.project.entity.iot.MSceneRelatedInfo">
+      INSERT INTO m_scene_related_info
+		(id, scene_id, device_id)
+		VALUES( #{id},  #{sceneId},  #{deviceId});
+    </insert>
+    
+     <!--删除场景和标签关联的设备-->
+    <delete id="deleteSceneRelateDeviceInfo" parameterType="com.renhang.iot.project.entity.iot.MSceneRelatedInfo">
+   	 DELETE FROM m_scene_related_info m
+   	 <where>
+             <if test="deviceId != null and deviceId != ''">
+                and m.device_id = #{deviceId}
+            </if>
+            <if test="sceneId != null and sceneId != ''">
+                and m.scene_id = #{sceneId}
+            </if>
+            <if test="id != null and id != ''">
+                and m.id = #{id}
+            </if>
+        </where>
+    </delete>
+    
+    
+    
+    
+    
+    
+    
+    
+
+</mapper>

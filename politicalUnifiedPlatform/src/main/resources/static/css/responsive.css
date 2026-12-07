@@ -1,0 +1,201 @@
+@media (max-width: 1366px) {
+    .c-circle{
+        margin: 20px 0
+    }
+    .data .text-lg{
+        font-size: 16px;
+    }
+    .data .db{
+        font-size: 12px;
+    }
+    .data .text-lg i{
+        display: block;
+        margin-bottom: 10px;
+    }
+    .data{
+        margin-left: 10px;
+    }
+    
+}
+@media screen and (max-width:1280px){
+    .zk-cont,.zcmap-cont{
+        width: 800px;
+        height: 600px;
+        margin-top: 10px;
+    }
+    .zk-cont,.zcmap-cont{
+        background-size: 800px auto;
+    }
+    .zk-cont .zk-title{
+        background-size: 200px auto;
+        left: 50px;
+        width: 200px;
+        font-size: 16px;
+        padding-top: 14px;
+    }
+    .icon-sec{
+        position: absolute;
+        width: 50px;
+        height: auto;
+    }
+    .icon-sec img{
+        width: 100% ;
+    }
+    .zcmap-cont .icon1{
+        left:35px;top:180px
+    }
+    .zcmap-cont .icon2{
+        left:200px;top:130px
+    }
+    .zcmap-cont .icon3{
+        left:265px;top:130px
+    }
+    .zcmap-cont .icon4{
+        left:344px;top:90px
+    }
+    .zcmap-cont .icon5{
+        left:510px;top:40px
+    }
+    .room-1{
+        left: 160px;
+        top: 380px;
+    }
+    .room-2{
+        left: 240px;
+        top: 330px;
+    }
+    .room-3{
+        left: 320px;
+        top: 280px;
+    }
+    .room-4{
+        left: 400px;
+        top: 240px;
+    }
+    .room-5{
+        left: 480px;
+        top: 200px;
+    }
+    .room-6{
+        left: 550px;
+        top: 150px;
+    }
+    .room-7{
+        left: 620px;
+        top: 110px;
+    }
+    .btn-group{
+        bottom: 0px;
+        right:10px
+    }
+    /*南湖*/
+    .nanhu{
+        width: 800px;
+        height: 582px
+    }
+    .nanhu-1f,.nanhu-2f,.nanhu-3f,.nanhu-4f{
+        background-size: 800px auto;
+    }
+    .nanhu-1f .icon-1{
+        left:160px;top:120px
+    }
+    .nanhu-1f .icon-2{
+        left:240px;top:120px
+    }
+    .nanhu-1f .icon-3{
+        left:190px;top:150px
+    }
+    .nanhu-1f .icon-4{
+        left:286px;top:190px
+    }
+    .nanhu-1f .icon-5{
+        left:360px;top:210px
+    }
+    .nanhu-1f .icon-6{
+        left:420px;top:200px
+    }
+    .nanhu-1f .icon-7{
+        left:370px;top:230px
+    }
+    .nanhu-1f .icon-8{
+        left:530px;top:180px
+    }
+
+
+    .nanhu-2f .icon-1{
+          left:150px;top:80px
+      }
+    .nanhu-2f .icon-2{
+        left:280px;top:190px
+    }
+    .nanhu-2f .icon-3{
+        left:390px;top:186px
+    }
+    .nanhu-2f .icon-4{
+        left:380px;top:210px
+    }
+    .nanhu-2f .icon-5{
+        left:430px;top:204px
+    }
+    .nanhu-2f .icon-6{
+        left:476px;top:130px
+    }
+    .nanhu-2f .icon-7{
+        left:540px;top:158px
+    }
+    .nanhu-2f .icon-8{
+        left:680px;top:120px
+    }
+
+    .nanhu-3f .icon-1{
+        left:235px;top:218px
+    }
+    .nanhu-3f .icon-2{
+        left:360px;top:184px
+    }
+    .nanhu-3f .icon-3{
+        left:470px;top:150px
+    }
+    .nanhu-3f .icon-4{
+        left:470px;top:55px
+    }
+    .nanhu-3f .icon-5{
+        left:520px;top:70px
+    }
+    .nanhu-3f .icon-6{
+        left:500px;top:94px
+    }
+    .nanhu-3f .icon-7{
+        left:580px;top:57px
+    }
+    .nanhu-3f .icon-8{
+        left:610px;top:120px
+    }
+
+    /*4f*/
+    .nanhu-4f .icon-1{
+        left: 360px;
+        top: 185px;
+    }
+    .nanhu-4f .icon-2{
+        left: 470px;
+        top: 150px;
+    }
+    .nanhu-4f .icon-3{
+        left: 500px;
+        top: 90px;
+    }
+    .nanhu-4f .icon-4{
+        left: 510px;
+        top: 70px;
+    }
+    .nanhu-4f .icon-5{
+        left: 586px;
+        top: 60px;
+    }
+    .nanhu-4f .icon-6{
+        left: 610px;
+        top: 120px;
+    }
+
+}

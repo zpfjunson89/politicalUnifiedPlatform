@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <div th:replace="share::head"></div>
+    <style>
+    .brand-symbol {
+	    height: 39px;
+	    width: 37px;
+	    background: #2468cd;
+	    border-radius: 10px 10px 14px 14px;
+	    color: white;
+	    display: grid;
+	    place-items: center;
+	    box-shadow: 0 4px 12px #2468cd24;
+	}
+</style>
+</head>
+<body>
+<div id="app" v-cloak>
+    <el-container class="layout-container">
+        <!-- 顶部导航栏 -->
+        <el-header class="navbar-header" height="64px">
+            <div class="head-left">
+                <div class="brand-symbol">
+	                <svg t="1793867348844" class="icon" viewBox="0 0 1024 1024" version="1.1" p-id="1732" width="25" height="25">
+	                <path d="M170.666667 285.994667v226.602666c0 162.773333 110.762667 288.298667 341.674666 378.325334C742.869333 805.034667 853.333333 679.722667 853.333333 512.597333V285.994667l-341.333333-150.613334-341.333333 150.613334zM512 42.666667l426.666667 188.245333v281.685333c0 211.114667-140.8 366.421333-412.202667 463.445334l-14.805333 5.290666-14.72-5.546666C225.877333 874.154667 85.333333 719.146667 85.333333 512.64V230.912L512 42.666667z" fill="#ffffff" p-id="1733"></path><path d="M625.322667 341.333333L682.666667 400.213333 495.232 597.333333 384 483.968l56.448-59.776 53.888 54.912z" fill="#ffffff" p-id="1734">
+	                </path></svg>
+                </div>
+                
+                <div class="head-title">
+                    <span class="main-title">政法委统一门户管理平台</span>
+                    <span class="sub-title">虹口区 · 综合管理协同工作空间</span>
+                </div>
+            </div>
+
+            <div class="head-right">
+                <!-- 全局搜索 -->
+                <div class="global-search">
+                    <i class="el-icon-search"></i>
+                    <input type="text" placeholder="搜索功能或记录">
+                </div>
+                <!-- 消息通知 -->
+                <div class="user-action">
+                    <el-badge :value="3" class="badge-item">
+                        <i class="el-icon-bell"></i>
+                    </el-badge>
+                </div>
+                <!-- 用户头像 -->
+                <el-dropdown class="user-dropdown" trigger="click">
+                    <div class="user-info">
+                        <el-avatar :size="32" :src="imgSrc" class="user-avatar">
+                            {{ currentUser.account ? currentUser.account.substring(0,1).toUpperCase() : '演' }}
+                        </el-avatar>
+                    </div>
+                    <el-dropdown-menu slot="dropdown">
+                        <a @click="personalInfo">
+                            <el-dropdown-item>个人中心</el-dropdown-item>
+                        </a>
+                        <a @click="logout">
+                            <el-dropdown-item>退出登录</el-dropdown-item>
+                        </a>
+                    </el-dropdown-menu>
+                </el-dropdown>
+            </div>
+        </el-header>
+
+        <!-- 下半部分：侧边栏 + 主内容 -->
+        <el-container class="main-container" :style="{ height: adjustedHeight + 'px' }">
+            <!-- 左侧深色导航 -->
+            <el-aside class="nav-aside" :width="isCollapse ? '64px' : '260px'">
+                <el-menu
+			    :default-active="currentPath"
+			    class="el-menu-vertical"
+			    background-color="transparent"
+			    text-color="#b8c4d9"
+			    active-text-color="#ffffff"
+			    :unique-opened="true"
+			    :collapse="isCollapse"
+			    @select="menuActive">
+			
+			  <template v-for="(menu, idx) in menuList">
+			    <!-- 有子菜单 -->
+			    <el-submenu
+			        v-if="menu.children && menu.children.length"
+			        :key="'m-' + (menu.id || idx)"
+			        :index="'m-' + (menu.id || idx)">
+			      <template slot="title">
+			        <i :class="menu.icon"></i>
+			        <span slot="title">{{ menu.name }}</span>
+			      </template>
+			
+			      <template v-for="(subMenu, subIdx) in menu.children">
+			        <!-- 三级子菜单 -->
+			        <el-submenu
+			            v-if="subMenu.children && subMenu.children.length"
+			            :key="'m-' + (menu.id || idx) + '-s-' + (subMenu.id || subIdx)"
+			            :index="'m-' + (menu.id || idx) + '-s-' + (subMenu.id || subIdx)">
+			          <template slot="title">
+			            <i :class="subMenu.icon"></i>
+			            <span slot="title">{{ subMenu.name }}</span>
+			          </template>
+			          <el-menu-item
+			              v-for="(smallMenu, smallIdx) in subMenu.children"
+			              :key="'m-' + (menu.id || idx) + '-s-' + (subMenu.id || subIdx) + '-i-' + (smallMenu.id || smallIdx)"
+			              :index="smallMenu.path">
+			            {{ smallMenu.name }}
+			          </el-menu-item>
+			        </el-submenu>
+			
+			        <!-- 二级菜单项 -->
+			        <el-menu-item
+			            v-else
+			            :key="'m-' + (menu.id || idx) + '-i-' + (subMenu.id || subIdx)"
+			            :index="subMenu.path">
+			          {{ subMenu.name }}
+			        </el-menu-item>
+			      </template>
+			    </el-submenu>
+			
+			    <!-- 无子菜单 -->
+			    <el-menu-item
+			        v-else
+			        :key="'m-' + (menu.id || idx)"
+			        :index="menu.path">
+			      <i :class="menu.icon"></i>
+			      <span slot="title">{{ menu.name }}</span>
+			    </el-menu-item>
+			  </template>
+			</el-menu>
+            </el-aside>
+
+            <!-- 右侧主内容 iframe -->
+            <el-main class="main-content">
+                <iframe name="mainIFrame" id="mainIFrameId" :src="currentPath" frameborder="0" height="100%" scrolling="auto" width="100%"></iframe>
+            </el-main>
+        </el-container>
+    </el-container>
+</div>
+</body>
+<div th:replace="share::commonjs"></div>
+
+<script>
+    new Vue({
+        el: '#app',
+        data: {
+            isCollapse: false,
+            currentPath: '/iot/redirect/control',
+            menuList: [],
+            defaultHeight: 600,
+            currentUser: {
+                account: "演示"
+            },
+            imgSrc: '',
+        },
+        computed: {
+            adjustedHeight() {
+                return window.innerHeight - 64 > this.defaultHeight ? window.innerHeight - 64 : this.defaultHeight;
+            }
+        },
+        mounted() {
+            this.getLoginUserInfo();
+            this.getMenuList();
+            window.addEventListener('resize', this.handleResize);
+        },
+        beforeDestroy() {
+            window.removeEventListener('resize', this.handleResize);
+        },
+        methods: {
+            handleResize() {
+                this.$forceUpdate();
+            },
+            personalInfo() {
+                var url = '/iot/redirect/personInfo';
+                this.currentPath = url + '?t=' + Math.random();
+            },
+            menuActive(index, path) {
+                var url = (index || path[1]) + '?t=' + Math.random();
+                this.currentPath = url;
+            },
+            getMenuList() {
+                var me = this;
+                axios.post('/iot/loginInfo/getUserAndRoleMenuTreeList', JSON.stringify({ condition: {} }))
+                    .then(function(response) {
+                        let res = response.data;
+                        if (res.code == HTTP.OK) {
+                            var menuArray = res.data;
+                            if(menuArray && menuArray.length > 0){
+                                me.menuList = menuArray[0].children;
+                                console.log("me.menuList===",me.menuList);
+                            } else {
+                                me.menuList = [];
+                            }
+                        }
+                    }).catch(function(error) { console.log(error); });
+                
+            },
+            getLoginUserInfo() {
+                var me = this;
+                axios.get('/iot/loginInfo/getLoginUserInfo')
+                    .then(function(response) {
+                        let res = response.data;
+                        if (res.code == HTTP.OK) {
+                            me.currentUser = res.data;
+                            var avatar = me.currentUser.avatar;
+                            if (avatar) {
+                                me.imgSrc = '/iot' + avatar;
+                            }
+                            if (window.setMark) window.setMark(me.currentUser.account);
+                        } else if (res.code == HTTP.REDIRECT) {
+                            me.$message.error(res.data);
+                            window.location.href = '/selfLogin';
+                        }
+                    }).catch(function(error) { console.log(error); });
+            },
+            logout() {
+                axios.post('/iot/loginInfo/logout')
+                    .then(function(response) {
+                        let res = response.data;
+                        if (res.code == HTTP.OK) {
+                            window.location.href = '/selfLogin';
+                        }
+                    }).catch(function(error) { console.log(error); });
+            }
+        }
+    });
+</script>
+</html>

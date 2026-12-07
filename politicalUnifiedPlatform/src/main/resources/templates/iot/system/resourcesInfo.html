@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <div th:replace="share::head"></div>
+</head>
+<body>
+<div id="app" v-cloak >
+    <div class="frame-main" >
+   	 <div class="main-panel">
+            <div class="padd20">            
+			<div class="panel" style="overflow-y:auto;height:91.1vh;" >
+                <div class="panel-hader">
+                        <i class="el-icon-user"></i>图片及附件资源管理
+                </div>
+                <div class="panel-body">
+				    <el-breadcrumb separator="/" style="cursor: pointer;">
+				      <el-breadcrumb-item
+				        v-for="(item, index) in breadcrumb"
+				        :key="index"
+				        @click.native="handleBreadcrumbClick(item.path)">
+				        {{ item.name }}
+				      </el-breadcrumb-item>
+				    </el-breadcrumb>
+				    <div style="margin-top:10px">
+					    <el-upload
+						 		  action="#"
+								  :http-request="customUpload"
+								  accept=".jpg,.png"
+								  :show-file-list="false"
+								  :on-success="handleAvatarSuccess"
+								  :before-upload="beforeAvatarUpload">
+								  <el-button size="mini" type="primary" >点击上传</el-button>
+						</el-upload>
+					</div>
+					
+				    <el-table :data="fileList" style="width: 100%" :row-class-name="tableRowClassName">
+				      <el-table-column prop="name" label="名称" align="center"></el-table-column>
+				      <el-table-column prop="size" label="大小" align="center">
+				        <template #default="scope">
+				          {{ scope.row.directory=='true' ? '-' : formatSize(scope.row.size) }}
+				        </template>
+				      </el-table-column>
+				      <el-table-column label="类型" align="center">
+				        <template #default="scope">
+				          {{ scope.row.directory=='true'  ? '文件夹' : '文件' }}
+				        </template>
+				      </el-table-column>
+				      <el-table-column label="操作" align="left"  width="300">
+				        <template #default="scope">
+				          <el-button size="mini" type="text" icon="el-icon-connection" style="color: #E6A23C;"
+				            v-if="scope.row.directory=='true'"
+				            @click="openFolder(scope.row.path)">打开
+				          </el-button>
+				         
+				          <el-button size="mini" type="text" icon="el-icon-download" style="color: #409EFF;"
+				            v-if="scope.row.directory=='false'"
+				            @click="downloadFile(scope.row.name)">下载
+				          </el-button>
+				           <el-button size="mini" type="text" icon="el-icon-delete" style="color: #F56C6C;"
+				            v-if="scope.row.directory=='false'" @click="deleteFile(scope.row.name)">删除
+				          </el-button>
+				        </template>
+				      </el-table-column>
+				    </el-table>
+                
+ 				</div> 
+ 			</div>
+
+		<div>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+</body>
+<div th:replace="share::commonjs"></div>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    new Vue({
+        el: '#app',
+        data() {
+            return {
+            	 fileList: [], // 文件列表
+                 breadcrumb: [{ name: '资源管理根目录', path: '/' }], // 面包屑导航
+                 currentPath:'',
+
+            }
+        },
+        mounted() {
+        	this.fetchFileList('');
+        },
+        methods: {
+        	tableRowClassName({row, rowIndex}) {
+                if (rowIndex%2 === 1) {
+                  return 'success-row';
+                }
+                return '';
+             },
+          	 // 获取文件列表
+             fetchFileList(path) {
+               var me = this;
+               me.currentPath=path;
+               axios.post('/iot/resources/fileList',
+            		   JSON.stringify({
+                           path
+                       }))
+                   .then(function (response) {
+                       // 返回结果
+                       let res = response.data;
+                       if (res.code == HTTP.OK) {
+                            me.fileList = res.data;
+                       }else if (res.code == HTTP.REDIRECT) {
+                       		//用户token过期
+                       		me.$message.error(res.data);
+                       		window.location.href = '/selfLogin';
+                       }else {
+                           console.log('查询文件列表失败: ', res.code, ':', res.messages);
+                       }
+                   })
+                   .catch(function (error) {
+                       console.log(error)
+                   });
+             },
+             // 打开文件夹
+             openFolder(path) {
+               this.breadcrumb.push({ name: path.split('/').pop(), path });
+               this.fetchFileList(path);
+             },
+             // 导航到指定路径
+             handleBreadcrumbClick(path) {
+               const index = this.breadcrumb.findIndex((item) => item.path === path);
+               this.breadcrumb = this.breadcrumb.slice(0, index + 1);
+               this.fetchFileList(path);
+             },
+             // 格式化文件大小
+             formatSize(size) {
+               if (size < 1024) return size + ' B';
+               if (size < 1024 * 1024) return (size / 1024).toFixed(2) + ' KB';
+               return (size / (1024 * 1024)).toFixed(2) + ' MB';
+             },
+              
+              
+              //上传后刷新
+             handleAvatarSuccess(res) {
+                 //上传后刷新当前目录
+            	 this.fetchFileList(this.currentPath);
+            	 this.$message.success("上传成功");
+             },
+             //上传前验证限制
+             beforeAvatarUpload(file) {
+                 const isLt2M = file.size / 1024 / 1024 < 10;
+                 if (!isLt2M) {
+                   this.$message.error('上传文件图片大小不能超过 10MB!');
+                 }
+                 return isLt2M;
+             },
+             beforeAvatarUploadtest1(file) {
+                 const isJPG = file.type === 'image/jpeg';
+                 const isPNG = file.type === 'image/png';
+                 const isLt2M = file.size / 1024 / 1024 < 10;
+				 console.log("isLt2M==",isLt2M)
+                 if (!isJPG&&!isPNG) {
+                   this.$message.error('上传文件只能是 JPG 或者 PNG格式图片!');
+                 }
+                 if (!isLt2M) {
+                   this.$message.error('上传文件图片大小不能超过 10MB!');
+                 }
+                 return (isJPG||isPNG) && isLt2M;
+             },
+             
+             // 下载文件
+             downloadFile(fileName) {
+                 //window.open(url, '_blank');
+                 var me = this;
+                 var path=me.currentPath;
+                 axios.post("/iot/resources/download", JSON.stringify({
+                     		path:path,
+                     		name:fileName
+                 		}), {
+                            responseType: 'blob',  // 重要：指定响应类型为二进制数据
+                        })
+                     .then(function (response) {
+                         // 返回结果
+                         let status = response.status;
+                         if (status == HTTP.OK) {
+                        	 var data=response.data;
+                        	  const url = window.URL.createObjectURL(new Blob([data]));
+                              const link = document.createElement('a');
+                              link.href = url;
+                              link.setAttribute('download', fileName);  // 设置下载文件名
+                              document.body.appendChild(link);
+                              link.click();
+
+                              // 清理 DOM 和 URL 对象
+                              document.body.removeChild(link);
+                              window.URL.revokeObjectURL(url);
+
+                              me.$message.success('文件下载成功');
+                         }else {
+                             console.log('下载文件失败: ', res.code, ':', res.messages);
+                         }
+                     })
+                     .catch(function (error) {
+                         console.log(error)
+                     });
+   
+             },
+             // 删除文件
+             deleteFile(fileName) {
+               var me = this;
+               var path=me.currentPath;
+               axios.post("/iot/resources/delete", JSON.stringify({
+                   		path:path,
+                   		name:fileName
+               		}))
+                   .then(function (response) {
+                       // 返回结果
+                       let res = response.data;
+                       if (res.code == HTTP.OK) {
+                    	   me.$message.success("删除成功");
+                            me.fetchFileList(path);
+                       }else if (res.code == HTTP.REDIRECT) {
+                       		//用户token过期
+                       		me.$message.error(res.data);
+                       		window.location.href = '/selfLogin';
+                       }else {
+                           console.log('删除文件失败: ', res);
+                       }
+                   })
+                   .catch(function (error) {
+                       console.log(error)
+                   });
+               
+               
+             },
+             customUpload(file) {
+            	    var me = this;
+                    var path=me.currentPath;
+                    const formData = new FormData();
+            	    formData.append('file',file.file);
+            	    formData.append('path', path); // 添加额外参数
+                    axios.post("/iot/resources/upload", formData,{
+                        headers: {
+                            'Content-Type': 'multipart/form-data' // 注意设置正确的Content-Type
+                          }
+                        }).then(function (response) {
+                            // 返回结果
+                            let res = response.data;
+                            if (res.code == HTTP.OK) {
+                         	   me.$message.success("上传成功");
+                                 me.fetchFileList(path);
+                            }else if (res.code == HTTP.REDIRECT) {
+                            		//用户token过期
+                            		me.$message.error(res.data);
+                            		window.location.href = '/selfLogin';
+                            }else {
+                                console.log('上传文件失败: ', res);
+                            }
+                        })
+                        .catch(function (error) {
+                            console.log(error)
+                        });
+            	    
+             }
+              
+              
+              
+           
+        }
+    });
+    /*]]>*/
+</script>
+</html>

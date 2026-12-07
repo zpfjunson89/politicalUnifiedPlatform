@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.iot.MEmergencyPlanInfoMapper">
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        r.id, r.plan_code, r.plan_name, r.plan_type, r.emergency_level, r.description, 
+        r.responsible_department, r.responsible_person, r.contact_phone, r.steps, 
+        r.status, r.version, r.create_by, r.create_time, r.update_by, r.update_time
+    </sql>
+    
+    
+    <select id="getEmergencyPlanInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.iot.MEmergencyPlanInfo">
+        SELECT <include refid="Base_Column_List"/> FROM m_emergency_plan_info r
+        <where>
+       		 <if test="condition.planName != null and condition.planName != ''">
+                and r.plan_name like '%'||#{condition.planName}||'%' 
+            </if>
+            <if test="condition.planType != null and condition.planType != ''">
+                and r.plan_type = #{condition.planType}
+            </if>
+            <if test="condition.emergencyLevel != null and condition.emergencyLevel != ''">
+                and r.emergency_level = #{condition.emergencyLevel}
+            </if>
+            <if test="condition.status != null and condition.status != ''">
+                and r.status = #{condition.status}
+            </if>
+        </where>
+        order by r.create_time desc
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    <!--获取列表总记录数-->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam"
+            resultType="java.lang.Long">
+        select count(*) from m_emergency_plan_info r
+        <where>
+           <if test="condition.planName != null and condition.planName != ''">
+                and r.plan_name like '%'||#{condition.planName}||'%' 
+            </if>
+            <if test="condition.planType != null and condition.planType != ''">
+                and r.plan_type = #{condition.planType}
+            </if>
+            <if test="condition.emergencyLevel != null and condition.emergencyLevel != ''">
+                and r.emergency_level = #{condition.emergencyLevel}
+            </if>
+            <if test="condition.status != null and condition.status != ''">
+                and r.status = #{condition.status}
+            </if>
+        </where>
+    </select>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+</mapper>

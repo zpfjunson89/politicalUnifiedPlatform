@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.system.SSysAttachmentInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.renhang.iot.project.entity.system.SSysAttachmentInfo">
+        <id column="ID" property="id" />
+        <result column="FILE_NAME" property="fileName" />
+        <result column="FILE_PATH" property="filePath" />
+        <result column="ORIGINAL_NAME" property="originalName" />
+        <result column="FILE_SIZE" property="fileSize" />
+        <result column="MIME_TYPE" property="mimeType" />
+        <result column="BIZ_TYPE" property="bizType" />
+        <result column="BIZ_ID" property="bizId" />
+        <result column="UPLOAD_USER" property="uploadUser" />
+        <result column="UPLOAD_TIME" property="uploadTime" />
+        <result column="STATUS" property="status" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        a.ID, a.FILE_NAME, a.FILE_PATH, a.ORIGINAL_NAME, a.FILE_SIZE, a.MIME_TYPE, a.BIZ_TYPE, a.BIZ_ID, 
+        a.UPLOAD_USER, a.UPLOAD_TIME, a.STATUS
+    </sql>
+    
+    
+    
+    
+     <!-- 查询总数 -->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam" resultType="java.lang.Long">
+       SELECT COUNT(*) FROM S_SYS_ATTACHMENT_INFO a
+        <where>
+            <if test="condition.fileName != null and condition.fileName != ''">
+                and a.FILE_NAME like '%'||#{condition.fileName}||'%' 
+            </if>
+             <if test="condition.originalName != null and condition.originalName != ''">
+                and a.ORIGINAL_NAME like '%'||#{condition.originalName}||'%' 
+            </if>
+            
+        </where>
+    </select>
+
+    <!-- 查询列表 -->
+    <select id="getSysAttachmentInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.system.SSysAttachmentInfo">
+       SELECT <include refid="Base_Column_List"/>  FROM S_SYS_ATTACHMENT_INFO a
+        <where>
+           <if test="condition.fileName != null and condition.fileName != ''">
+                and a.FILE_NAME like '%'||#{condition.fileName}||'%' 
+            </if>
+             <if test="condition.originalName != null and condition.originalName != ''">
+                and a.ORIGINAL_NAME like '%'||#{condition.originalName}||'%' 
+            </if>
+        </where>
+        ORDER BY a.UPLOAD_TIME desc
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+
+</mapper>

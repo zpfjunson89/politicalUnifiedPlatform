@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.iot.MNotificationInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.renhang.iot.project.entity.iot.MNotificationInfo">
+        <id column="id" property="id" />
+        <result column="title" property="title" />
+        <result column="content" property="content" />
+        <result column="notify_type" property="notifyType" />
+        <result column="priority" property="priority" />
+        <result column="sender_id" property="senderId" />
+        <result column="sender_name" property="senderName" />
+        <result column="send_time" property="sendTime" />
+        <result column="expire_time" property="expireTime" />
+        <result column="status" property="status" />
+        <result column="is_deleted" property="isDeleted" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        n.id, n.title, n.content, n.notify_type, n.priority, n.sender_id, 
+        n.sender_name, n.send_time, n.expire_time, n.status, n.is_deleted, 
+        n.create_time, n.update_time
+    </sql>
+    
+    
+    <!-- 所有通知列表 -->
+    <select id="getNotificationList"  parameterType="com.renhang.iot.project.entity.param.QueryParam"  
+            resultType="com.renhang.iot.project.entity.iot.MNotificationInfo">
+        select <include refid="Base_Column_List"/>,nvl(r.total_count, 0) as totalCount,
+        nvl(r.read_count, 0)  as readCount
+        from m_notification_info n
+        left join (
+	        select notification_id,
+	            count(*) as total_count,
+	            sum(case when is_read = 1 then 1 else 0 end) as read_count
+	        from m_notification_read_info
+	        group by notification_id
+   		 ) r on r.notification_id = n.id
+        where n.is_deleted = 0
+        <if test="condition.notifyType != null and condition.notifyType != ''">
+            and n.notify_type = #{condition.notifyType}
+        </if>
+         <if test="condition.priority != null and condition.priority != ''">
+            and n.priority = #{condition.priority}
+        </if>
+         <if test="condition.status != null and condition.status != ''">
+            and n.status = #{condition.status}
+        </if>
+        <if test="condition.keyword != null and condition.keyword != ''">
+            and (n.title like '%' || #{condition.keyword} || '%'
+                 or n.content like '%' || #{condition.keyword} || '%')
+        </if>
+        <if test="condition.startTime != null">
+            and n.send_time &gt;= #{condition.startTime}
+        </if>
+        <if test="condition.endTime != null">
+            and n.send_time &lt;= #{condition.endTime}
+        </if>
+        order by n.send_time desc
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+
+    <select id="getNotificationCount"  
+    	parameterType="com.renhang.iot.project.entity.param.QueryParam"  resultType="long">
+        select count(1) from m_notification_info n
+        where n.is_deleted = 0
+        <if test="condition.notifyType != null and condition.notifyType != ''">
+            and n.notify_type = #{condition.notifyType}
+        </if>
+        <if test="condition.priority != null and condition.priority != ''">
+            and n.priority = #{condition.priority}
+        </if>
+         <if test="condition.status != null and condition.status != ''">
+            and n.status = #{condition.status}
+        </if>
+        <if test="condition.keyword != null and condition.keyword != ''">
+            and (n.title like '%' || #{condition.keyword} || '%'
+                 or n.content like '%' || #{condition.keyword} || '%')
+        </if>
+          <if test="condition.startTime != null">
+            and n.send_time &gt;= #{condition.startTime}
+        </if>
+        <if test="condition.endTime != null">
+            and n.send_time &lt;= #{condition.endTime}
+        </if>
+    </select>
+    
+    
+    <!-- 用户可见通知列表 -->
+    <select id="getUserNotificationList"  parameterType="com.renhang.iot.project.entity.param.QueryParam"  
+            resultType="com.renhang.iot.project.entity.iot.MNotificationInfo">
+        select <include refid="Base_Column_List"/>,r.is_read as isRead
+        from m_notification_info n
+        left join m_notification_read_info r on (n.id = r.notification_id)
+        where n.is_deleted = 0 and n.status = 1 and r.user_id = #{condition.userId}
+        <if test="condition.isRead != null and condition.isRead == ''">
+            and r.is_read = #{condition.isRead}
+        </if>
+        <if test="condition.notifyType != null and condition.notifyType != ''">
+            and n.notify_type = #{condition.notifyType}
+        </if>
+        <if test="condition.priority != null and condition.priority != ''">
+            and n.priority = #{condition.priority}
+        </if>
+         <if test="condition.status != null and condition.status != ''">
+            and n.status = #{condition.status}
+        </if>
+        <if test="condition.keyword != null and condition.keyword != ''">
+            and (n.title like '%' || #{condition.keyword} || '%'
+                 or n.content like '%' || #{condition.keyword} || '%')
+        </if>
+        <if test="condition.startTime != null">
+            and n.send_time &gt;= #{condition.startTime}
+        </if>
+        <if test="condition.endTime != null">
+            and n.send_time &lt;= #{condition.endTime}
+        </if>
+        order by n.send_time desc
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+
+    <select id="getUserNotificationCount"  
+    	parameterType="com.renhang.iot.project.entity.param.QueryParam"  resultType="long">
+        select count(1) from m_notification_info n
+        left join m_notification_read_info r on n.id = r.notification_id
+        where n.is_deleted = 0 and n.status = 1 and r.user_id = #{condition.userId}
+        <if test="condition.isRead != null and condition.isRead == ''">
+            and r.is_read = #{condition.isRead}
+        </if>
+        <if test="condition.notifyType != null and condition.notifyType != ''">
+            and n.notify_type = #{condition.notifyType}
+        </if>
+        <if test="condition.priority != null and condition.priority != ''">
+            and n.priority = #{condition.priority}
+        </if>
+         <if test="condition.status != null and condition.status != ''">
+            and n.status = #{condition.status}
+        </if>
+        <if test="condition.keyword != null and condition.keyword != ''">
+            and (n.title like '%' || #{condition.keyword} || '%'
+                 or n.content like '%' || #{condition.keyword} || '%')
+        </if>
+          <if test="condition.startTime != null">
+            and n.send_time &gt;= #{condition.startTime}
+        </if>
+        <if test="condition.endTime != null">
+            and n.send_time &lt;= #{condition.endTime}
+        </if>
+    </select>
+
+    <select id="getUnreadCountByUserId" resultType="int" parameterType="String">
+        select count(1)
+        from m_notification_read_info r
+        left join m_notification_info n on n.id = r.notification_id
+        where r.user_id = #{userId}
+          and r.is_read = 0 and n.is_deleted = 0 and n.status = 1
+          and (n.expire_time is null or n.expire_time &gt; sysdate)
+    </select>
+    
+    
+    
+    
+    
+    
+    
+    
+
+</mapper>

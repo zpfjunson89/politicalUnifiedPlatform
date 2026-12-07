@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.iot.MInspectionPlanInfoMapper">
+
+   
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        r.id, r.plan_name, r.plan_type, r.cycle_type, r.cycle_value, r.week_days, 
+        r.month_days, r.start_date, r.end_date, r.device_codes, r.device_types, 
+        r.area_ids, r.responsible_person_id,r.responsible_person_name, r.responsible_dept, r.priority, r.status, 
+        r.remark, r.create_by, r.create_time, r.update_by, r.update_time
+    </sql>
+    
+     <!--获取列表-->
+    <select id="getInspectionPlanInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.iot.MInspectionPlanInfo">
+        SELECT <include refid="Base_Column_List"/> FROM m_inspection_plan_info r
+        <where>
+            <if test="condition.planName != null and condition.planName != ''">
+                and r.plan_name like '%'||#{condition.planName}||'%' 
+            </if>
+             <if test="condition.planType != null and condition.planType != ''">
+                and r.plan_type = #{condition.planType}
+            </if>
+            
+            <if test="condition.responsiblePersonName != null and condition.responsiblePersonName != ''">
+                and r.responsible_person_name like '%'||#{condition.responsiblePersonName}||'%' 
+            </if>
+             <if test="condition.responsiblePersonId!= null and condition.responsiblePersonId != ''">
+                and r.responsible_person_id = #{condition.responsiblePersonId}
+            </if>
+            
+            <if test="condition.cycleType != null and condition.cycleType != ''">
+                and r.cycle_type = #{condition.cycleType}
+            </if>
+            <if test="condition.status != null and condition.status != ''">
+                and r.status = #{condition.status}
+            </if>
+        </where>
+        order by r.create_time desc
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    <!--获取列表总记录数-->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam"
+            resultType="java.lang.Long">
+        select count(*) from m_inspection_plan_info r
+        <where>
+            <if test="condition.planName != null and condition.planName != ''">
+                and r.plan_name like '%'||#{condition.planName}||'%' 
+            </if>
+             <if test="condition.planType != null and condition.planType != ''">
+                and r.plan_type = #{condition.planType}
+            </if>
+            <if test="condition.responsiblePersonName != null and condition.responsiblePersonName != ''">
+                and r.responsible_person_name like '%'||#{condition.responsiblePersonName}||'%' 
+            </if>
+             <if test="condition.responsiblePersonId!= null and condition.responsiblePersonId != ''">
+                and r.responsible_person_id = #{condition.responsiblePersonId}
+            </if>
+            <if test="condition.cycleType != null and condition.cycleType != ''">
+                and r.cycle_type = #{condition.cycleType}
+            </if>
+            <if test="condition.status != null and condition.status != ''">
+                and r.status = #{condition.status}
+            </if>
+        </where>
+    </select>
+    
+    
+    
+    
+
+</mapper>

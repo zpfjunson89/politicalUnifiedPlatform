@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.system.SUserRoleInfoMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.renhang.iot.project.entity.system.SUserRoleInfo">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="role_id" property="roleId" />
+        <result column="create_time" property="createTime" />
+        <result column="create_by" property="createBy" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        a.id, a.user_id, a.role_id, a.create_time, a.create_by
+    </sql>
+    
+       
+    <!-- 查询总数 -->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="java.lang.Long">
+       SELECT COUNT(r.id) FROM S_USER_ROLE_INFO a
+       left join S_ROLE_INFO r on(r.id=a.role_id)
+        <where>
+            <if test="condition.userId != null and condition.userId != ''">
+                and a.user_id = #{condition.userId}
+            </if>
+             <if test="condition.roleId != null and condition.roleId != ''">
+                and a.role_id = #{condition.roleId}
+            </if>
+            <if test="condition.roleCode != null and condition.roleCode != ''">
+                and r.role_code = #{condition.roleCode}
+            </if>
+        </where>
+    </select>
+
+    <!-- 查询列表 -->
+    <select id="getUserRoleInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
+    resultType="com.renhang.iot.project.entity.system.SRoleInfo">
+       SELECT r.*  FROM S_USER_ROLE_INFO a
+       left join S_ROLE_INFO r on(r.id=a.role_id)
+        <where>
+           <if test="condition.userId != null and condition.userId != ''">
+                and a.user_id = #{condition.userId}
+            </if>
+             <if test="condition.roleId != null and condition.roleId != ''">
+                and a.role_id = #{condition.roleId}
+            </if>
+            <if test="condition.roleCode != null and condition.roleCode != ''">
+                and r.role_code = #{condition.roleCode}
+            </if>
+        </where>
+        ORDER BY a.create_time desc
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    
+     <!-- 删除用户角色 -->
+    <delete id="deleteUserRoleInfo" parameterType="com.renhang.iot.project.entity.param.RelateInfoDeleteParam">
+     	delete from S_USER_ROLE_INFO where user_id= #{userId}
+    </delete>
+    
+
+</mapper>

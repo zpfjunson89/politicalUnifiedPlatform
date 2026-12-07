@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.renhang.iot.project.mapper.system.LogMapper">
+
+
+	<sql id="pageFromColmuns">
+		a.ID, 
+		a.LOG_TYPE as logType, 
+		a.LOG_TITLE as logTitle, 
+		a.CREATE_BY as createBy, 
+		a.CREATE_DATE as createDate, 
+		a.REQUEST_URI as requestUri, 
+		a.REQUEST_METHOD as requestMethod, 
+		a.REQUEST_PARAMS as requestParams, 
+		a.REMOTE_ADDR as remoteAddr, 
+		a.SERVER_ADDR as serverAddr, 
+		a.IS_EXCEPTION as isException, 
+		a.EXCEPTION_INFO as exceptionInfo, 
+		a.USER_AGENT as userAgent, 
+		a.DEVICE_NAME as deviceName, 
+		a.BROWSER_NAME as browserName, 
+		a.EXECUTE_TIME as executeTime,
+		a.CORP_NAME as corpName,
+		a.RESPONSE_BODY as responseBody,
+		a.remark as remark
+		
+		
+	</sql>   
+	<!-- 查询总数 -->
+    <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam" resultType="java.lang.Long">
+       SELECT COUNT(*) FROM s_sys_log a
+        <where>
+            <if test="condition.logTitle != null and condition.logTitle != ''">
+                a.LOG_TITLE like '%'||#{condition.logTitle}||'%' 
+            </if>
+            <if test="condition.startDate != null and condition.startDate != ''">
+                and a.CREATE_DATE >= #{condition.startDate}
+            </if>
+            <if test="condition.endDate != null and condition.endDate != ''">
+                and a.CREATE_DATE &lt;= #{condition.endDate}
+            </if>
+        </where>
+    </select>
+
+    <!-- 查询列表 -->
+    <select id="getLogList" parameterType="com.renhang.iot.project.entity.param.QueryParam" resultType="com.renhang.iot.project.entity.system.LogEntity">
+       SELECT <include refid="pageFromColmuns"/>
+        FROM s_sys_log a
+        <where>
+            <if test="condition.logTitle != null and condition.logTitle != ''">
+                a.LOG_TITLE like  '%'||#{condition.logTitle}||'%' 
+            </if>
+            <if test="condition.startDate != null and condition.startDate != ''">
+                and a.CREATE_DATE >= #{condition.startDate}
+            </if>
+            <if test="condition.endDate != null and condition.endDate != ''">
+                and a.CREATE_DATE &lt;= #{condition.endDate}
+            </if>
+        </where>
+        ORDER BY a.CREATE_DATE desc
+        <if test="enablePaging == true">
+            LIMIT #{start}, #{pageSize}
+        </if>
+    </select>
+    
+    
+    
+</mapper>

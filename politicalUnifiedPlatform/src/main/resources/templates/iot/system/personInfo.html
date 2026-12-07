@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <div th:replace="share::head"></div>
+    <link rel="stylesheet" th:href="@{/customize.css}">
+    <style lang="scss"scoped>
+		.staffPhoto {
+		  width: 40px;
+		  height: 40px;
+		  border-radius: 50%;
+		}
+		.avatar-uploader .el-upload {
+		    border: 1px dashed #d9d9d9;
+		    border-radius: 6px;
+		    cursor: pointer;
+		    position: relative;
+		    overflow: hidden;
+		  }
+		  .avatar-uploader .el-upload:hover {
+		    border-color: #409EFF;
+		  }
+		  .avatar-uploader-icon {
+		    font-size: 28px;
+		    color: #8c939d;
+		    width: 178px;
+		    height: 178px;
+		    line-height: 178px;
+		    text-align: center;
+		  }
+		  .avatar {
+		    width: 178px;
+		    height: 178px;
+		    display: block;
+		  }
+</style>
+</head>
+<body>
+<div id="app" v-cloak>
+    <div class="frame-main" >
+        <div class="main-panel">
+            <div class="padd20">
+                 <div class="panel">
+                   <div class="panel-hader">
+                        <i class="el-icon-user"></i> 个人中心
+                    </div>
+                    <div class="panel-body" style="width:40%; max-height:80vh;height:80vh;">
+                    <el-tabs tab-position="left">
+					    <el-tab-pane label="个人信息" key="t-management_1">
+					    <el-form :model="currentUser" ref="currentUser" :rules="userRule" label-position="right" label-width="100px">
+	                        <el-form-item label="用户角色" >
+	                            {{currentUser.userRoleName}}
+	                        </el-form-item>
+	                        
+	                        <el-form-item label="登录昵称" prop="userName">
+	                            <el-input v-model="currentUser.userName" auto-complete="off" ></el-input>
+	                        </el-form-item>
+	
+	                        <el-form-item label="登录账号" prop="account">
+	                            <el-input v-model="currentUser.account" auto-complete="off"></el-input>
+	                        </el-form-item>
+	                        
+	                        <el-form-item label="用户性别"  prop="gender">
+							    <el-select v-model="currentUser.gender" placeholder="请选择性别" clearable>
+							      <el-option label="男" value="01"></el-option>
+							      <el-option label="女" value="00"></el-option>
+							    </el-select>
+							</el-form-item>
+						
+						
+							<el-form-item label="原头像" v-if="currentUser.avatar" >
+								<img :src="'/iot'+currentUser.avatar" class="avatar" v-if="currentUser.avatar">
+	                      	 </el-form-item>
+                      	 
+	 						<el-form-item label="头像">
+								<el-upload
+								  action="#"
+								  ref="uploadPicture"
+								  class="avatar-uploader"
+								  list-type="picture-card"
+								  :auto-upload="false"
+								  accept=".jpg,.png"
+								  :on-success="handleAvatarSuccess"
+	  								:before-upload="beforeAvatarUpload"
+								  :limit="1">
+								    <i slot="default" class="el-icon-plus"></i>
+								    <div slot="file" slot-scope="{file}">
+								      <img class="el-upload-list__item-thumbnail":src="file.url" alt="">
+								      <span class="el-upload-list__item-actions">
+								        <span
+								          class="el-upload-list__item-preview"
+								          @click="handlePictureCardPreview(file)">
+								          <i class="el-icon-zoom-in"></i>
+								        </span>
+								        <span
+								          v-if="!disabled"
+								          class="el-upload-list__item-delete"
+								          @click="handleRemove(file)">
+								          <i class="el-icon-delete"></i>
+								        </span>
+								      </span>
+								    </div>
+								</el-upload>
+	                        </el-form-item>
+	                        <el-form-item>
+	                            <el-button type="primary" @click="saveUser('currentUser')">保存</el-button>
+	                        </el-form-item>
+	                    </el-form>
+					    </el-tab-pane>
+					    <el-tab-pane label="重置密码" key="t-management_2">
+					    	<el-form :model="passInfo" ref="passInfo" :rules="passInfoRule" label-position="right" label-width="100px">
+	                        <el-form-item label="登录昵称" >
+	                            {{currentUser.userName}}
+	                        </el-form-item>
+							<el-form-item label="原密码" prop="oldPassword">
+	                            <el-input v-model="passInfo.oldPassword" type="password" auto-complete="off" ></el-input>
+	                        </el-form-item>
+	                        <el-form-item label="新密码" prop="newPassword">
+	                            <el-input v-model="passInfo.newPassword" type="password"auto-complete="off" ></el-input>
+	                        </el-form-item>
+	                        <el-form-item label="确认密码" prop="rePassword">
+	                            <el-input v-model="passInfo.rePassword" type="password" auto-complete="off" ></el-input>
+	                        </el-form-item>
+	                        <el-form-item>
+	                            <el-button type="primary" @click="savePassInfo('passInfo')">修改</el-button>
+	                        </el-form-item>
+					    </el-tab-pane>
+					  </el-tabs>
+                    </div>
+                 </div>  
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+<div th:replace="share::commonjs"></div>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    new Vue({
+        el: '#app',
+        data() {
+            let me = this;
+            let reg = /^(?![0-9]+$)(?![a-z]+$)(?![A-Z]+$)(?!([^(0-9a-zA-Z)])+$).{8,16}$/;
+            // 验证密码
+            function validatePass(rule, value, callback) {
+                if (!reg.test(value)) {
+                    callback(new Error('密码须为8~16位数字、大小写字母或符号的组合！'));
+                } else {
+                    callback();
+                }
+            };
+            
+         // 检查新密码
+            var validatePass = (rule, value, callback) => {
+              if (value === "") {
+                callback(new Error('请输入新密码'));
+              } else if (value == this.passInfo.oldPassword) {
+                callback(new Error("不能和原密码一致"));
+              } else  if (!reg.test(value)) {
+            	  callback(new Error('密码须为8~16位数字、大小写字母或符号的组合！'));
+              } else {
+                if (this.passInfo.rePassword !== "") {
+                  this.$refs.passInfo.validateField("rePassword");
+                }
+                callback();
+              }
+         
+            };
+
+            
+            // 检查俩次密码是否一致
+            var validatePass2 = (rule, value, callback) => {
+              if (value === "") {
+                callback(new Error('请再次输入密码'));
+              } else if (value !== this.passInfo.newPassword) {
+                callback(new Error("俩次输入的密码不一致"));
+              } else {
+                callback();
+              }
+            };
+
+            
+            return {
+               
+            	//当前用户信息
+                currentUser:{},
+                passInfo:{
+                	 id: null,
+                	 oldPassword:"",
+                	 newPassword:"",
+                	 rePassword:""
+                },
+                // 表单验证
+                passInfoRule: {
+                	oldPassword: [
+                        {required: true, message: '请输入密码', trigger: 'blur'},
+                        {min: 3, max: 16, message: '长度在 3 到 16 个字符', trigger: 'change'}
+                    ],
+                    newPassword: [
+                                  {required: true, message: '请输入新密码', trigger: 'blur'},
+                                  {min: 8, max: 16, message: '长度在 8 到 16 个字符', trigger: 'change'},
+                                  {validator: validatePass, trigger: 'change'}
+                              ],
+                    rePassword: [
+                                  {required: true, message: '请重新输入密码', trigger: 'blur'},
+                                   {min: 8, max: 16, message: '长度在 8 到 16 个字符', trigger: 'change'},
+                                    {validator: validatePass2, trigger: 'change'}
+                      ]
+                },
+             	// 表单验证
+                userRule: {
+                	nickname: [
+                        {required: true, message: '请输入密码', trigger: 'blur'},
+                        {min: 8, max: 16, message: '长度在 8 到 16 个字符', trigger: 'change'}
+                    ]
+                },
+                dialogImageUrl: '',
+                dialogFileVisible: false,
+                disabled: false,
+                
+                message: eval(/*[[${message}]]*/),
+                
+                
+                
+            }
+        },
+        mounted() {
+            this.getLoginUserInfo();
+        },
+        methods: {
+        	/**
+             * 获取当前用户信息
+             */
+             getLoginUserInfo() {
+                var me = this;
+                axios.get('/iot/loginInfo/getLoginUserInfo')
+                    .then(function (response) {
+                        // 返回结果
+                        let res = response.data;
+                        if (res.code == HTTP.OK) {
+                        	me.currentUser = res.data;
+                        	me.passInfo.id=me.currentUser.id;
+                        	console.log("me.message====",me.message);
+                        	if(me.message){
+                        		me.$message.error(me.message);
+                        	}
+                        }else if (res.code == HTTP.REDIRECT) {
+                        	//用户token过期
+                        	me.$message.error(res.data);
+                        	window.location.href = '/selfLogin';
+                        }else {
+                            console.log('查询当前用户信息失败: ', res.code, ':', res.messages);
+                        }
+                    })
+                    .catch(function (error) {
+                        console.log(error)
+                    });
+            },
+            /**
+             * 保存用户
+             */
+            saveUser(formName) {
+                var me = this;
+                const formData = new FormData();
+                const files = me.$refs.uploadPicture.uploadFiles;
+                files.forEach(file => {
+                	// 将每个文件的 raw 数据添加到 formData 中，注意是 file.raw 而不是 file 对象本身，因为 file 对象包含了额外的信息如状态等。
+                    //formData.append('files[]', file.raw); 
+                	formData.append('file', file.raw); 
+                });
+                if(me.currentUser.id){
+                	formData.append('id', me.currentUser.id);  // 添加额外参数
+                }
+        	   
+        	    formData.append('account', me.currentUser.account); // 添加额外参数
+        	    formData.append('userName', me.currentUser.userName); // 添加额外参数
+        	    formData.append('gender', me.currentUser.gender); // 添加额外参数
+
+        	    axios.post("/iot/userInfo/saveUpdateUserInfo", formData,{
+                    headers: {
+                        'Content-Type': 'multipart/form-data' // 注意设置正确的Content-Type
+                      }
+                    }).then(function (response) {
+                        // 返回结果
+                        let res = response.data;
+                        if (res.code == HTTP.OK) {
+                        	me.$refs.uploadPicture.clearFiles();
+                            // 弹出消息
+                            me.$message({
+                                message: '用户信息更新成功',
+                                type: 'success'
+                            });
+                            setTimeout(() => {
+                           	 // 退出
+                               window.location.href = '/iot/redirect/personInfo';
+                             }, 1000);
+                        }else if (res.code == HTTP.REDIRECT) {
+                        		//用户token过期
+                        		me.$message.error(res.data);
+                        		window.location.href = '/selfLogin';
+                        }else {
+                        	me.$message.error(res);
+                            console.log('保存用户信息失败: ', res);
+                        }
+                    })
+                    .catch(function (error) {
+                        console.log(error)
+                    });
+        	    
+        	    
+        	    
+         
+            },
+            handleAvatarSuccess(res,file) {
+				console.log("handleAvatarSuccess==",file);
+		      },
+		    beforeAvatarUpload(file) {
+		    	  console.log("beforeAvatarUpload==",file);
+		        const isJPG = file.type === 'image/jpeg';
+		        const isPng = file.type === 'image/png';
+		        const isLt2M = file.size / 1024  < 100;
+
+		        if (!isJPG&&!isPng) {
+		          this.$message.error('上传头像图片只能是 JPG或者PNG 格式!');
+		        }
+		        if (!isLt2M) {
+		          this.$message.error('上传头像图片大小不能超过 100KB!');
+		        }
+		        return (isJPG||isPng) && isLt2M;
+		     },
+		     
+		     handleRemove(file) {
+		    	 this.$refs.uploadPicture.handleRemove(file);
+		     },
+		     handlePictureCardPreview(file) {
+		         this.dialogImageUrl = file.url;
+		         this.dialogFileVisible = true;
+		     },
+           
+            /**
+             * 修改密码
+             */
+             savePassInfo(formName) {
+                var me = this;
+                this.$refs[formName].validate((valid) => {
+                    if (valid) {
+                        axios.post('/iot/userInfo/saveUpdateUserPassWordInfo',
+                            JSON.stringify(me.passInfo))
+                            .then(function (response) {
+                                let res = response.data;
+                                console.log("res========",res);
+                                if (res.code == HTTP.OK) {
+                                    // 弹出消息
+                                    me.$message({ message: '修改成功',type: 'success'});
+                                    setTimeout(() => {
+                                    	 // 退出
+                                        window.location.href = '/iot/redirect/logout';
+                                      }, 1000);
+                                }else{
+                                    me.$message.error(res.messages);
+                                }
+                            })
+                            .catch(function (error) {
+                                console.log(error)
+                            });
+                    } else {
+                        return false;
+                    }
+                });
+            }
+            
+            
+            
+            
+            
+        }
+    });
+    /*]]>*/
+</script>
+</html>
