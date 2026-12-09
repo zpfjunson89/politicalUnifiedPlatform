@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>政务视觉规范演示 · 政法委统一门户管理平台</title>
+    <link rel="stylesheet" href="css/elementui-index.css">
+    <link rel="stylesheet" href="css/gov-theme.css">
+    <style>
+        body {
+            overflow: auto;
+            background: var(--gov-bg);
+        }
+
+        /* ================= 演示页布局 ================= */
+        .demo-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .demo-nav {
+            position: sticky;
+            top: 0;
+            align-self: flex-start;
+            flex: 0 0 220px;
+            height: 100vh;
+            padding: 26px 16px;
+            background: #16233D;
+            color: #A9B8D4;
+            overflow-y: auto;
+        }
+
+        .demo-nav .demo-nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 10px 18px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .demo-nav .demo-nav-seal {
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            flex: 0 0 auto;
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(160deg, #B01F24, #8E1622);
+            border-radius: 8px 8px 11px 11px;
+            box-shadow: 0 4px 10px rgba(176, 31, 36, 0.35);
+        }
+
+        .demo-nav .demo-nav-title {
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .demo-nav .demo-nav-sub {
+            font-size: 11px;
+            color: #5D6F91;
+        }
+
+        .demo-nav a {
+            display: block;
+            padding: 9px 12px;
+            margin: 2px 0;
+            font-size: 13px;
+            color: #A9B8D4;
+            border-radius: 4px;
+            transition: all 0.18s;
+        }
+
+        .demo-nav a:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .demo-nav a.is-active {
+            color: #fff;
+            background: linear-gradient(90deg, #B01F24, #8E1622);
+            box-shadow: 0 3px 10px rgba(176, 31, 36, 0.32);
+        }
+
+        .demo-nav .demo-nav-group {
+            padding: 16px 12px 6px;
+            font-size: 11px;
+            letter-spacing: 1px;
+            color: #5D6F91;
+        }
+
+        .demo-main {
+            flex: 1;
+            min-width: 0;
+            padding: 22px 28px 40px;
+        }
+
+        .demo-container {
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+
+        /* ================= 顶部概述 ================= */
+        .demo-hero {
+            position: relative;
+            padding: 34px 36px;
+            color: #fff;
+            border-radius: 8px;
+            background: linear-gradient(120deg, #16233D 0%, #1E3355 62%, #27436B 100%);
+            overflow: hidden;
+            box-shadow: var(--gov-shadow-2);
+        }
+
+        .demo-hero::before {
+            content: "";
+            position: absolute;
+            top: -140px;
+            right: 6%;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            border: 1px solid rgba(194, 161, 92, 0.18);
+            box-shadow: 0 0 0 70px rgba(194, 161, 92, 0.05),
+                0 0 0 140px rgba(255, 255, 255, 0.02);
+        }
+
+        .demo-hero::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gov-red) 0%, var(--gov-red) 22%, var(--gov-gold) 22%, var(--gov-gold) 28%, rgba(255, 255, 255, 0.06) 28%);
+        }
+
+        .demo-hero .demo-hero-eyebrow {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: #D9E2F2;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+        }
+
+        .demo-hero .gov-dot {
+            margin-right: 0;
+        }
+
+        .demo-hero h1 {
+            position: relative;
+            z-index: 1;
+            margin: 16px 0 10px;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .demo-hero h1 em {
+            font-style: normal;
+            color: #F0D9A8;
+        }
+
+        .demo-hero p {
+            position: relative;
+            z-index: 1;
+            max-width: 720px;
+            font-size: 13px;
+            line-height: 1.9;
+            letter-spacing: 0.5px;
+            color: #A9B8D4;
+        }
+
+        .demo-hero .demo-hero-tags {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .demo-hero .demo-hero-tags span {
+            padding: 3px 10px;
+            font-size: 12px;
+            color: #D9E2F2;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 3px;
+        }
+
+        /* ================= 演示区块 ================= */
+        .demo-section {
+            margin-top: 26px;
+            scroll-margin-top: 18px;
+        }
+
+        .demo-section-head {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .demo-section-head .demo-section-title {
+            position: relative;
+            padding-left: 12px;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--gov-text);
+        }
+
+        .demo-section-head .demo-section-title::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 3px;
+            bottom: 3px;
+            width: 3px;
+            border-radius: 2px;
+            background: var(--gov-red);
+        }
+
+        .demo-section-head .demo-section-desc {
+            padding-bottom: 2px;
+            font-size: 12px;
+            color: var(--gov-text-3);
+        }
+
+        /* ================= 原则卡片 ================= */
+        .demo-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .demo-principle {
+            padding: 18px;
+            background: #fff;
+            border: 1px solid var(--gov-line);
+            border-top: 3px solid var(--gov-red);
+            border-radius: var(--gov-radius-lg);
+            box-shadow: var(--gov-shadow-1);
+        }
+
+        .demo-principle .demo-principle-icon {
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            margin-bottom: 12px;
+            font-size: 17px;
+            color: var(--gov-red);
+            background: var(--gov-red-soft);
+            border-radius: 6px;
+        }
+
+        .demo-principle .demo-principle-icon.is-blue {
+            color: var(--gov-blue);
+            background: #EDF2FA;
+        }
+
+        .demo-principle .demo-principle-icon.is-green {
+            color: var(--gov-success);
+            background: #EEF7F1;
+        }
+
+        .demo-principle .demo-principle-icon.is-gold {
+            color: #A98442;
+            background: #FAF5EA;
+        }
+
+        .demo-principle b {
+            display: block;
+            font-size: 14px;
+            color: var(--gov-text);
+            letter-spacing: 0.5px;
+        }
+
+        .demo-principle p {
+            margin-top: 6px;
+            font-size: 12px;
+            line-height: 1.7;
+            color: var(--gov-text-3);
+        }
+
+        /* ================= 色板 ================= */
+        .demo-swatches {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .demo-swatch {
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid var(--gov-line);
+            border-radius: var(--gov-radius-lg);
+        }
+
+        .demo-swatch .demo-swatch-color {
+            height: 56px;
+        }
+
+        .demo-swatch .demo-swatch-info {
+            padding: 9px 11px 11px;
+        }
+
+        .demo-swatch .demo-swatch-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gov-text);
+        }
+
+        .demo-swatch .demo-swatch-hex {
+            margin-top: 2px;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            color: var(--gov-text-3);
+            text-transform: uppercase;
+        }
+
+        /* ================= 字体 ================= */
+        .demo-type-row {
+            display: flex;
+            align-items: baseline;
+            gap: 18px;
+            padding: 14px 20px;
+            border-bottom: 1px dashed var(--gov-line);
+        }
+
+        .demo-type-row:last-child {
+            border-bottom: 0;
+        }
+
+        .demo-type-row .demo-type-label {
+            flex: 0 0 130px;
+            font-size: 12px;
+            color: var(--gov-text-3);
+        }
+
+        /* ================= 组件演示容器 ================= */
+        .demo-card {
+            padding: 20px 22px;
+            background: #fff;
+            border: 1px solid var(--gov-line);
+            border-radius: var(--gov-radius-lg);
+            box-shadow: var(--gov-shadow-1);
+        }
+
+        .demo-card + .demo-card {
+            margin-top: 12px;
+        }
+
+        .demo-card .demo-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .demo-card .demo-row + .demo-row {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed var(--gov-line);
+        }
+
+        .demo-card .demo-row-label {
+            flex: 0 0 76px;
+            font-size: 12px;
+            color: var(--gov-text-3);
+        }
+
+        /* 表单演示 */
+        .demo-form-el {
+            width: 200px;
+        }
+
+        .demo-form-el.is-wide {
+            width: 260px;
+        }
+
+        /* ================= 静态迷你表格 ================= */
+        .demo-mini-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .demo-mini-table th {
+            padding: 9px 12px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--gov-text-2);
+            background: #F4F6FA;
+            border-bottom: 1px solid var(--gov-line);
+        }
+
+        .demo-mini-table td {
+            padding: 9px 12px;
+            color: var(--gov-text);
+            border-bottom: 1px dashed var(--gov-line);
+        }
+
+        .demo-badge {
+            display: inline-block;
+            padding: 1px 8px;
+            font-size: 11px;
+            border-radius: 3px;
+            border: 1px solid transparent;
+        }
+
+        .demo-badge.is-success {
+            color: #2F7D4F;
+            background: #EDF7F0;
+            border-color: #C4E3CE;
+        }
+
+        .demo-badge.is-warning {
+            color: #C07A1D;
+            background: #FDF6EA;
+            border-color: #EFD9B0;
+        }
+
+        .demo-badge.is-muted {
+            color: #8A97AB;
+            background: #F4F6FA;
+            border-color: #E3E8F0;
+        }
+
+        /* ================= 迷你应用框架 ================= */
+        .demo-shell {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid var(--gov-line);
+            border-radius: 8px;
+            box-shadow: var(--gov-shadow-2);
+        }
+
+        .demo-shell-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex: 0 0 56px;
+            padding: 0 18px;
+            background: #fff;
+            border-bottom: 1px solid var(--gov-line);
+            border-top: 3px solid var(--gov-red);
+        }
+
+        .demo-shell-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .demo-shell-brand .demo-nav-seal {
+            width: 30px;
+            height: 30px;
+            font-size: 14px;
+            border-radius: 7px 7px 10px 10px;
+        }
+
+        .demo-shell-brand b {
+            font-size: 14px;
+            letter-spacing: 1px;
+            color: #1A2235;
+        }
+
+        .demo-shell-brand span {
+            font-size: 11px;
+            color: var(--gov-text-3);
+        }
+
+        .demo-shell-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 200px;
+            height: 30px;
+            padding: 0 10px;
+            font-size: 12px;
+            color: #B0BAC9;
+            background: #F4F6F9;
+            border-radius: 4px;
+        }
+
+        .demo-shell-body {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .demo-shell-side {
+            flex: 0 0 168px;
+            padding: 12px 10px;
+            background: linear-gradient(180deg, #16233D, #1B2A48);
+        }
+
+        .demo-shell-side .demo-shell-menu {
+            padding: 8px 12px;
+            margin: 3px 0;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            color: #B8C4D9;
+            border-radius: 4px;
+        }
+
+        .demo-shell-side .demo-shell-menu i {
+            margin-right: 8px;
+            font-size: 14px;
+        }
+
+        .demo-shell-side .demo-shell-menu.is-active {
+            color: #fff;
+            background: linear-gradient(90deg, #B01F24, #8E1622);
+            box-shadow: 0 3px 10px rgba(176, 31, 36, 0.3);
+        }
+
+        .demo-shell-main {
+            flex: 1;
+            min-width: 0;
+            padding: 14px 16px;
+            background: var(--gov-bg);
+            overflow: auto;
+        }
+
+        .demo-shell-main .gov-stat-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .demo-shell-main .gov-stat {
+            padding: 12px 14px;
+        }
+
+        .demo-shell-main .gov-stat__value {
+            font-size: 20px;
+        }
+
+        .demo-shell-main .gov-stat__icon {
+            width: 34px;
+            height: 34px;
+            font-size: 16px;
+        }
+
+        /* ================= 登录页预览 ================= */
+        .demo-login-wrap {
+            display: flex;
+            justify-content: center;
+            padding: 26px;
+            background: #E9EDF4;
+            border: 1px solid var(--gov-line);
+            border-radius: var(--gov-radius-lg);
+        }
+
+        .demo-login {
+            display: flex;
+            width: 560px;
+            max-width: 100%;
+            overflow: hidden;
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 12px 32px rgba(22, 35, 61, 0.16);
+        }
+
+        .demo-login-side {
+            position: relative;
+            flex: 0 0 200px;
+            padding: 24px 20px;
+            color: #fff;
+            background: linear-gradient(150deg, #16233D 0%, #1E3355 70%, #27436B 100%);
+        }
+
+        .demo-login-side::after {
+            content: "";
+            position: absolute;
+            right: -40px;
+            bottom: -40px;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            border: 1px solid rgba(194, 161, 92, 0.25);
+        }
+
+        .demo-login-side b {
+            display: block;
+            margin-top: 14px;
+            font-size: 15px;
+            letter-spacing: 2px;
+        }
+
+        .demo-login-side p {
+            margin-top: 8px;
+            font-size: 11px;
+            line-height: 1.8;
+            color: #A9B8D4;
+        }
+
+        .demo-login-side .demo-login-gold {
+            width: 26px;
+            height: 2px;
+            margin-top: 16px;
+            background: var(--gov-gold);
+        }
+
+        .demo-login-form {
+            flex: 1;
+            padding: 26px 28px;
+        }
+
+        .demo-login-form b {
+            font-size: 16px;
+            color: var(--gov-text);
+            letter-spacing: 2px;
+        }
+
+        .demo-login-form .demo-login-field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 34px;
+            padding: 0 10px;
+            margin-top: 12px;
+            font-size: 12px;
+            color: #B0BAC9;
+            border: 1px solid var(--gov-line);
+            border-radius: 4px;
+        }
+
+        .demo-login-form .demo-login-btn {
+            display: grid;
+            place-items: center;
+            height: 36px;
+            margin-top: 18px;
+            font-size: 13px;
+            letter-spacing: 4px;
+            color: #fff;
+            background: #B01F24;
+            border-radius: 4px;
+        }
+
+        /* ================= 代码块 ================= */
+        .demo-code {
+            margin: 0;
+            padding: 16px 18px;
+            font-size: 12px;
+            line-height: 1.8;
+            color: #D9E2F2;
+            background: #16233D;
+            border-radius: var(--gov-radius-lg);
+            overflow-x: auto;
+        }
+
+        .demo-code .c {
+            color: #6E7F9E;
+        }
+
+        .demo-code .g {
+            color: #8FD3A8;
+        }
+
+        .demo-class-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .demo-class-item {
+            padding: 12px 14px;
+            background: #fff;
+            border: 1px solid var(--gov-line);
+            border-radius: var(--gov-radius);
+        }
+
+        .demo-class-item code {
+            display: inline-block;
+            padding: 1px 6px;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: var(--gov-red);
+            background: var(--gov-red-soft);
+            border-radius: 3px;
+        }
+
+        .demo-class-item p {
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--gov-text-3);
+        }
+
+        .demo-footer {
+            padding: 26px 0 6px;
+            text-align: center;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            color: var(--gov-text-3);
+        }
+
+        /* ================= 响应式 ================= */
+        @media (max-width: 1200px) {
+            .demo-grid-4 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .demo-swatches {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 960px) {
+            .demo-nav {
+                display: none;
+            }
+
+            .demo-main {
+                padding: 16px;
+            }
+
+            .demo-swatches {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .demo-class-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="demo-app" v-cloak>
+    <div class="demo-layout">
+        <!-- 左侧演示导航 -->
+        <nav class="demo-nav">
+            <div class="demo-nav-brand">
+                <div class="demo-nav-seal">政</div>
+                <div>
+                    <div class="demo-nav-title">政务视觉规范</div>
+                    <div class="demo-nav-sub">政法委统一门户</div>
+                </div>
+            </div>
+            <div class="demo-nav-group">规范</div>
+            <a href="#principles">设计原则</a>
+            <a href="#colors">色彩规范</a>
+            <a href="#typography">字体与排版</a>
+            <div class="demo-nav-group">组件</div>
+            <a href="#buttons">按钮与标签</a>
+            <a href="#forms">表单与筛选</a>
+            <a href="#data">数据展示</a>
+            <a href="#dialog">弹窗与反馈</a>
+            <div class="demo-nav-group">场景</div>
+            <a href="#shell">应用框架</a>
+            <a href="#login">登录页风格</a>
+            <a href="#usage">接入说明</a>
+        </nav>
+
+        <!-- 右侧内容 -->
+        <main class="demo-main">
+            <div class="demo-container">
+                <!-- 概述 -->
+                <header class="demo-hero">
+                    <span class="demo-hero-eyebrow"><span class="gov-dot"></span> 静态演示 · 数据虚构 · 仅用于样式评审</span>
+                    <h1>政法委统一门户 <em>·</em> 政务视觉规范演示</h1>
+                    <p>以政法红与藏青蓝为主的政务视觉体系：庄重克制、层级清晰、信息优先。全站通过一份
+                        gov-theme.css 统一页面骨架、Element UI 组件与业务组件，只需引入一次，所有页面立即获得一致观感。</p>
+                    <div class="demo-hero-tags">
+                        <span>政法红 #B01F24</span>
+                        <span>藏青蓝 #16233D</span>
+                        <span>米金 #C2A15C</span>
+                        <span>4px / 6px 小圆角</span>
+                        <span>克制阴影 · 信息优先</span>
+                    </div>
+                </header>
+
+                <!-- 设计原则 -->
+                <section class="demo-section" id="principles">
+                    <div class="demo-section-head">
+                        <div class="demo-section-title">设计原则</div>
+                        <div class="demo-section-desc">庄重 · 清晰 · 一致 · 克制</div>
+                    </div>
+                    <div class="demo-grid-4">
+                        <div class="demo-principle">
+                            <div class="demo-principle-icon"><i class="el-icon-bank-card"></i></div>
+                            <b>庄重政务感</b>
+                            <p>深藏青导航搭配政法红主操作，金色仅作点缀，避免高饱和色大面积堆叠。</p>
+                        </div>
+                        <div class="demo-principle">
+                            <div class="demo-principle-icon is-blue"><i class="el-icon-s-grid"></i></div>
+                            <b>层级清晰</b>
+                            <p>页面标题、筛选区、数据卡片三段式结构，标题左侧红色竖条标记当前页面。</p>
+                        </div>
+                        <div class="demo-principle">
+                            <div class="demo-principle-icon is-green"><i class="el-icon-refresh"></i></div>
+                            <b>全站一致</b>
+                            <p>按钮、表单、表格、分页、弹窗统一由主题覆盖，不依赖各页面重复写样式。</p>
+                        </div>
+                        <div class="demo-principle">
+                            <div class="demo-principle-icon is-gold"><i class="el-icon-view"></i></div>
+                            <b>信息优先</b>
+                            <p>小圆角、浅阴影、细边框，弱化装饰干扰，让数据与操作成为视觉焦点。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 色彩规范 -->
+                <section class="demo-section" id="colors">
+                    <div class="demo-section-head">
+                        <div class="demo-section-title">色彩规范</div>
+                        <div class="demo-section-desc">CSS 变量定义于 :root，页面内直接引用 var(--gov-*)</div>
+                    </div>
+                    <div class="demo-swatches">
+                        <div class="demo-swatch">
+                            <div class="demo-swatch-color" style="background:#B01F24"></div>
+                            <div class="demo-swatch-info">
+                                <div class="demo-swatch-name">政法红</div>
+                                <div class="demo-swatch-hex">--gov-red · #B01F24</div>
+                            </div>
+                        </div>
+                        <div class="demo-swatch">
+                            <div class="demo-swatch-color" style="background:#8E1622"></div>
+                            <div class="demo-swatch-info">
+                                <div class="demo-swatch-name">深政法红</div>
+                                <div class="demo-swatch-hex">--gov-red-deep · #8E1622</div>
+                            </div>
+                        </div>
+                        <div class="demo-swatch">
+                            <div class="demo-swatch-color" style="background:#FBEDEE"></div>
+                            <div class="demo-swatch-info">
+                                <div class="demo-swatch-name">柔红底</div>
+                                <div class="demo-swatch-hex">--gov-red-soft · #FBEDEE</div>
+                            </div>
+                        </div>
+                        <div class="demo-swatch">
+                            <div class="demo-swatch-color" style="background:#16233D"></div>
+                            <div class="demo-swatch-info">
+                                <div class="demo-swatch-name">藏青蓝</div>
+                                <div class="demo-swatch-hex">--gov-navy · #16233D</div>
+                            </div>
+                        </div>
+                        <div class="demo-swatch">
+                            <div class="demo-swatch-color" style="background:#2F5B94"></div>
+                            <div class="demo-swatch-info">
+                                <div class="demo-swatch-name">辅助蓝</div>
+                                <div class="demo-swatch-hex">--gov-blue · #2F5B94</div>
+                            </div>
+                        </div>
+                        <div class="demo-swatch">
+                            <div class="demo-swatch-color" style="background:#C2A15C"></div>
+                            <div class="demo-swatch-info">
+                                <div class="demo-swatch-name">米金</div>
+                                <div class="demo-swatch-hex">--gov-gold · #C2A15C</div>
+                            </div>
+                        </div>
+                        <div class="demo-swatch">
+                            <div class="demo-swatch-color" style="background:#F3F5F9"></div>
+                            <div class="demo-swatch-info">
+                                <div class="demo-swatch-name">页面底色</div>
+                                <div class="demo-swatch-hex">--gov-bg · #F3F5F9</div>
+                            </div>
+                        </div>
+                        <div class="demo-swatch">
+                            <div class="demo-swatch-color" style="background:#FFFFFF;border-bottom:1px solid #E3E8F0"></div>
+                            <div class="demo-swatch-info">
+                                <div class="demo-swatch-name">卡片白</div>
+                                <div class="demo-swatch-hex">#FFFFFF</div>
+                            </div>
+                        </div>
+                        <div class="demo-swatch">
+                            <div class="demo-swatch-color" style="background:#E3E8F0"></div>
+                            <div class="demo-swatch-info">
+                                <div class="demo-swatch-name">分隔线</div>
+                                <div class="demo-swatch-hex">--gov-line · #E3E8F0</div>
+                            </div>
+                        </div>
+                        <div class="demo-swatch">
+                            <div class="demo-swatch-color" style="background:#2F7D4F"></div>
+                            <div class="demo-swatch-info">
+                                <div class="demo-swatch-name">成功</div>
+                                <div class="demo-swatch-hex">--gov-success · #2F7D4F</div>
+                            </div>
+                        </div>
+                        <div class="demo-swatch">
+                            <div class="demo-swatch-color" style="background:#C07A1D"></div>
+                            <div class="demo-swatch-info">
+                                <div class="demo-swatch-name">警告</div>
+                                <div class="demo-swatch-hex">--gov-warning · #C07A1D</div>
+                            </div>
+                        </div>
+                        <div class="demo-swatch">
+                            <div class="demo-swatch-color" style="background:#1F2A3D"></div>
+                            <div class="demo-swatch-info">
+                                <div class="demo-swatch-name">主文本</div>
+                                <div class="demo-swatch-hex">--gov-text · #1F2A3D</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 字体与排版 -->
+                <section class="demo-section" id="typography">
+                    <div class="demo-section-head">
+                        <div class="demo-section-title">字体与排版</div>
+                        <div class="demo-section-desc">系统字体栈，优先微软雅黑 / 苹方，数字加粗突出</div>
+                    </div>
+                    <div class="demo-card" style="padding: 6px 22px;">
+                        <div class="demo-type-row">
+                            <span class="demo-type-label">页面主标题 20px</span>
+                            <span style="font-size:20px;font-weight:700;letter-spacing:1px;color:var(--gov-text);">用户管理</span>
+                        </div>
+                        <div class="demo-type-row">
+                            <span class="demo-type-label">卡片标题 15px</span>
+                            <span style="font-size:15px;font-weight:600;letter-spacing:0.5px;color:var(--gov-text);">平台账号列表</span>
+                        </div>
+                        <div class="demo-type-row">
+                            <span class="demo-type-label">正文 13-14px</span>
+                            <span style="font-size:14px;color:var(--gov-text-2);">坚持和发展新时代“枫桥经验”，推进矛盾纠纷源头化解。</span>
+                        </div>
+                        <div class="demo-type-row">
+                            <span class="demo-type-label">辅助说明 12px</span>
+                            <span style="font-size:12px;color:var(--gov-text-3);">数据更新时间：2026-12-08 09:30　共 79 条记录</span>
+                        </div>
+                        <div class="demo-type-row">
+                            <span class="demo-type-label">指标数字 26px</span>
+                            <span style="font-size:26px;font-weight:700;color:var(--gov-red);letter-spacing:1px;">1,286</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 按钮与标签 -->
+                <section class="demo-section" id="buttons">
+                    <div class="demo-section-head">
+                        <div class="demo-section-title">按钮与标签</div>
+                        <div class="demo-section-desc">主操作政法红，次操作描边，危险操作需二次确认</div>
+                    </div>
+                    <div class="demo-card">
+                        <div class="demo-row">
+                            <span class="demo-row-label">按钮</span>
+                            <el-button type="primary">新增用户</el-button>
+                            <el-button>重置</el-button>
+                            <el-button type="primary" plain>导出</el-button>
+                            <el-button type="success">启用</el-button>
+                            <el-button type="warning">待审核</el-button>
+                            <el-button type="danger">删除</el-button>
+                            <el-button type="primary" disabled>不可用</el-button>
+                            <el-button type="text">文字按钮</el-button>
+                        </div>
+                        <div class="demo-row">
+                            <span class="demo-row-label">标签</span>
+                            <el-tag>默认</el-tag>
+                            <el-tag type="success">运行正常</el-tag>
+                            <el-tag type="info">已归档</el-tag>
+                            <el-tag type="warning">待审核</el-tag>
+                            <el-tag type="danger">紧急</el-tag>
+                            <span class="gov-tag">普通</span>
+                            <span class="gov-tag is-success">已办结</span>
+                            <span class="gov-tag is-gold">重点</span>
+                        </div>
+                        <div class="demo-row">
+                            <span class="demo-row-label">开关</span>
+                            <el-switch v-model="switchOn"></el-switch>
+                            <el-checkbox v-model="checked">记住账号</el-checkbox>
+                            <el-radio v-model="radio" label="1">区级账号</el-radio>
+                            <el-radio v-model="radio" label="2">街道账号</el-radio>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 表单与筛选 -->
+                <section class="demo-section" id="forms">
+                    <div class="demo-section-head">
+                        <div class="demo-section-title">表单与筛选</div>
+                        <div class="demo-section-desc">查询区 .form-cont 单行排布，聚焦态统一红框</div>
+                    </div>
+                    <div class="demo-card">
+                        <el-form class="form-cont" inline>
+                            <el-form-item label="账号">
+                                <el-input v-model="form.account" placeholder="请输入账号" clearable style="width: 190px;"></el-input>
+                            </el-form-item>
+                            <el-form-item label="所属角色">
+                                <el-select v-model="form.role" placeholder="请选择角色" style="width: 180px;">
+                                    <el-option label="系统管理员" value="admin"></el-option>
+                                    <el-option label="综治办工作人员" value="staff"></el-option>
+                                    <el-option label="街道联络员" value="street"></el-option>
+                                </el-select>
+                            </el-form-item>
+                            <el-form-item label="状态">
+                                <el-select v-model="form.status" placeholder="全部" style="width: 140px;">
+                                    <el-option label="启用" value="1"></el-option>
+                                    <el-option label="停用" value="0"></el-option>
+                                </el-select>
+                            </el-form-item>
+                            <el-form-item class="date-cont">
+                                <el-date-picker v-model="form.date" type="date" placeholder="选择日期" style="width: 170px;"></el-date-picker>
+                            </el-form-item>
+                            <el-form-item>
+                                <el-button type="primary" icon="el-icon-search">查询</el-button>
+                                <el-button icon="el-icon-refresh">重置</el-button>
+                            </el-form-item>
+                        </el-form>
+                        <div class="demo-row" style="margin-top: 4px;">
+                            <span class="demo-row-label">输入框</span>
+                            <el-input v-model="form.text" placeholder="普通输入框" class="demo-form-el"></el-input>
+                            <el-input v-model="form.text2" placeholder="带图标" prefix-icon="el-icon-user" class="demo-form-el"></el-input>
+                            <el-input v-model="form.text3" placeholder="禁用" disabled class="demo-form-el"></el-input>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 数据展示 -->
+                <section class="demo-section" id="data">
+                    <div class="demo-section-head">
+                        <div class="demo-section-title">数据展示</div>
+                        <div class="demo-section-desc">指标卡、表格、分页与空状态</div>
+                    </div>
+
+                    <div class="gov-stat-grid" style="margin-bottom: 12px;">
+                        <div class="gov-stat">
+                            <div class="gov-stat__icon"><i class="el-icon-office-building"></i></div>
+                            <div>
+                                <div class="gov-stat__value">30</div>
+                                <div class="gov-stat__label">组织机构</div>
+                            </div>
+                            <div class="gov-stat__trend">运行中</div>
+                        </div>
+                        <div class="gov-stat">
+                            <div class="gov-stat__icon is-blue"><i class="el-icon-user-solid"></i></div>
+                            <div>
+                                <div class="gov-stat__value">79</div>
+                                <div class="gov-stat__label">平台账号</div>
+                            </div>
+                            <div class="gov-stat__trend">启用 76</div>
+                        </div>
+                        <div class="gov-stat">
+                            <div class="gov-stat__icon is-green"><i class="el-icon-s-check"></i></div>
+                            <div>
+                                <div class="gov-stat__value">73</div>
+                                <div class="gov-stat__label">组织角色</div>
+                            </div>
+                            <div class="gov-stat__trend">生效中</div>
+                        </div>
+                        <div class="gov-stat">
+                            <div class="gov-stat__icon is-gold"><i class="el-icon-bell"></i></div>
+                            <div>
+                                <div class="gov-stat__value">14</div>
+                                <div class="gov-stat__label">通知公告</div>
+                            </div>
+                            <div class="gov-stat__trend">本周新增 2</div>
+                        </div>
+                    </div>
+
+                    <div class="gov-card">
+                        <div class="gov-card__header">
+                            <div class="gov-card__title">平台账号列表</div>
+                            <div class="gov-card__extra">演示数据</div>
+                        </div>
+                        <div class="gov-card__body">
+                            <el-tabs v-model="activeTab">
+                                <el-tab-pane label="账号列表" name="list">
+                                    <el-table :data="tableData" size="small" style="width: 100%;">
+                                        <el-table-column type="index" label="#" width="52"></el-table-column>
+                                        <el-table-column prop="account" label="账号" width="130"></el-table-column>
+                                        <el-table-column prop="name" label="姓名" width="110"></el-table-column>
+                                        <el-table-column prop="dept" label="所属部门"></el-table-column>
+                                        <el-table-column prop="role" label="角色" width="150"></el-table-column>
+                                        <el-table-column label="状态" width="100">
+                                            <template slot-scope="scope">
+                                                <el-tag v-if="scope.row.status === '启用'" type="success" size="mini">启用</el-tag>
+                                                <el-tag v-else type="info" size="mini">停用</el-tag>
+                                            </template>
+                                        </el-table-column>
+                                        <el-table-column label="操作" width="140">
+                                            <template slot-scope="scope">
+                                                <el-button type="text" size="mini">编辑</el-button>
+                                                <el-button type="text" size="mini">授权</el-button>
+                                            </template>
+                                        </el-table-column>
+                                    </el-table>
+                                    <div style="display: flex; justify-content: flex-end; padding-top: 14px;">
+                                        <el-pagination background layout="total, prev, pager, next" :total="42" :page-size="10"></el-pagination>
+                                    </div>
+                                </el-tab-pane>
+                                <el-tab-pane label="角色列表" name="role">
+                                    <div class="gov-empty">
+                                        <i class="el-icon-folder-opened"></i>
+                                        <p>演示空状态：可放置“暂无数据”或权限提示</p>
+                                    </div>
+                                </el-tab-pane>
+                            </el-tabs>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 弹窗与反馈 -->
+                <section class="demo-section" id="dialog">
+                    <div class="demo-section-head">
+                        <div class="demo-section-title">弹窗与反馈</div>
+                        <div class="demo-section-desc">弹窗用于表单编辑，轻量反馈使用消息提示</div>
+                    </div>
+                    <div class="demo-card">
+                        <div class="demo-row">
+                            <span class="demo-row-label">交互</span>
+                            <el-button type="primary" @click="dialogVisible = true">打开表单弹窗</el-button>
+                            <el-button @click="openMessage('success')">成功提示</el-button>
+                            <el-button @click="openMessage('warning')">警告提示</el-button>
+                            <el-button @click="openMessage('error')">错误提示</el-button>
+                            <el-button @click="openConfirm">二次确认</el-button>
+                        </div>
+                    </div>
+
+                    <el-dialog title="新增平台账号" :visible.sync="dialogVisible" width="520px" :close-on-click-modal="false">
+                        <el-form label-width="86px" size="small">
+                            <el-form-item label="账号">
+                                <el-input v-model="dialogForm.account" placeholder="请输入登录账号"></el-input>
+                            </el-form-item>
+                            <el-form-item label="姓名">
+                                <el-input v-model="dialogForm.name" placeholder="请输入姓名"></el-input>
+                            </el-form-item>
+                            <el-form-item label="所属部门">
+                                <el-select v-model="dialogForm.dept" placeholder="请选择部门" style="width: 100%;">
+                                    <el-option label="区委政法委办公室" value="1"></el-option>
+                                    <el-option label="综治督导科" value="2"></el-option>
+                                    <el-option label="维稳指导科" value="3"></el-option>
+                                </el-select>
+                            </el-form-item>
+                            <el-form-item label="备注">
+                                <el-input v-model="dialogForm.remark" type="textarea" :rows="3" placeholder="用于说明账号用途"></el-input>
+                            </el-form-item>
+                        </el-form>
+                        <div slot="footer">
+                            <el-button size="small" @click="dialogVisible = false">取 消</el-button>
+                            <el-button type="primary" size="small" @click="dialogVisible = false">确 定</el-button>
+                        </div>
+                    </el-dialog>
+                </section>
+
+                <!-- 应用框架 -->
+                <section class="demo-section" id="shell">
+                    <div class="demo-section-head">
+                        <div class="demo-section-title">应用框架</div>
+                        <div class="demo-section-desc">顶栏 + 左侧导航 + iframe 内容区的实际组合效果</div>
+                    </div>
+                    <div class="demo-shell">
+                        <div class="demo-shell-top">
+                            <div class="demo-shell-brand">
+                                <div class="demo-nav-seal">政</div>
+                                <div>
+                                    <b>政法委统一门户管理平台</b>
+                                    <div><span>虹口区 · 综合管理协同工作空间</span></div>
+                                </div>
+                            </div>
+                            <div class="demo-shell-search"><i class="el-icon-search"></i> 搜索功能或记录</div>
+                        </div>
+                        <div class="demo-shell-body">
+                            <div class="demo-shell-side">
+                                <div class="demo-shell-menu is-active"><i class="el-icon-s-home"></i>门户首页</div>
+                                <div class="demo-shell-menu"><i class="el-icon-user"></i>用户管理</div>
+                                <div class="demo-shell-menu"><i class="el-icon-s-check"></i>角色管理</div>
+                                <div class="demo-shell-menu"><i class="el-icon-menu"></i>菜单管理</div>
+                                <div class="demo-shell-menu"><i class="el-icon-document"></i>日志管理</div>
+                                <div class="demo-shell-menu"><i class="el-icon-bell"></i>通知公告</div>
+                                <div class="demo-shell-menu"><i class="el-icon-monitor"></i>系统监控</div>
+                            </div>
+                            <div class="demo-shell-main">
+                                <div class="gov-page-header">
+                                    <div>
+                                        <h1>门户工作台</h1>
+                                        <div class="gov-page-sub">演示数据 · 内容区在真实系统中由子页面 iframe 渲染</div>
+                                    </div>
+                                    <div class="gov-page-actions">
+                                        <el-button type="primary" size="small" icon="el-icon-plus">新增事项</el-button>
+                                    </div>
+                                </div>
+                                <div class="gov-stat-grid">
+                                    <div class="gov-stat">
+                                        <div class="gov-stat__icon"><i class="el-icon-office-building"></i></div>
+                                        <div>
+                                            <div class="gov-stat__value">30</div>
+                                            <div class="gov-stat__label">组织机构</div>
+                                        </div>
+                                    </div>
+                                    <div class="gov-stat">
+                                        <div class="gov-stat__icon is-blue"><i class="el-icon-user-solid"></i></div>
+                                        <div>
+                                            <div class="gov-stat__value">79</div>
+                                            <div class="gov-stat__label">平台账号</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="gov-card">
+                                    <div class="gov-card__header">
+                                        <div class="gov-card__title">待办事项</div>
+                                        <div class="gov-card__extra">今日 4 项</div>
+                                    </div>
+                                    <div class="gov-card__body" style="padding: 0;">
+                                        <table class="demo-mini-table">
+                                            <thead>
+                                            <tr>
+                                                <th style="width: 52px;">序号</th>
+                                                <th>事项名称</th>
+                                                <th style="width: 110px;">来源</th>
+                                                <th style="width: 86px;">状态</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            <tr>
+                                                <td>1</td>
+                                                <td>年末矛盾纠纷排查化解工作通知（审核）</td>
+                                                <td>区政法委办公室</td>
+                                                <td><span class="demo-badge is-warning">待审核</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>2</td>
+                                                <td>第四季度重点人员服务管理台账（确认）</td>
+                                                <td>曲阳路街道</td>
+                                                <td><span class="demo-badge is-success">已确认</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>3</td>
+                                                <td>某小区物业纠纷化解反馈（阅办）</td>
+                                                <td>嘉兴路街道</td>
+                                                <td><span class="demo-badge is-muted">待阅</span></td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 登录页 -->
+                <section class="demo-section" id="login">
+                    <div class="demo-section-head">
+                        <div class="demo-section-title">登录页风格</div>
+                        <div class="demo-section-desc">深藏青 + 政法红，与门户外壳保持同一视觉语言</div>
+                    </div>
+                    <div class="demo-login-wrap">
+                        <div class="demo-login">
+                            <div class="demo-login-side">
+                                <div class="demo-nav-seal">政</div>
+                                <b>政法委统一门户</b>
+                                <p>虹口区 · 综合治理协同工作空间</p>
+                                <div class="demo-login-gold"></div>
+                                <p style="margin-top: 10px;">演示界面，仅作视觉参考</p>
+                            </div>
+                            <div class="demo-login-form">
+                                <b>账号登录</b>
+                                <div class="demo-login-field"><i class="el-icon-user"></i> 请输入账号</div>
+                                <div class="demo-login-field"><i class="el-icon-lock"></i> 请输入密码</div>
+                                <div class="demo-login-btn">登 录</div>
+                                <p style="margin-top: 12px; font-size: 11px; text-align: center; color: var(--gov-text-3);">建议使用 Chrome / Edge 浏览器访问</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 接入说明 -->
+                <section class="demo-section" id="usage">
+                    <div class="demo-section-head">
+                        <div class="demo-section-title">接入说明</div>
+                        <div class="demo-section-desc">一份主题文件，全站生效</div>
+                    </div>
+                    <div class="demo-card">
+                        <p style="font-size: 13px; line-height: 1.9; color: var(--gov-text-2);">
+                            所有页面通过 Thymeleaf 片段 <code style="color: var(--gov-red);">share::head</code> 统一引入样式，主题文件位于
+                            <code style="color: var(--gov-red);">static/css/gov-theme.css</code>，加载顺序在 Element UI 与页面公共样式之后：
+                        </p>
+                        <pre class="demo-code" style="margin-top: 12px;"><span class="c">&lt;!-- 基础样式 --&gt;</span>
+&lt;link rel="stylesheet" href="/css/elementui-index.css"&gt;
+&lt;link rel="stylesheet" href="/css/style.css"&gt;
+<span class="c">&lt;!-- 政务视觉规范：统一配色、页面骨架与组件样式（须置于最后） --&gt;</span>
+&lt;link rel="stylesheet" href="/css/<span class="g">gov-theme.css</span>"&gt;</pre>
+                        <div class="demo-class-list">
+                            <div class="demo-class-item">
+                                <code>.frame-main</code>
+                                <p>系统页滚动容器，负责整体页面高度与背景色。</p>
+                            </div>
+                            <div class="demo-class-item">
+                                <code>.main-panel .padd20</code>
+                                <p>页面内容留白，保持 16-18px 的统一边距。</p>
+                            </div>
+                            <div class="demo-class-item">
+                                <code>.panel / .panel-hader / .panel-body</code>
+                                <p>传统内容卡片结构，标题带红色竖条，兼容已有 15 个系统页。</p>
+                            </div>
+                            <div class="demo-class-item">
+                                <code>.form-cont / .date-cont</code>
+                                <p>查询筛选区单行排布，输入框聚焦统一红框。</p>
+                            </div>
+                            <div class="demo-class-item">
+                                <code>.gov-page-header</code>
+                                <p>新版页面标题区：标题、说明与右侧操作按钮。</p>
+                            </div>
+                            <div class="demo-class-item">
+                                <code>.gov-card / .gov-stat-grid</code>
+                                <p>通用卡片与指标卡，用于门户首页与数据看板。</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <footer class="demo-footer">
+                    政法委统一门户管理平台 · 政务视觉规范演示　|　本页为静态演示，数据均为虚构，不作为正式统计口径
+                </footer>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="js/vue.js"></script>
+<script src="js/index.js"></script>
+<script>
+    new Vue({
+        el: '#demo-app',        data: {
+            switchOn: true,
+            checked: true,
+            radio: '1',
+            activeTab: 'list',
+            dialogVisible: false,
+            form: {
+                account: '',
+                role: '',
+                status: '',
+                date: '',
+                text: '',
+                text2: '',
+                text3: ''
+            },
+            dialogForm: {
+                account: '',
+                name: '',
+                dept: '',
+                remark: ''
+            },
+            tableData: [
+                { account: 'zhangph', name: '张鹏辉', dept: '区委政法委办公室', role: '系统管理员', status: '启用' },
+                { account: 'wangl', name: '王丽', dept: '综治督导科', role: '综治办工作人员', status: '启用' },
+                { account: 'chenm', name: '陈明', dept: '曲阳路街道', role: '街道联络员', status: '启用' },
+                { account: 'liux', name: '刘欣', dept: '维稳指导科', role: '综治办工作人员', status: '停用' },
+                { account: 'zhaoy', name: '赵芸', dept: '嘉兴路街道', role: '街道联络员', status: '启用' }
+            ]
+        },
+        methods: {
+            openMessage(type) {
+                if (type === 'success') {
+                    this.$message.success('操作成功，数据已保存');
+                } else if (type === 'warning') {
+                    this.$message.warning('该账号已被停用，请先启用后再操作');
+                } else {
+                    this.$message.error('服务连接超时，请稍后重试');
+                }
+            },
+            openConfirm() {
+                this.$confirm('删除后不可恢复，是否继续？', '操作确认', {
+                    confirmButtonText: '确认删除',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    this.$message.success('已删除（演示）');
+                }).catch(() => {});
+            }
+        }
+    });
+
+    /* 演示导航滚动高亮 */
+    (function () {
+        var links = Array.prototype.slice.call(document.querySelectorAll('.demo-nav a[href^="#"]'));
+        var sections = links
+            .map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); })
+            .filter(Boolean);
+        if (!sections.length || !('IntersectionObserver' in window)) { return; }
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) { return; }
+                links.forEach(function (link) {
+                    link.classList.toggle('is-active', link.getAttribute('href') === '#' + entry.target.id);
+                });
+            });
+        }, { rootMargin: '-15% 0px -70% 0px' });
+        sections.forEach(function (section) { observer.observe(section); });
+    })();
+</script>
+</body>
+</html>

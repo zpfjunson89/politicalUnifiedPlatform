@@ -1,0 +1,1373 @@
+/* ==========================================================================
+   政法委统一门户管理平台 · 政务视觉规范（gov-theme.css）
+   --------------------------------------------------------------------------
+   设计基调：政法红 + 藏青蓝 + 米金点缀，庄重、克制、清晰。
+   适用：全站 Thymeleaf 页面（经 share::head 统一引入），Element UI 2.x。
+   说明：本文件加载于 elementui-index.css / style.css 之后，
+        负责 1) 设计变量 2) 系统页骨架 3) Element 组件统一 4) 政务通用组件。
+   ========================================================================== */
+
+:root {
+    /* ---- 品牌色 ---- */
+    --gov-red: #B01F24;          /* 政法红：主按钮、激活、重点强调 */
+    --gov-red-deep: #8E1622;     /* 深政法红：hover / 渐变 */
+    --gov-red-soft: #FBEDEE;     /* 政法红浅底：选中底、提示底 */
+    --gov-gold: #C2A15C;         /* 米金：点缀线、徽标细节 */
+    --gov-navy: #16233D;         /* 藏青：导航、深色背景 */
+    --gov-navy-2: #1E3355;       /* 藏青亮阶 */
+    --gov-blue: #2F5B94;         /* 政务蓝：链接、次级强调 */
+
+    /* ---- 中性色 ---- */
+    --gov-bg: #F3F5F9;           /* 页面底色 */
+    --gov-card: #FFFFFF;         /* 卡片底色 */
+    --gov-line: #E3E8F0;         /* 描边 */
+    --gov-line-strong: #D3DAE6;  /* 强描边 */
+    --gov-text: #1F2A3D;         /* 主文字 */
+    --gov-text-2: #5A6B85;       /* 次文字 */
+    --gov-text-3: #8A97AB;       /* 弱文字 */
+
+    /* ---- 语义色 ---- */
+    --gov-success: #2F7D4F;
+    --gov-warning: #C07A1D;
+    --gov-danger: #B01F24;
+    --gov-info: #5A6B85;
+
+    /* ---- 圆角 / 阴影 ---- */
+    --gov-radius: 4px;
+    --gov-radius-lg: 6px;
+    --gov-shadow-1: 0 1px 3px rgba(22, 35, 61, 0.05);
+    --gov-shadow-2: 0 4px 16px rgba(22, 35, 61, 0.08);
+    --gov-shadow-3: 0 10px 30px rgba(22, 35, 61, 0.14);
+}
+
+/* ==================== 基础 ==================== */
+
+[v-cloak] {
+    display: none !important;
+}
+
+body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Source Han Sans SC",
+        "Noto Sans SC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    color: var(--gov-text);
+    background-color: var(--gov-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+    color: var(--gov-blue);
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #C9D2E0;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #AEBACD;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* ==================== 系统页骨架（原有页面类名，补齐缺失样式） ==================== */
+
+.frame-main {
+    background-color: var(--gov-bg);
+}
+
+
+.padd20 {
+    /* 页面结构为 .main-panel > .padd20，外层已留白，此处不再叠加 */
+    padding: 0;
+}
+
+.panel {
+    background: var(--gov-card);
+    border: 1px solid var(--gov-line);
+    border-radius: var(--gov-radius-lg);
+    box-shadow: var(--gov-shadow-1);
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+
+.panel-hader,
+.panel-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 18px 0 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gov-text);
+    letter-spacing: 0.5px;
+    background: #FAFBFD;
+    border-bottom: 1px solid var(--gov-line);
+}
+
+.panel-hader::before,
+.panel-header::before {
+    content: "";
+    width: 4px;
+    height: 16px;
+    margin-right: 10px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--gov-red), var(--gov-red-deep));
+}
+
+.panel-hader i,
+.panel-header i {
+    color: var(--gov-red);
+    margin-right: 8px;
+    font-size: 16px;
+}
+
+.panel-sub-hader {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gov-text-2);
+    letter-spacing: 0.5px;
+}
+
+.panel-body {
+    padding: 12px 16px 16px;
+    background: var(--gov-card);
+}
+
+/* 查询条件区 */
+.form-cont {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    padding: 14px 16px 2px;
+    margin-bottom: 14px;
+    background: var(--gov-card);
+    border: 1px solid var(--gov-line);
+    border-radius: var(--gov-radius-lg);
+    box-shadow: var(--gov-shadow-1);
+}
+
+.form-cont .el-form-item {
+    margin-bottom: 12px;
+}
+
+.form-cont > .el-col {
+    margin-bottom: 12px;
+}
+
+.date-cont {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.date-cont .line {
+    color: var(--gov-text-3);
+}
+
+/* 分组标题：带文字时文本 + 右侧分隔线；空元素时作为纯分隔线 */
+.horizontal_line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--gov-text-2);
+    letter-spacing: 0.5px;
+}
+
+.horizontal_line::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--gov-line);
+}
+
+.horizontal_line:empty {
+    height: 1px;
+    margin: 12px 0 16px;
+    background: var(--gov-line);
+}
+
+.horizontal_line:empty::after {
+    content: none;
+}
+
+.page-center {
+    padding: 40px 0;
+    text-align: center;
+    color: var(--gov-text-3);
+}
+
+/* ==================== 全高系统页（列表 / 详情） ==================== */
+
+/*
+ * 结构：frame-main > main-panel > padd20 >（查询区 + panel）
+ * 通过 flex 让 panel 撑满 iframe 剩余高度，表格内部滚动，分页固定在底部，
+ * 不再依赖 71vh / 91.1vh 之类的写死高度。
+ */
+.frame-main.gov-fill,
+.frame-main.gov-fill-scroll {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.frame-main.gov-fill > .main-panel,
+.frame-main.gov-fill-scroll > .main-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.frame-main.gov-fill .padd20,
+.frame-main.gov-fill-scroll .padd20 {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.frame-main.gov-fill .padd20 > .panel,
+.frame-main.gov-fill-scroll .padd20 > .panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+/* 列表页：表格撑满剩余高度，分页 / 页脚固定 */
+.frame-main.gov-fill .panel-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.frame-main.gov-fill .panel-body > .el-table {
+    flex: 1;
+    min-height: 0;
+}
+
+.frame-main.gov-fill .panel-body > .el-pagination {
+    flex: 0 0 auto;
+    margin-top: 12px;
+}
+
+.frame-main.gov-fill .panel-body > .page-center {
+    flex: 0 0 auto;
+    padding: 8px 0 0;
+}
+
+/* 个人中心等带页签的面板 */
+.frame-main.gov-fill .panel-body > .el-tabs {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+.frame-main.gov-fill .panel-body > .el-tabs--top {
+    flex-direction: column;
+}
+
+.frame-main.gov-fill .panel-body > .el-tabs--left {
+    flex-direction: row;
+}
+
+.frame-main.gov-fill .panel-body > .el-tabs > .el-tabs__header {
+    flex: 0 0 auto;
+}
+
+.frame-main.gov-fill .panel-body > .el-tabs > .el-tabs__content {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* 长内容页：面板整体滚动（如系统监控） */
+.frame-main.gov-fill-scroll .padd20 > .panel {
+    overflow-y: auto;
+}
+
+/* ==================== Element UI 统一（政务配色） ==================== */
+
+/* ---- 按钮 ---- */
+.el-button {
+    border-radius: var(--gov-radius);
+    font-weight: 500;
+    transition: all 0.18s ease;
+}
+
+.el-button--primary {
+    background-color: var(--gov-red);
+    border-color: var(--gov-red);
+    color: #fff;
+}
+
+.el-button--primary:hover,
+.el-button--primary:focus {
+    background-color: var(--gov-red-deep);
+    border-color: var(--gov-red-deep);
+    box-shadow: 0 4px 12px rgba(176, 31, 36, 0.25);
+}
+
+.el-button--primary.is-plain {
+    color: var(--gov-red);
+    background: var(--gov-red-soft);
+    border-color: #E8BFC1;
+}
+
+.el-button--primary.is-plain:hover,
+.el-button--primary.is-plain:focus {
+    background: var(--gov-red);
+    border-color: var(--gov-red);
+    color: #fff;
+}
+
+.el-button--text {
+    color: var(--gov-blue);
+}
+
+.el-button--text:hover,
+.el-button--text:focus {
+    color: var(--gov-red);
+}
+
+.el-button--success {
+    background-color: var(--gov-success);
+    border-color: var(--gov-success);
+}
+
+.el-button--success:hover,
+.el-button--success:focus {
+    background-color: #276B43;
+    border-color: #276B43;
+}
+
+.el-button--warning {
+    background-color: var(--gov-warning);
+    border-color: var(--gov-warning);
+}
+
+.el-button--warning:hover,
+.el-button--warning:focus {
+    background-color: #A96915;
+    border-color: #A96915;
+}
+
+.el-button--danger {
+    background-color: var(--gov-danger);
+    border-color: var(--gov-danger);
+}
+
+.el-button--danger:hover,
+.el-button--danger:focus {
+    background-color: var(--gov-red-deep);
+    border-color: var(--gov-red-deep);
+}
+
+.el-button.is-disabled,
+.el-button.is-disabled:hover,
+.el-button.is-disabled:focus {
+    box-shadow: none;
+}
+
+/* Element 默认禁用主按钮为浅蓝，这里统一为弱化政法红 */
+.el-button--primary.is-disabled,
+.el-button--primary.is-disabled:hover,
+.el-button--primary.is-disabled:focus {
+    background-color: #E3BFC1;
+    border-color: #E3BFC1;
+    color: #FFFFFF;
+}
+
+/* ---- 输入 / 选择 / 日期 ---- */
+.el-input__inner,
+.el-textarea__inner {
+    border-radius: var(--gov-radius);
+    border-color: var(--gov-line-strong);
+    color: var(--gov-text);
+}
+
+.el-input__inner:hover,
+.el-textarea__inner:hover {
+    border-color: #B8C3D4;
+}
+
+.el-input__inner:focus,
+.el-textarea__inner:focus {
+    border-color: var(--gov-red);
+}
+
+.el-select .el-input.is-focus .el-input__inner,
+.el-select .el-input__inner:focus {
+    border-color: var(--gov-red);
+}
+
+.el-input__inner::placeholder,
+.el-textarea__inner::placeholder {
+    color: #A9B4C4;
+}
+
+.el-select-dropdown__item.selected {
+    color: var(--gov-red);
+}
+
+.el-select-dropdown__item:hover {
+    background-color: #F5F8FC;
+}
+
+.el-date-table td.current:not(.disabled) span {
+    background-color: var(--gov-red);
+}
+
+.el-date-table td.today span {
+    color: var(--gov-red);
+}
+
+.el-date-table td.available:hover {
+    color: var(--gov-red);
+}
+
+.el-time-panel__btn.confirm {
+    color: var(--gov-red);
+}
+
+.el-picker-panel__icon-btn:hover {
+    color: var(--gov-red);
+}
+
+/* ---- 表单 ---- */
+.el-form-item__label {
+    color: #33415C;
+    font-weight: 500;
+}
+
+.el-form-item__error {
+    color: var(--gov-danger);
+}
+
+/* ---- 表格 ---- */
+.el-table {
+    color: #3C4A63;
+}
+
+.el-table th {
+    background-color: #F4F6FA !important;
+    color: #33415C;
+    font-weight: 600;
+}
+
+.el-table th,
+.el-table td {
+    border-bottom: 1px solid #EBEFF6;
+}
+
+.el-table--striped .el-table__body tr.el-table__row--striped td {
+    background: #FAFBFD;
+}
+
+.el-table--enable-row-hover .el-table__body tr:hover > td {
+    background-color: #F6F9FD;
+}
+
+.el-table::before {
+    height: 0;
+}
+
+.el-table__empty-text {
+    color: var(--gov-text-3);
+}
+
+.el-table .cell {
+    line-height: 22px;
+}
+
+/* ---- 分页 ---- */
+.el-pagination {
+    color: var(--gov-text-2);
+}
+
+.el-pagination.is-background .el-pager li:not(.disabled).active {
+    background-color: var(--gov-red);
+    color: #fff;
+}
+
+.el-pagination.is-background .el-pager li:not(.disabled):hover {
+    color: var(--gov-red);
+}
+
+.el-pagination.is-background .el-pager li {
+    border-radius: var(--gov-radius);
+}
+
+.el-pagination .el-select .el-input .el-input__inner:hover,
+.el-pagination .el-select .el-input.is-focus .el-input__inner {
+    border-color: var(--gov-red);
+}
+
+/* ---- 标签 ---- */
+.el-tag {
+    border-radius: var(--gov-radius);
+    font-weight: 500;
+}
+
+.el-tag--success {
+    background-color: #EEF7F1;
+    border-color: #CDE7D6;
+    color: var(--gov-success);
+}
+
+.el-tag--warning {
+    background-color: #FDF5E8;
+    border-color: #F0DCB6;
+    color: var(--gov-warning);
+}
+
+.el-tag--danger {
+    background-color: var(--gov-red-soft);
+    border-color: #E8BFC1;
+    color: var(--gov-danger);
+}
+
+.el-tag--info {
+    background-color: #F2F5F9;
+    border-color: #DDE4EE;
+    color: var(--gov-info);
+}
+
+/* ---- 弹窗 ---- */
+.el-dialog {
+    border-radius: var(--gov-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--gov-shadow-3);
+}
+
+.el-dialog__header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--gov-line);
+    background: #FAFBFD;
+}
+
+.el-dialog__title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gov-text);
+    letter-spacing: 0.5px;
+}
+
+.el-dialog__body {
+    padding: 20px;
+    color: var(--gov-text-2);
+}
+
+.el-dialog__footer {
+    padding: 12px 20px 18px;
+    border-top: 1px solid var(--gov-line);
+}
+
+/* 弹窗右上角圆形关闭按钮（各页面统一，无需页内重复定义） */
+.el-dialog__headerbtn {
+    right: 20px;
+    top: 16px;
+    font-size: 24px;
+    z-index: 30;
+}
+
+.el-dialog__headerbtn .el-dialog__close {
+    color: var(--gov-text-3);
+    transition: all 0.2s;
+}
+
+.el-dialog__headerbtn .el-dialog__close:hover {
+    color: var(--gov-red);
+    transform: scale(1.1);
+}
+
+.el-message-box {
+    border-radius: var(--gov-radius-lg);
+}
+
+.el-message-box__title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gov-text);
+}
+
+/* ---- 标签页 ---- */
+.el-tabs__item {
+    color: var(--gov-text-2);
+}
+
+.el-tabs__item.is-active {
+    color: var(--gov-red);
+}
+
+.el-tabs__item:hover {
+    color: var(--gov-red);
+}
+
+.el-tabs__active-bar {
+    background-color: var(--gov-red);
+}
+
+.el-tabs__nav-wrap::after {
+    height: 1px;
+    background-color: var(--gov-line);
+}
+
+/* ---- 复选 / 单选 / 开关 ---- */
+.el-checkbox__input.is-checked .el-checkbox__inner,
+.el-checkbox__input.is-indeterminate .el-checkbox__inner {
+    background-color: var(--gov-red);
+    border-color: var(--gov-red);
+}
+
+.el-checkbox__input.is-checked + .el-checkbox__label,
+.el-checkbox__input.is-indeterminate + .el-checkbox__label {
+    color: var(--gov-red);
+}
+
+.el-radio__input.is-checked .el-radio__inner {
+    background-color: var(--gov-red);
+    border-color: var(--gov-red);
+}
+
+.el-radio__input.is-checked + .el-radio__label {
+    color: var(--gov-red);
+}
+
+.el-switch.is-checked .el-switch__core {
+    background-color: var(--gov-red);
+    border-color: var(--gov-red);
+}
+
+/* ---- 其他常用 ---- */
+.el-card {
+    border-radius: var(--gov-radius-lg);
+    border-color: var(--gov-line);
+    box-shadow: var(--gov-shadow-1) !important;
+}
+
+.el-badge__content {
+    background-color: var(--gov-red);
+    border: none;
+}
+
+.el-dropdown-menu__item:not(.is-disabled):hover {
+    background-color: var(--gov-red-soft);
+    color: var(--gov-red);
+}
+
+.el-loading-spinner .path {
+    stroke: var(--gov-red);
+}
+
+.el-loading-spinner .el-loading-text {
+    color: var(--gov-red);
+}
+
+.el-message {
+    border-radius: var(--gov-radius);
+}
+
+.el-breadcrumb__inner,
+.el-breadcrumb__inner a {
+    color: var(--gov-text-3);
+    font-weight: 400;
+}
+
+.el-breadcrumb__item:last-child .el-breadcrumb__inner {
+    color: var(--gov-text-2);
+}
+
+.el-collapse-item__header {
+    color: var(--gov-text);
+    font-weight: 500;
+}
+
+/* ==================== 政务通用组件（新页面 / 首页 / 演示页使用） ==================== */
+
+/* 页面标题区 */
+.gov-page-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px 16px 24px;
+    margin-bottom: 14px;
+    background: var(--gov-card);
+    border: 1px solid var(--gov-line);
+    border-radius: var(--gov-radius-lg);
+    box-shadow: var(--gov-shadow-1);
+    overflow: hidden;
+}
+
+.gov-page-header::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, var(--gov-red), var(--gov-red-deep));
+}
+
+.gov-page-header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gov-text);
+    letter-spacing: 1px;
+}
+
+.gov-page-header .gov-page-sub {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--gov-text-3);
+    letter-spacing: 0.5px;
+}
+
+.gov-page-header .gov-page-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* 卡片 */
+.gov-card {
+    background: var(--gov-card);
+    border: 1px solid var(--gov-line);
+    border-radius: var(--gov-radius-lg);
+    box-shadow: var(--gov-shadow-1);
+    overflow: hidden;
+}
+
+.gov-card + .gov-card {
+    margin-top: 14px;
+}
+
+.gov-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 48px;
+    padding: 0 18px;
+    background: #FAFBFD;
+    border-bottom: 1px solid var(--gov-line);
+}
+
+.gov-card__title {
+    position: relative;
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gov-text);
+    letter-spacing: 0.5px;
+}
+
+.gov-card__title::before {
+    content: "";
+    width: 4px;
+    height: 16px;
+    margin-right: 10px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--gov-red), var(--gov-red-deep));
+}
+
+.gov-card__extra {
+    font-size: 12px;
+    color: var(--gov-text-3);
+}
+
+.gov-card__body {
+    padding: 16px 18px;
+}
+
+/* 指标卡 */
+.gov-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.gov-stat {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    background: var(--gov-card);
+    border: 1px solid var(--gov-line);
+    border-radius: var(--gov-radius-lg);
+    box-shadow: var(--gov-shadow-1);
+    overflow: hidden;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.gov-stat:hover {
+    box-shadow: var(--gov-shadow-2);
+    transform: translateY(-1px);
+}
+
+.gov-stat::after {
+    content: "";
+    position: absolute;
+    right: -18px;
+    top: -18px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(176, 31, 36, 0.04);
+}
+
+.gov-stat__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    font-size: 22px;
+    color: var(--gov-red);
+    background: var(--gov-red-soft);
+    flex: 0 0 auto;
+}
+
+.gov-stat__icon.is-blue {
+    color: var(--gov-blue);
+    background: #EDF2FA;
+}
+
+.gov-stat__icon.is-green {
+    color: var(--gov-success);
+    background: #EEF7F1;
+}
+
+.gov-stat__icon.is-gold {
+    color: #A98442;
+    background: #FAF5EA;
+}
+
+.gov-stat__value {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--gov-text);
+    font-family: "DIN Alternate", "Bahnschrift", "Arial Narrow", Arial, sans-serif;
+}
+
+.gov-stat__label {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--gov-text-3);
+    letter-spacing: 0.5px;
+}
+
+.gov-stat__trend {
+    margin-left: auto;
+    align-self: flex-start;
+    font-size: 12px;
+    color: var(--gov-success);
+}
+
+.gov-stat__trend.is-down {
+    color: var(--gov-danger);
+}
+
+/* 工具条 */
+.gov-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.gov-search {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* 空状态 */
+.gov-empty {
+    padding: 48px 0;
+    text-align: center;
+    color: var(--gov-text-3);
+}
+
+.gov-empty i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 12px;
+    border-radius: 50%;
+    font-size: 28px;
+    color: #B9C4D4;
+    background: #F2F5F9;
+}
+
+.gov-empty p {
+    margin: 0;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+}
+
+/* 次级标题 */
+.gov-section-title {
+    display: flex;
+    align-items: center;
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gov-text);
+    letter-spacing: 1px;
+}
+
+.gov-section-title::before {
+    content: "";
+    width: 4px;
+    height: 16px;
+    margin-right: 10px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--gov-red), var(--gov-red-deep));
+}
+
+.gov-section-title .gov-section-sub {
+    margin-left: 10px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--gov-text-3);
+    letter-spacing: 0.5px;
+}
+
+/* 快捷入口 */
+.gov-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.gov-quick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 18px 10px;
+    border: 1px solid var(--gov-line);
+    border-radius: var(--gov-radius-lg);
+    background: #FCFDFF;
+    color: var(--gov-text-2);
+    text-align: center;
+    transition: all 0.18s ease;
+}
+
+.gov-quick i {
+    font-size: 22px;
+    color: var(--gov-blue);
+}
+
+.gov-quick span {
+    font-size: 13px;
+}
+
+.gov-quick:hover {
+    border-color: #E8BFC1;
+    background: var(--gov-red-soft);
+    color: var(--gov-red);
+    box-shadow: var(--gov-shadow-1);
+}
+
+.gov-quick:hover i {
+    color: var(--gov-red);
+}
+
+/* 状态点 */
+.gov-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--gov-success);
+    vertical-align: middle;
+}
+
+.gov-dot.is-warning {
+    background: var(--gov-warning);
+}
+
+.gov-dot.is-danger {
+    background: var(--gov-danger);
+}
+
+.gov-dot.is-muted {
+    background: #B9C4D4;
+}
+
+/* 轻量状态标签（静态页面可用，不依赖 Element） */
+.gov-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 8px;
+    font-size: 12px;
+    line-height: 1;
+    color: var(--gov-text-2);
+    background: #F4F6FA;
+    border: 1px solid var(--gov-line);
+    border-radius: 3px;
+    white-space: nowrap;
+}
+
+.gov-tag.is-success {
+    color: #2F7D4F;
+    background: #EDF7F0;
+    border-color: #C4E3CE;
+}
+
+.gov-tag.is-warning {
+    color: #C07A1D;
+    background: #FDF6EA;
+    border-color: #EFD9B0;
+}
+
+.gov-tag.is-danger {
+    color: var(--gov-red);
+    background: var(--gov-red-soft);
+    border-color: #E8BFC1;
+}
+
+.gov-tag.is-gold {
+    color: #8C6B2F;
+    background: #FAF5EA;
+    border-color: #E6D6B4;
+}
+
+.gov-tag.is-muted {
+    color: var(--gov-text-3);
+    background: #F4F6FA;
+    border-color: var(--gov-line);
+}
+
+/* 文本辅助 */
+.gov-text-muted {
+    color: var(--gov-text-3);
+}
+
+.gov-text-secondary {
+    color: var(--gov-text-2);
+}
+
+/* 头像与头像上传（用户管理 / 个人中心通用） */
+.staffPhoto {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+.avatar-uploader .el-upload {
+    border: 1px dashed var(--gov-line-strong);
+    border-radius: var(--gov-radius-lg);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.avatar-uploader .el-upload:hover {
+    border-color: var(--gov-red);
+}
+
+.avatar-uploader-icon {
+    font-size: 28px;
+    color: var(--gov-text-3);
+    width: 178px;
+    height: 178px;
+    line-height: 178px;
+    text-align: center;
+}
+
+.avatar {
+    width: 178px;
+    height: 178px;
+    display: block;
+}
+
+/* ==================== 授权配置页通用布局（菜单 / 权限 / 角色授权） ==================== */
+
+/*
+ * 结构：panel-body >（el-row.gov-auth-row + .gov-auth-footer）
+ * 左栏为人员/角色列表，右栏为菜单树 / 权限清单 / 角色清单。
+ */
+.gov-auth-row {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+.gov-auth-row > .el-col {
+    display: flex;
+    min-height: 0;
+}
+
+.gov-auth-col {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    background: var(--gov-card);
+    border: 1px solid var(--gov-line);
+    border-radius: var(--gov-radius);
+    overflow: hidden;
+}
+
+.gov-auth-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    padding: 10px 12px;
+    background: #FAFBFD;
+    border-bottom: 1px solid var(--gov-line);
+}
+
+.gov-auth-title {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gov-text);
+}
+
+.gov-auth-title i {
+    margin-right: 6px;
+    color: var(--gov-red);
+}
+
+.gov-auth-count {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--gov-text-3);
+}
+
+.gov-auth-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    padding: 10px 12px;
+}
+
+.gov-auth-body > .el-table {
+    flex: 1;
+    min-height: 0;
+}
+
+.gov-auth-body > .el-pagination {
+    flex: 0 0 auto;
+    margin-top: 8px;
+    text-align: center;
+}
+
+.gov-auth-search {
+    flex: 0 0 auto;
+    margin-bottom: 8px;
+}
+
+.gov-auth-quick {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+    margin-bottom: 4px;
+}
+
+.gov-auth-quick .el-button + .el-button {
+    margin-left: 0;
+}
+
+.gov-auth-tree {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 4px 8px;
+    border: 1px solid var(--gov-line);
+    border-radius: var(--gov-radius);
+}
+
+.gov-auth-tree > .el-tree {
+    min-height: 100%;
+}
+
+.gov-auth-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex: 0 0 auto;
+    padding-top: 12px;
+}
+
+/* 权限分组清单（人员 / 角色权限授权通用） */
+.gov-group-title {
+    padding: 8px 4px 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gov-text-2);
+}
+
+.gov-check-row {
+    display: flex;
+    align-items: center;
+    padding: 2px 4px;
+    border-radius: 3px;
+}
+
+.gov-check-row:hover {
+    background: #F6F9FD;
+}
+
+.gov-check-row .el-checkbox {
+    flex: 1;
+    margin-right: 0;
+    overflow: hidden;
+}
+
+.gov-check-row .el-checkbox__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gov-check-row .gov-code {
+    margin-left: 8px;
+    font-size: 12px;
+    color: var(--gov-text-3);
+    white-space: nowrap;
+}
+
+/* 弹窗内可滚动选择列表（部门 / 角色 / 人员选择通用） */
+.gov-scroll-list {
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 4px 12px;
+    border: 1px solid var(--gov-line);
+    border-radius: var(--gov-radius);
+}
+
+.gov-scroll-list .el-checkbox {
+    display: flex;
+    align-items: center;
+    height: 34px;
+    margin-right: 0;
+}
+
+.gov-scroll-list .el-checkbox__label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gov-scroll-list .gov-scroll-desc {
+    margin-left: 8px;
+    font-size: 12px;
+    color: var(--gov-text-3);
+}
+
+/* ==================== 外壳页（index.html）统一 ==================== */
+
+.navbar-header {
+    border-top: 3px solid var(--gov-red);
+    box-shadow: 0 1px 4px rgba(22, 35, 61, 0.08);
+}
+
+.nav-aside {
+    background: linear-gradient(180deg, #152238 0%, #0F1A2D 100%);
+}
+
+.nav-aside .el-menu-item,
+.nav-aside .el-submenu__title {
+    position: relative;
+    border-radius: var(--gov-radius);
+}
+
+.nav-aside .el-menu-item.is-active {
+    background: linear-gradient(90deg, #A61B22 0%, #8E1622 100%) !important;
+    box-shadow: 0 4px 12px rgba(176, 31, 36, 0.32);
+}
+
+.nav-aside .el-menu-item.is-active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--gov-gold);
+}
+
+.nav-aside .el-submenu.is-active > .el-submenu__title {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+.navbar-header .global-search:focus-within {
+    box-shadow: 0 0 0 1px var(--gov-red);
+}
+
+/* ==================== 响应式 ==================== */
+
+@media (max-width: 1280px) {
+    .gov-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gov-quick-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .main-panel {
+        padding: 12px;
+    }
+
+    .gov-stat-grid,
+    .gov-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gov-page-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

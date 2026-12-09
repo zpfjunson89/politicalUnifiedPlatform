@@ -3,490 +3,57 @@
       xmlns:th="http://www.thymeleaf.org">
 <head>
     <div th:replace="share::head"></div>
-    <style lang="scss" scoped>
-        
-        
-        /* ====== 主容器 ====== */
-        .main-container {
-            padding: 50px 40px;
-        }
-        
-      
-        /* ====== 内容区域 ====== */
-        .content-wrapper {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            padding: 30px 0 80px;
-        }
-        
-        /* ====== 卡片网格 ====== */
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-            gap: 35px;
-            padding-top: 20px;
-        }
-        
-        /* ====== 功能卡片 ====== */
-        .function-card {
-            background: linear-gradient(145deg, 
-                rgba(255, 255, 255, 0.95), 
-                rgba(248, 250, 252, 0.95)
-            );
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.9);
-            border-radius: 24px;
-            padding: 45px 35px;
-            text-align: center;
-            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            cursor: pointer;
-            position: relative;
-            overflow: hidden;
-            min-height: 300px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            box-shadow: 
-                0 15px 40px rgba(0, 0, 0, 0.08),
-                0 8px 20px rgba(0, 0, 0, 0.03),
-                inset 0 1px 0 rgba(255, 255, 255, 0.9);
-            animation: cardAppear 0.6s ease-out forwards;
-            animation-delay: calc(var(--card-index, 0) * 0.1s);
-            opacity: 0;
-        }
-        
-        @keyframes cardAppear {
-            from {
-                opacity: 0;
-                transform: translateY(40px) scale(0.95);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-        
-        /* 卡片悬浮效果 */
-        .function-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(135deg, 
-                rgba(66, 153, 225, 0.08) 0%, 
-                rgba(56, 178, 172, 0.05) 100%
-            );
-            opacity: 0;
-            transition: opacity 0.4s ease;
-            border-radius: 24px;
-            z-index: 0;
-        }
-        
-        .function-card::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
-            background: linear-gradient(90deg, 
-                #4299e1 0%, 
-                #38b2ac 50%, 
-                #4299e1 100%
-            );
-            background-size: 200% 100%;
-            transform: scaleX(0);
-            transform-origin: left;
-            transition: transform 0.6s ease;
-            z-index: 2;
-        }
-        
-        .function-card:hover {
-            transform: translateY(-12px) scale(1.03);
-            box-shadow: 
-                0 25px 60px rgba(66, 153, 225, 0.15),
-                0 15px 35px rgba(0, 0, 0, 0.08),
-                inset 0 1px 0 rgba(255, 255, 255, 0.95);
-            border-color: rgba(66, 153, 225, 0.3);
-        }
-        
-        .function-card:hover::before {
-            opacity: 1;
-        }
-        
-        .function-card:hover::after {
-            transform: scaleX(1);
-            animation: gradientFlow 2s linear infinite;
-        }
-        
-        @keyframes gradientFlow {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-        }
-        
-        /* ====== 图标设计 ====== */
-        .card-icon {
-            width: 90px;
-            height: 90px;
-            margin-bottom: 30px;
-            position: relative;
-            z-index: 1;
-        }
-        
-        .icon-circle {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, 
-                rgba(66, 153, 225, 0.12) 0%, 
-                rgba(56, 178, 172, 0.08) 100%
-            );
-            border-radius: 50%;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 
-                0 10px 25px rgba(0, 0, 0, 0.1),
-                inset 0 1px 0 rgba(255, 255, 255, 0.8);
-        }
-        
-        .function-card:hover .icon-circle {
-            transform: scale(1.15) rotate(10deg);
-            background: linear-gradient(135deg, 
-                rgba(66, 153, 225, 0.18) 0%, 
-                rgba(56, 178, 172, 0.12) 100%
-            );
-            box-shadow: 
-                0 20px 40px rgba(66, 153, 225, 0.25),
-                inset 0 1px 0 rgba(255, 255, 255, 0.9);
-        }
-        
-        .icon-content {
-            font-size: 40px;
-            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.15));
-            transition: all 0.4s ease;
-        }
-        
-        .function-card:hover .icon-content {
-            filter: drop-shadow(0 15px 30px rgba(66, 153, 225, 0.4));
-            transform: scale(1.1);
-        }
-        
-        /* ====== 卡片内容 ====== */
-        .card-title {
-            font-size: 24px;
-            font-weight: 700;
-            color: #2d3748;
-            margin-bottom: 15px;
-            position: relative;
-            z-index: 1;
-            transition: all 0.3s ease;
-            letter-spacing: -0.2px;
-        }
-        
-        .function-card:hover .card-title {
-            color: #2b6cb0;
-            transform: translateY(-2px);
-        }
-        
-        .card-description {
-            font-size: 15px;
-            color: #718096;
-            line-height: 1.6;
-            max-width: 280px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 1;
-            opacity: 0.9;
-            transition: all 0.3s ease;
-        }
-        
-        .function-card:hover .card-description {
-            opacity: 1;
-            color: #4a5568;
-        }
-        
-        /* ====== 响应式设计 ====== */
-        @media (max-width: 1400px) {
-            .cards-grid {
-                grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-                gap: 30px;
-            }
-        }
-        
-        @media (max-width: 1200px) {
-            .main-container {
-                padding: 0 30px;
-            }
-            
-            .cards-grid {
-                grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-                gap: 25px;
-            }
-            
-            .content-wrapper {
-                padding: 20px 0 60px;
-            }
-        }
-        
-        @media (max-width: 992px) {
-            .function-card {
-                padding: 40px 30px;
-                min-height: 320px;
-            }
-            
-            .card-icon {
-                width: 80px;
-                height: 80px;
-                margin-bottom: 25px;
-            }
-            
-            .icon-content {
-                font-size: 36px;
-            }
-            
-            .card-title {
-                font-size: 22px;
-            }
-        }
-        
-        @media (max-width: 768px) {
-            .main-container {
-                padding: 0 20px;
-            }
-            
-            
-            .content-wrapper {
-                padding: 15px 0 50px;
-            }
-            
-            .cards-grid {
-                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-                gap: 20px;
-            }
-            
-            .function-card {
-                padding: 35px 25px;
-                min-height: 300px;
-            }
-            
-            .card-title {
-                font-size: 20px;
-            }
-            
-            .card-description {
-                font-size: 14px;
-            }
-        }
-        
-        @media (max-width: 576px) {
-            .cards-grid {
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
-            
-            .function-card {
-                padding: 30px 20px;
-                min-height: 280px;
-            }
-            
-            .card-icon {
-                width: 70px;
-                height: 70px;
-                margin-bottom: 20px;
-            }
-            
-            .icon-content {
-                font-size: 32px;
-            }
-        }
-        
-        
-    </style>
 </head>
 <body>
-    <div id="app" v-cloak>
-        <div class="frame-main">
-            <div class="main-panel" :style="{ height: adjustedHeight + 'px' }">
-                <div class="main-container">
-
-
-                    <!-- 卡片网格 -->
-                    <div class="cards-grid">
-                        <!-- 人员菜单授权 -->
-                        <div class="function-card" :style="{'--card-index': 0}" @click="handleMenuAuthorizeInfoClick('1')">
-                            <div class="card-icon">
-                                <div class="icon-circle">
-                                    <div class="icon-content">👨‍🤝‍🧑</div>
-                                </div>
-                            </div>
-                            <h3 class="card-title">人员菜单授权</h3>
-                            <p class="card-description">为指定人员分配系统访问和操作菜单</p>
-                        </div>
-                        
-                        <!-- 角色菜单授权 -->
-                        <div class="function-card" :style="{'--card-index': 1}" @click="handleMenuAuthorizeInfoClick('2')">
-                            <div class="card-icon">
-                                <div class="icon-circle">
-                                    <div class="icon-content">🔑</div>
-                                </div>
-                            </div>
-                            <h3 class="card-title">角色菜单授权</h3>
-                            <p class="card-description">为系统角色分配菜单，批量管理用户菜单</p>
-                        </div>
-                        
+<div id="app" v-cloak>
+    <div class="frame-main gov-fill-scroll">
+        <div class="main-panel">
+            <div class="padd20">
+                <div class="panel">
+                    <div class="panel-hader">
+                        <i class="el-icon-s-check"></i> 菜单授权
                     </div>
-                    
-                    <!-- 说明区域 -->
-                    <div class="info-section" style="margin-top: 50px; padding: 25px; background: rgba(255, 255, 255, 0.7); border-radius: 16px; border-left: 4px solid #4299e1;">
-                        <h3 style="color: #2d3748; margin-bottom: 15px; font-size: 18px;">💡 使用说明</h3>
-                        <ul style="color: #4a5568; line-height: 1.8; padding-left: 20px;">
-                            <li><strong>人员菜单授权：</strong>直接为用户分配菜单，适用于个别用户菜单调整</li>
-                            <li><strong>角色菜单授权：</strong>通过角色批量管理菜单，用户继承角色菜单</li>
-                            <li>菜单变更后需要重新登录或刷新菜单缓存才能生效</li>
-                        </ul>
+                    <div class="panel-body">
+                        <el-row :gutter="16">
+                            <el-col :span="12">
+                                <div class="gov-quick" @click="goTo('/iot/redirect/menuAuthorizeUserInfo')">
+                                    <i class="el-icon-user"></i>
+                                    <span>人员菜单授权</span>
+                                </div>
+                            </el-col>
+                            <el-col :span="12">
+                                <div class="gov-quick" @click="goTo('/iot/redirect/menuAuthorizeRoleInfo')">
+                                    <i class="el-icon-s-custom"></i>
+                                    <span>角色菜单授权</span>
+                                </div>
+                            </el-col>
+                        </el-row>
+
+                        <div class="horizontal_line"></div>
+                        <p class="gov-text-secondary" style="line-height: 1.9; margin: 0;">
+                            <i class="el-icon-info"></i> 使用说明<br>
+                            1. 人员菜单授权：直接为用户分配菜单，适用于个别用户菜单调整；<br>
+                            2. 角色菜单授权：通过角色批量管理菜单，用户继承角色菜单；<br>
+                            3. 菜单变更后需要重新登录或刷新菜单缓存才能生效。
+                        </p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+</div>
 </body>
 <div th:replace="share::commonjs"></div>
 <script th:inline="javascript">
     /*<![CDATA[*/
     new Vue({
         el: '#app',
-        data() {
-            return {
-                // 可以添加数据属性
-            	// 初始高度
-                defaultHeight: 300,
-            };
-        },
-        computed: {
-            // 计算属性用于动态计算高度
-            adjustedHeight() {
-              // 可以根据需要调整此逻辑
-              var h= window.innerHeight - 5 > this.defaultHeight ? window.innerHeight - 5 : this.defaultHeight;
-             console.log("window.innerHeight===",window.innerHeight);
-             console.log("this.defaultHeight===",this.defaultHeight);
-             console.log("h===",h);
-              return h;
-            }
-        },
         methods: {
-        	 
-            /**
-             * 处理菜单授权点击
-             */
-            handleMenuAuthorizeInfoClick(flag) {
-                let url = '';
-                if (flag === '1') {
-                    url = '/iot/redirect/menuAuthorizeUserInfo';
-                } else if (flag === '2') {
-                    url = '/iot/redirect/menuAuthorizeRoleInfo';
-                }
-                
-                // 跳转到对应页面
-                setTimeout(() => {
-                    console.log('跳转URL:', url);
-                    window.location.href = url;
-                }, 300);
-            },
-            
-            /**
-             * 处理菜单查询点击
-             */
-            handleMenuQueryClick() {
-                this.$message({
-                    message: '菜单查询功能正在开发中',
-                    type: 'warning'
-                });
-                // 实际项目中这里应该跳转到查询页面
-                // window.location.href = '/iot/redirect/menuQuery';
-            },
-            
-            /**
-             * 返回首页
-             */
-            goBackToHome() {
-                window.location.href = '/iot/redirect/main';
+            goTo(url) {
+                window.location.href = url;
             }
         }
     });
     /*]]>*/
 </script>
-
-<style>
-    /* 全局样式 */
-    [v-cloak] {
-        display: none;
-    }
-    
-    /* 卡片徽章样式 */
-    .card-badge {
-        position: absolute;
-        top: 22px;
-        right: 22px;
-        background: linear-gradient(135deg, #38b2ac, #319795);
-        color: white;
-        padding: 6px 16px;
-        border-radius: 18px;
-        font-size: 13px;
-        font-weight: 700;
-        box-shadow: 0 6px 20px rgba(56, 178, 172, 0.3);
-        z-index: 2;
-        animation: badgeFloat 3s ease-in-out infinite;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-    }
-    
-    @keyframes badgeFloat {
-        0%, 100% { 
-            transform: translateY(0) rotate(0deg);
-        }
-        50% { 
-            transform: translateY(-4px) rotate(2deg);
-        }
-    }
-    
-    /* 滚动条美化 */
-    ::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
-    }
-    
-    ::-webkit-scrollbar-track {
-        background: rgba(0, 0, 0, 0.03);
-        border-radius: 4px;
-    }
-    
-    ::-webkit-scrollbar-thumb {
-        background: linear-gradient(135deg, #4299e1, #38b2ac);
-        border-radius: 4px;
-        border: 2px solid rgba(255, 255, 255, 0.1);
-    }
-    
-    ::-webkit-scrollbar-thumb:hover {
-        background: linear-gradient(135deg, #3182ce, #2c7a7b);
-    }
-    
-    /* 全局淡入动画 */
-    @keyframes globalFadeIn {
-        from {
-            opacity: 0;
-        }
-        to {
-            opacity: 1;
-        }
-    }
-    
-    body {
-        animation: globalFadeIn 0.8s ease-out;
-    }
-</style>
 </html>

@@ -32,26 +32,6 @@ public class MCommonInfoController extends BaseController {
 	
     
     /**
-     * 枚举数据状态列表
-     *
-     * @param param
-     * @return
-     */
-    @SuppressWarnings({ "rawtypes"})
-	@RequestMapping(value = "/getDataStatusList", method = RequestMethod.POST)
-    @ResponseBody
-    public ResponseEntity<Res> getDataStatusList() {
-        try {
-        	List<KeyValueVo> list = DataStatus.getSimpleList();
-            return SUCCESS(list);
-        } catch (Exception e) {
-        	e.printStackTrace();
-        	logger.error("枚举数据状态列表失败");
-            return FAILED();
-        }
-    }
-    
-    /**
      * 枚举布尔值列表（是否）
      *
      * @param param

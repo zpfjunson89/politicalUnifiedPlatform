@@ -36,18 +36,6 @@ public class Constants {
      * redis缓存
      * */
 
-    //设备最新状态信息
-    public static final String MONITOR_LAST_STATUS_MAP = "MONITOR_LAST_STATUS_MAP";
-    
-  
-    
-    //角色固定-工单审核管理人员
-    public static final String ROLE_CODE_CHECK_ADMIN = "CHECK_ADMIN";
-    //角色固定-工单运维人员
-    public static final String ROLE_CODE_REPAIR_ADMIN = "REPAIR_ADMIN";
-    
-
-    
    //服务器文件签名数据存放redis
    public static final String SERVICE_File_SIGN_DATA_MAP = "SERVICE_File_SIGN_DATA_MAP";
     

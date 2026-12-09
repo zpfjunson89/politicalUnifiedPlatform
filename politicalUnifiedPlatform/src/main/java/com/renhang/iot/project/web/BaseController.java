@@ -1,14 +1,10 @@
 package com.renhang.iot.project.web;
 
-import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.renhang.iot.common.util.Constants;
 import com.renhang.iot.common.util.DateUtils;
-import com.renhang.iot.common.util.StringUtils;
 import com.renhang.iot.project.entity.Res;
 import com.renhang.iot.project.entity.enums.ResultEnum;
-import com.renhang.iot.project.entity.iot.MEmergencyPlanRuleInfo;
-import com.renhang.iot.project.entity.vo.EmergencyPlanTriggerRuleVo;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -130,26 +126,6 @@ public abstract class BaseController {
     }
 	
 	
-	protected EmergencyPlanTriggerRuleVo convertRuleToVo(MEmergencyPlanRuleInfo rule) {
-	    	EmergencyPlanTriggerRuleVo vo = new EmergencyPlanTriggerRuleVo();
-	        vo.setId(rule.getId());
-	        vo.setPlanId(rule.getPlanId());
-	        vo.setPlanName(rule.getPlanName());
-	        vo.setPlanCode(rule.getPlanCode());
-	        vo.setEventType(rule.getEventType());
-	        vo.setPriority(rule.getPriority());
-	        vo.setIsAutoPush(rule.getIsAutoPush());
-	        
-	        // 解析trigger_rule
-	        if (StringUtils.isNotBlank(rule.getTriggerRule())) {
-	            JSONObject triggerRule = JSON.parseObject(rule.getTriggerRule());
-	            vo.setOperator(triggerRule.getString("operator"));
-	            vo.setThreshold(triggerRule.getDouble("threshold"));
-	            vo.setUnit(triggerRule.getString("unit"));
-	            vo.setDescription(triggerRule.getString("description"));
-	        }
-	        return vo;
-	}
 	/**
      * 辅助方法：保持文件
      * @param MultipartFile 

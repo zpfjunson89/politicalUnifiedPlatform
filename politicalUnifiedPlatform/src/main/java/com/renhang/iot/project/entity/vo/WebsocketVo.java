@@ -3,7 +3,7 @@ package com.renhang.iot.project.entity.vo;
 
 
 /**
- * 图表统计-舆情数据趋势
+ * WebSocket 消息对象（验签告警、系统通知）
  *
  * @author zhangpenghui
  * @date 18/6/20 17:15

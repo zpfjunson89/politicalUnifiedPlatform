@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 
 import com.renhang.iot.project.entity.system.SDepartmentInfo;
 import com.renhang.iot.project.entity.system.SMenuInfo;
-import com.renhang.iot.project.entity.vo.ControlEchartsTimeDataStatisticVo;
 import com.renhang.iot.project.entity.vo.ValueLabelVo;
 
 /**
@@ -19,56 +18,6 @@ import com.renhang.iot.project.entity.vo.ValueLabelVo;
 @Component
 public class CommonlyUsedUtils {	
 
-	public  Integer[] getSortArrayList(List<ControlEchartsTimeDataStatisticVo>list,int size,String dateType){    	
-	    	if("day".equals(dateType)){
-	    		size=size+1;
-			}
-	    	Integer[] arr=new Integer[size];
-	    	for(int m=0;m<size;m++){
-	    		arr[m]=0;
-	    	}
-	    	if(list!=null&&list.size()>0){
-		    	for(int t=0;t<size;t++){
-		    		int m=t;
-		    		if("month".equals(dateType)||"year".equals(dateType)){
-		    			m=t+1;
-		    		}
-		    		String dStr="";
-		    		if(m<10){
-		    			dStr="0"+m;
-		    		}else{
-		    			dStr=""+m;
-		    		}
-		    		for(ControlEchartsTimeDataStatisticVo ent:list){
-		    			String dateStr=ent.getDateStr();
-		        		if(dateStr.equals(dStr)){
-	        				arr[t]=ent.getValueCount();
-		    				break;
-		    			}
-		    		}
-	    	   }
-	    	}
-			return arr;
-	    }
-	    public  Integer[] getSortWeekArrayList(List<ControlEchartsTimeDataStatisticVo>list,int size){
-	    	Integer[] arr=new Integer[size];
-	    	for(int m=0;m<size;m++){
-	    		arr[m]=0;
-	    	}
-	    	if(list!=null&&list.size()>0){
-		    	for(int t=0;t<size;t++){
-		    		String dStr= DateUtils.getDateStrByWeekInt(t);
-		    		for(ControlEchartsTimeDataStatisticVo ent:list){
-		    			String dateStr=ent.getDateStr();
-		        		if(dateStr.equals(dStr)){
-	        				arr[t]=ent.getValueCount();
-		    				break;
-		    			}
-		    		}
-	    	   }
-	    	}
-			return arr;
-	    }
 	 /**
      * 菜单列表转换树
      *

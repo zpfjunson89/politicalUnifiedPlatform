@@ -18,12 +18,11 @@ import org.apache.tools.zip.ZipEntry;
 import org.apache.tools.zip.ZipFile;
 import org.apache.tools.zip.ZipOutputStream;
 
-import javax.activation.MimetypesFileTypeMap;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import com.renhang.iot.common.util.collect.ListUtils;
 
@@ -635,7 +634,8 @@ public class FileUtils extends org.apache.commons.io.FileUtils {
 	 * @return 返回文件类型
 	 */
 	public static String getContentType(String fileName) {
-		return new MimetypesFileTypeMap().getContentType(fileName);
+		String contentType = java.net.URLConnection.guessContentTypeFromName(fileName);
+		return contentType == null ? "application/octet-stream" : contentType;
 	}
 	
 	/**

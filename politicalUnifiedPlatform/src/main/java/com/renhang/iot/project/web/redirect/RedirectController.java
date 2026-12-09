@@ -226,17 +226,22 @@ public class RedirectController extends BaseController {
 	    return "index";
 	 }
 	    /**
-	     * 跳转到集控页面
+	     * 跳转到门户工作台首页
 	     *
 	     * @return
 	     */
-	 @RequestMapping(value = "/control")
-	 public String control() {
-		 logger.info("跳转到集控页面========");
-	     return "control/control";
+	 @RequestMapping(value = "/home", method = RequestMethod.GET)
+	 public String home(Model model, HttpServletRequest request) {
+		 logger.info("跳转到门户工作台首页========");
+		 TokenUserVo vo = tokenObtainUtils.getUserInfo(request);
+		 if (vo == null) {
+			 model.addAttribute("message", JsonEnhancer.toJson("无登录用户信息,重新登录"));
+			 return "login";
+		 }
+		 model.addAttribute("currentUser", vo);
+		 return "home";
 	 }
-	 
-	 
+
 
 	 
 	  

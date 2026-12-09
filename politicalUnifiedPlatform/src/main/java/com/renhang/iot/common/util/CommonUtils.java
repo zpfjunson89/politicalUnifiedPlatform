@@ -1,5 +1,4 @@
 package com.renhang.iot.common.util;
-import com.renhang.iot.project.entity.iot.MAreaBasicInfo;
 import com.renhang.iot.project.entity.system.SMenuInfo;
 
 import java.io.IOException;
@@ -88,31 +87,6 @@ public class CommonUtils {
         }
     }
 
-
-    /**
-     * 列表转换成树结构
-     *
-     * @param areaInfoList
-     * @return
-     */
-    public static List<MAreaBasicInfo> createTree(List<MAreaBasicInfo> areaInfoList) {
-
-        List<MAreaBasicInfo> trees = new ArrayList<>();
-        for (MAreaBasicInfo areaInfo : areaInfoList) {
-            if (areaInfo.getPid() == null||"".equals(areaInfo.getPid())) {
-                trees.add(areaInfo);
-            }
-            for (MAreaBasicInfo it : areaInfoList) {
-                if (areaInfo.getId().equals(it.getPid())) {
-                    if (areaInfo.getChildren() == null) {
-                    	areaInfo.setChildren(new ArrayList<>());
-                    }
-                    areaInfo.getChildren().add(it);
-                }
-            }
-        }
-        return trees;
-    }
 
     /**
      * 菜单列表转换树

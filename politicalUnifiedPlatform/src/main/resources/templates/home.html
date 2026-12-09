@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <div th:replace="share::head"></div>
+    <style>
+        /* 首页整体演示：政务风门户工作台 */
+        body {
+            overflow: auto !important;
+            background-color: var(--gov-bg);
+        }
+
+        .gov-home {
+            min-height: 100vh;
+            padding: 18px 20px 8px;
+        }
+
+        /* ---------- 顶部欢迎横幅 ---------- */
+        .home-banner {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 28px 32px;
+            color: #fff;
+            border-radius: 8px;
+            background: linear-gradient(120deg, #16233D 0%, #1E3355 62%, #27436B 100%);
+            box-shadow: var(--gov-shadow-2);
+            overflow: hidden;
+        }
+
+        .home-banner::before {
+            content: "";
+            position: absolute;
+            top: -120px;
+            right: 8%;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            border: 1px solid rgba(194, 161, 92, 0.18);
+            box-shadow: 0 0 0 60px rgba(194, 161, 92, 0.04),
+                0 0 0 120px rgba(255, 255, 255, 0.02);
+            pointer-events: none;
+        }
+
+        .home-banner::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gov-red) 0%, var(--gov-red) 22%, var(--gov-gold) 22%, var(--gov-gold) 28%, rgba(255, 255, 255, 0.06) 28%);
+        }
+
+        .hb-left {
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+        }
+
+        .hb-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: #D9E2F2;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+        }
+
+        .hb-eyebrow .gov-dot {
+            margin-right: 0;
+        }
+
+        .hb-title {
+            margin: 14px 0 8px;
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .hb-title .hb-name {
+            color: #F0D9A8;
+        }
+
+        .hb-sub {
+            font-size: 13px;
+            letter-spacing: 1px;
+            color: #A9B8D4;
+        }
+
+        .hb-sub .sep {
+            margin: 0 8px;
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        .hb-side {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            gap: 14px;
+            flex: 0 0 auto;
+        }
+
+        .hb-chip {
+            min-width: 104px;
+            padding: 12px 16px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 6px;
+        }
+
+        .hb-chip b {
+            display: block;
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: 1px;
+        }
+
+        .hb-chip b.is-red {
+            color: #F2B3B5;
+        }
+
+        .hb-chip b.is-gold {
+            color: #F0D9A8;
+        }
+
+        .hb-chip span {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: #A9B8D4;
+        }
+
+        /* ---------- 主内容布局 ---------- */
+        .home-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        .home-col {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        /* 列内卡片间距由 flex gap 统一控制 */
+        .home-col .gov-card + .gov-card {
+            margin-top: 0;
+        }
+
+        /* ---------- 工作台列表 ---------- */
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            border-bottom: 1px dashed var(--gov-line);
+            transition: background 0.18s ease;
+        }
+
+        .task-item:last-child {
+            border-bottom: 0;
+        }
+
+        .task-item:hover {
+            background: #FAFBFD;
+        }
+
+        .task-index {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            flex: 0 0 auto;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gov-red);
+            background: var(--gov-red-soft);
+            border-radius: 4px;
+        }
+
+        .task-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .task-title {
+            font-size: 14px;
+            color: var(--gov-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .task-title a {
+            color: var(--gov-text);
+        }
+
+        .task-title a:hover {
+            color: var(--gov-red);
+        }
+
+        .task-meta {
+            margin-top: 5px;
+            font-size: 12px;
+            color: var(--gov-text-3);
+        }
+
+        .task-meta .sep {
+            margin: 0 8px;
+            color: var(--gov-line-strong);
+        }
+
+        .task-side {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 0 0 auto;
+        }
+
+        .task-time {
+            font-size: 12px;
+            color: var(--gov-text-3);
+        }
+
+        /* ---------- 通知公告 ---------- */
+        .notice-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 13px 18px;
+            border-bottom: 1px dashed var(--gov-line);
+        }
+
+        .notice-item:last-child {
+            border-bottom: 0;
+        }
+
+        .notice-item .notice-flag {
+            flex: 0 0 auto;
+            margin-top: 2px;
+            padding: 1px 6px;
+            font-size: 11px;
+            border-radius: 3px;
+            color: var(--gov-red);
+            background: var(--gov-red-soft);
+            border: 1px solid #E8BFC1;
+        }
+
+        .notice-item .notice-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notice-item .notice-title {
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--gov-text-2);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .notice-item:hover .notice-title {
+            color: var(--gov-red);
+        }
+
+        .notice-item .notice-date {
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--gov-text-3);
+        }
+
+        /* ---------- 系统状态 ---------- */
+        .status-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 0;
+            font-size: 13px;
+            color: var(--gov-text-2);
+            border-bottom: 1px dashed var(--gov-line);
+        }
+
+        .status-row:last-child {
+            border-bottom: 0;
+        }
+
+        .status-row b {
+            font-weight: 600;
+            color: var(--gov-text);
+        }
+
+        /* ---------- 页脚 ---------- */
+        .home-footer {
+            padding: 20px 0 10px;
+            text-align: center;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            color: var(--gov-text-3);
+        }
+
+        @media (max-width: 1280px) {
+            .home-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .home-banner {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .hb-side {
+                width: 100%;
+            }
+
+            .hb-chip {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="gov-home">
+
+    <!-- 欢迎横幅 -->
+    <section class="home-banner">
+        <div class="hb-left">
+            <div class="hb-eyebrow"><span class="gov-dot"></span> 系统运行正常 · 演示环境</div>
+            <h1 class="hb-title">
+                <span id="greeting">上午好</span>，<span class="hb-name"
+                    th:text="${currentUser != null and currentUser.userName != null ? currentUser.userName : '演示用户'}">演示用户</span>
+            </h1>
+            <div class="hb-sub">
+                <span id="todayText">2026年12月8日 星期二</span>
+                <span class="sep">/</span>
+                虹口区 · 综合治理协同工作空间
+            </div>
+        </div>
+        <div class="hb-side">
+            <div class="hb-chip">
+                <b class="is-red">4</b>
+                <span>待办事项</span>
+            </div>
+            <div class="hb-chip">
+                <b class="is-gold">2</b>
+                <span>未读公告</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 指标卡 -->
+    <div class="gov-stat-grid">
+        <div class="gov-stat">
+            <div class="gov-stat__icon"><i class="el-icon-office-building"></i></div>
+            <div>
+                <div class="gov-stat__value">30</div>
+                <div class="gov-stat__label">组织机构</div>
+            </div>
+            <div class="gov-stat__trend">运行中</div>
+        </div>
+        <div class="gov-stat">
+            <div class="gov-stat__icon is-blue"><i class="el-icon-user-solid"></i></div>
+            <div>
+                <div class="gov-stat__value">79</div>
+                <div class="gov-stat__label">平台账号</div>
+            </div>
+            <div class="gov-stat__trend">启用 76</div>
+        </div>
+        <div class="gov-stat">
+            <div class="gov-stat__icon is-green"><i class="el-icon-s-check"></i></div>
+            <div>
+                <div class="gov-stat__value">73</div>
+                <div class="gov-stat__label">组织角色</div>
+            </div>
+            <div class="gov-stat__trend">生效中</div>
+        </div>
+        <div class="gov-stat">
+            <div class="gov-stat__icon is-gold"><i class="el-icon-bell"></i></div>
+            <div>
+                <div class="gov-stat__value">14</div>
+                <div class="gov-stat__label">通知公告</div>
+            </div>
+            <div class="gov-stat__trend">本周新增 2</div>
+        </div>
+    </div>
+
+    <!-- 主体两栏 -->
+    <div class="home-grid">
+        <div class="home-col">
+            <!-- 我的工作台 -->
+            <div class="gov-card">
+                <div class="gov-card__header">
+                    <div class="gov-card__title">我的工作台</div>
+                    <div class="gov-card__extra">今日待办 4 项</div>
+                </div>
+                <div class="gov-card__body" style="padding: 0;">
+                    <div class="task-item">
+                        <div class="task-index">1</div>
+                        <div class="task-main">
+                            <div class="task-title"><a href="/iot/redirect/notificationInfo">关于做好年末矛盾纠纷排查化解工作的通知（审核）</a></div>
+                            <div class="task-meta">通知公告<span class="sep">|</span>提交人：区政法委办公室<span class="sep">|</span>加急</div>
+                        </div>
+                        <div class="task-side">
+                            <span class="gov-tag is-danger">待审核</span>
+                            <span class="task-time">12-08</span>
+                        </div>
+                    </div>
+                    <div class="task-item">
+                        <div class="task-index">2</div>
+                        <div class="task-main">
+                            <div class="task-title"><a href="/iot/redirect/userInfo">2026年第四季度重点人员服务管理台账（确认）</a></div>
+                            <div class="task-meta">重点人员<span class="sep">|</span>提交人：曲阳路街道<span class="sep">|</span>普通</div>
+                        </div>
+                        <div class="task-side">
+                            <span class="gov-tag is-warning">待确认</span>
+                            <span class="task-time">12-07</span>
+                        </div>
+                    </div>
+                    <div class="task-item">
+                        <div class="task-index">3</div>
+                        <div class="task-main">
+                            <div class="task-title"><a href="/iot/redirect/roleInfo">涉稳事项「某小区物业纠纷」化解反馈（阅办）</a></div>
+                            <div class="task-meta">区级涉稳事项<span class="sep">|</span>提交人：嘉兴路街道<span class="sep">|</span>普通</div>
+                        </div>
+                        <div class="task-side">
+                            <span class="gov-tag is-muted">待阅</span>
+                            <span class="task-time">12-06</span>
+                        </div>
+                    </div>
+                    <div class="task-item">
+                        <div class="task-index">4</div>
+                        <div class="task-main">
+                            <div class="task-title"><a href="/iot/redirect/logInfo">区委政法委全体（扩大）会议材料（归档）</a></div>
+                            <div class="task-meta">会议材料<span class="sep">|</span>提交人：综治督导科<span class="sep">|</span>普通</div>
+                        </div>
+                        <div class="task-side">
+                            <span class="gov-tag is-success">待归档</span>
+                            <span class="task-time">12-05</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 快捷入口 -->
+            <div class="gov-card">
+                <div class="gov-card__header">
+                    <div class="gov-card__title">快捷入口</div>
+                    <div class="gov-card__extra">常用功能</div>
+                </div>
+                <div class="gov-card__body">
+                    <div class="gov-quick-grid">
+                        <a class="gov-quick" href="/iot/redirect/userInfo"><i class="el-icon-user"></i><span>用户管理</span></a>
+                        <a class="gov-quick" href="/iot/redirect/roleInfo"><i class="el-icon-s-check"></i><span>角色管理</span></a>
+                        <a class="gov-quick" href="/iot/redirect/menuInfo"><i class="el-icon-menu"></i><span>菜单管理</span></a>
+                        <a class="gov-quick" href="/iot/redirect/logInfo"><i class="el-icon-document"></i><span>日志管理</span></a>
+                        <a class="gov-quick" href="/iot/redirect/notificationInfo"><i class="el-icon-bell"></i><span>通知公告</span></a>
+                        <a class="gov-quick" href="/iot/redirect/resourcesInfo"><i class="el-icon-folder-opened"></i><span>资源管理</span></a>
+                        <a class="gov-quick" href="/iot/redirect/sysInfo"><i class="el-icon-monitor"></i><span>系统监控</span></a>
+                        <a class="gov-quick" href="/iot/redirect/personInfo"><i class="el-icon-setting"></i><span>个人中心</span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="home-col">
+            <!-- 通知公告 -->
+            <div class="gov-card">
+                <div class="gov-card__header">
+                    <div class="gov-card__title">通知公告</div>
+                    <a class="gov-card__extra" href="/iot/redirect/notificationInfo">更多 ></a>
+                </div>
+                <div class="gov-card__body" style="padding: 0;">
+                    <a class="notice-item" href="/iot/redirect/notificationInfo">
+                        <span class="notice-flag">置顶</span>
+                        <div class="notice-main">
+                            <div class="notice-title">关于开展2026年度平安建设考核工作的通知</div>
+                            <div class="notice-date">2026-12-08 · 区政法委办公室</div>
+                        </div>
+                    </a>
+                    <a class="notice-item" href="/iot/redirect/notificationInfo">
+                        <div class="notice-main">
+                            <div class="notice-title">关于规范统一门户账号申请与权限变更流程的通知</div>
+                            <div class="notice-date">2026-12-05 · 信息化管理科</div>
+                        </div>
+                    </a>
+                    <a class="notice-item" href="/iot/redirect/notificationInfo">
+                        <div class="notice-main">
+                            <div class="notice-title">虹口区涉稳事项协同处置工作指引（试行）</div>
+                            <div class="notice-date">2026-12-02 · 维稳指导科</div>
+                        </div>
+                    </a>
+                    <a class="notice-item" href="/iot/redirect/notificationInfo">
+                        <div class="notice-main">
+                            <div class="notice-title">统一门户系统例行维护安排（12月第二周）</div>
+                            <div class="notice-date">2026-11-28 · 信息化管理科</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 系统状态 -->
+            <div class="gov-card">
+                <div class="gov-card__header">
+                    <div class="gov-card__title">系统状态</div>
+                    <div class="gov-card__extra">演示数据</div>
+                </div>
+                <div class="gov-card__body" style="padding-top: 4px; padding-bottom: 6px;">
+                    <div class="status-row"><span><span class="gov-dot"></span>应用服务</span><b>运行正常</b></div>
+                    <div class="status-row"><span><span class="gov-dot"></span>达梦数据库</span><b>连接正常</b></div>
+                    <div class="status-row"><span><span class="gov-dot"></span>Redis 缓存</span><b>连接正常</b></div>
+                    <div class="status-row"><span><span class="gov-dot is-muted"></span>系统版本</span><b>V1.0.0</b></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="home-footer">
+        政法委统一门户管理平台 · 虹口区综合治理协同工作空间　|　演示样例数据，不作为正式统计口径
+    </footer>
+</div>
+
+<script>
+    (function () {
+        var now = new Date();
+        var h = now.getHours();
+        var greeting = h < 6 ? '凌晨好' : h < 9 ? '早上好' : h < 12 ? '上午好' : h < 14 ? '中午好' : h < 18 ? '下午好' : '晚上好';
+        var week = ['日', '一', '二', '三', '四', '五', '六'][now.getDay()];
+        var today = document.getElementById('todayText');
+        var greet = document.getElementById('greeting');
+        if (greet) { greet.textContent = greeting; }
+        if (today) {
+            today.textContent = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 星期' + week;
+        }
+    })();
+</script>
+</body>
+</html>

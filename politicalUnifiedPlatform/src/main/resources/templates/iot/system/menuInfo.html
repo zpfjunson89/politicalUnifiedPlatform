@@ -3,34 +3,14 @@
       xmlns:th="http://www.thymeleaf.org">
 <head>
     <div th:replace="share::head"></div>
-    <style>
-    .el-dialog__headerbtn {
-            right: 20px;
-            font-size: 24px;
-            top: 16px;
-            z-index: 30;
-        }
-        .el-dialog__headerbtn .el-dialog__close {
-            color: #909399;
-            transition: all 0.2s;
-        }
-        .el-dialog__headerbtn .el-dialog__close:hover {
-            color: #409EFF;
-            transform: scale(1.1);
-        }
-        .el-dialog__body .el-tabs__content {
-            overflow-y: auto;
-            padding: 0 12px;
-        }
-    </style>
 </head>
 <body>
 <div id="app" v-cloak >
-    <div class="frame-main">
+    <div class="frame-main gov-fill">
         <div class="main-panel">
             <div class="padd20">
-                <el-row :gutter="20">
-                    <el-col :span="20">
+                <el-row :gutter="24">
+                    <el-col :span="24">
                         <el-form ref="form" :model="searchForm" label-width="80px" class="form-cont">
                             <el-col :span="5">
                                 <el-input placeholder="请输入名称" v-model="searchForm.searchText"
@@ -53,7 +33,8 @@
                          <el-table
                          		 :key="tableKey"
                                 :data="menuList"
-                                style="width: 100%;height:71vh;overflow-y:auto;"
+                                style="width: 100%;"
+                                height="100%"
                                 row-key="id"
 							    border
 							    lazy

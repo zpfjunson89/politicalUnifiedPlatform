@@ -6,10 +6,10 @@
 </head>
 <body>
 <div id="app" v-cloak >
-    <div class="frame-main" >
+    <div class="frame-main gov-fill" >
    	 <div class="main-panel">
             <div class="padd20">            
-			<div class="panel" style="overflow-y:auto;height:91.1vh;" >
+			<div class="panel" >
                 <div class="panel-hader">
                         <i class="el-icon-user"></i>图片及附件资源管理
                 </div>
@@ -34,7 +34,7 @@
 						</el-upload>
 					</div>
 					
-				    <el-table :data="fileList" style="width: 100%" :row-class-name="tableRowClassName">
+				    <el-table :data="fileList" style="width: 100%" height="100%" :row-class-name="tableRowClassName">
 				      <el-table-column prop="name" label="名称" align="center"></el-table-column>
 				      <el-table-column prop="size" label="大小" align="center">
 				        <template #default="scope">

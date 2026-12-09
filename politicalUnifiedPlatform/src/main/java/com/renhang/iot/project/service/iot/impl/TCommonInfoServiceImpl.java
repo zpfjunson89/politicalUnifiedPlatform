@@ -44,7 +44,6 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class TCommonInfoServiceImpl  implements TCommonInfoService {
-	//D:/dataSource/data/publicSentiment
 	 @Value("${main.path}")
      private String baseDir;
 	 

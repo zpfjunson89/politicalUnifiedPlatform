@@ -3,670 +3,76 @@
       xmlns:th="http://www.thymeleaf.org">
 <head>
     <div th:replace="share::head"></div>
-    <style lang="scss" scoped>
-        
-        
-        /* 主要内容区域 */
-        .content-wrapper {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-bottom: 20px;
-        }
-        
-        @media (max-width: 992px) {
-            .content-wrapper {
-                grid-template-columns: 1fr;
-            }
-        }
-        
-        /* 卡片样式 */
-        .card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: 
-                0 10px 40px rgba(0, 0, 0, 0.08),
-                0 5px 15px rgba(0, 0, 0, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.9);
-            transition: all 0.3s ease;
-        }
-        
-        .card:hover {
-            box-shadow: 
-                0 15px 50px rgba(66, 153, 225, 0.15),
-                0 8px 25px rgba(0, 0, 0, 0.05);
-        }
-        
-        .card-title {
-            font-size: 20px;
-            font-weight: 600;
-            color: #2d3748;
-            margin-bottom: 25px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .card-title i {
-            font-size: 24px;
-        }
-        
-        /* 搜索框样式 */
-        .search-container {
-            margin-bottom: 25px;
-        }
-        
-        .search-input {
-            width: 90%;
-            padding: 14px 20px;
-            font-size: 15px;
-            border: 2px solid rgba(66, 153, 225, 0.2);
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.9);
-            color: #2d3748;
-            transition: all 0.3s ease;
-            outline: none;
-        }
-        
-        .search-input:focus {
-            border-color: #4299e1;
-            box-shadow: 0 6px 20px rgba(66, 153, 225, 0.2);
-            background: rgba(255, 255, 255, 1);
-        }
-        
-        .search-input::placeholder {
-            color: #a0aec0;
-        }
-        
-        /* 列表容器 */
-        .list-container {
-            max-height: 400px;
-            overflow-y: auto;
-            border-radius: 12px;
-            border: 1px solid rgba(66, 153, 225, 0.1);
-            background: rgba(248, 250, 252, 0.5);
-        }
-        
-        .list-item {
-            padding: 16px 20px;
-            border-bottom: 1px solid rgba(66, 153, 225, 0.08);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        
-        .list-item:hover {
-            background: rgba(66, 153, 225, 0.05);
-            transform: translateX(5px);
-        }
-        
-        .list-item.active {
-            background: linear-gradient(90deg, 
-                rgba(66, 153, 225, 0.1), 
-                rgba(66, 153, 225, 0.05)
-            );
-            border-left: 4px solid #4299e1;
-        }
-        
-        .list-item:last-child {
-            border-bottom: none;
-        }
-        
-        .user-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #4299e1, #38b2ac);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: 600;
-            font-size: 16px;
-        }
-        
-        .user-info {
-            flex: 1;
-        }
-        
-        .user-name {
-            font-weight: 600;
-            color: #2d3748;
-            margin-bottom: 4px;
-        }
-        
-        .user-department {
-            font-size: 13px;
-            color: #718096;
-        }
-        
-        /* 角色列表样式（无分组） */
-        .role-list-simple {
-            padding: 8px;
-        }
-        
-        .role-item {
-            padding: 12px 15px;
-            margin-bottom: 8px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.8);
-            border: 1px solid rgba(66, 153, 225, 0.1);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .role-item:hover {
-            background: rgba(66, 153, 225, 0.05);
-            border-color: rgba(66, 153, 225, 0.3);
-            transform: translateX(3px);
-        }
-        
-        .role-item.selected {
-            background: linear-gradient(90deg, 
-                rgba(66, 153, 225, 0.1), 
-                rgba(66, 153, 225, 0.05)
-            );
-            border-color: #4299e1;
-            box-shadow: 0 4px 12px rgba(66, 153, 225, 0.15);
-        }
-        
-        .role-name {
-            font-weight: 500;
-            color: #4a5568;
-            min-width: 100px;
-        }
-        
-        .role-code {
-            font-size: 12px;
-            color: #a0aec0;
-            background: rgba(0, 0, 0, 0.03);
-            padding: 2px 8px;
-            border-radius: 4px;
-        }
-        
-        /* 操作区域 */
-        .action-bar {
-            display: flex;
-            justify-content: flex-end;
-            gap: 15px;
-            margin-bottom: 30px;
-            border-top: 1px solid rgba(66, 153, 225, 0.1);
-        }
-        
-        .action-button {
-            padding: 14px 36px;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 15px;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .save-button {
-            background: linear-gradient(135deg, #4299e1 0%, #38b2ac 100%);
-            color: white;
-            box-shadow: 0 8px 20px rgba(66, 153, 225, 0.25);
-        }
-        
-        .save-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 25px rgba(66, 153, 225, 0.35);
-        }
-        
-        .save-button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-        
-        .reset-button {
-            background: rgba(255, 255, 255, 0.9);
-            border: 2px solid rgba(66, 153, 225, 0.3);
-            color: #4299e1;
-        }
-        
-        .reset-button:hover {
-            background: rgba(66, 153, 225, 0.05);
-            border-color: #4299e1;
-        }
-        
-        /* 空状态 */
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: #a0aec0;
-        }
-        
-        .empty-icon {
-            font-size: 48px;
-            margin-bottom: 20px;
-            opacity: 0.5;
-        }
-        
-        .empty-text {
-            font-size: 16px;
-        }
-        
-        /* 加载状态 */
-        .loading-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 60px 20px;
-        }
-        
-        .loading-spinner {
-            width: 50px;
-            height: 50px;
-            border: 3px solid rgba(66, 153, 225, 0.1);
-            border-top-color: #4299e1;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin-bottom: 20px;
-        }
-        
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-        
-       
-        
-        /* 响应式设计 */
-        @media (max-width: 768px) {
-
-            .content-wrapper {
-                gap: 20px;
-            }
-            
-            .card {
-                padding: 20px;
-            }
-            
-            .action-bar {
-                flex-direction: column;
-            }
-            
-            .action-button {
-                width: 100%;
-                justify-content: center;
-            }
-        }
-        
-        /* 滚动条美化 */
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        
-        ::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.03);
-            border-radius: 3px;
-        }
-        
-        ::-webkit-scrollbar-thumb {
-            background: rgba(66, 153, 225, 0.4);
-            border-radius: 3px;
-        }
-        
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(66, 153, 225, 0.6);
-        }
-        
-        /* ====== 状态样式 ====== */
-        .state-container {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 80px 20px;
-            min-height: 600px;
-        }
-        
-        /* 加载状态动画 */
-        .loading-state {
-            text-align: center;
-        }
-        
-        .loading-spinner {
-            width: 80px;
-            height: 80px;
-            margin: 0 auto 30px;
-            position: relative;
-        }
-        
-        .spinner-circle {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            border: 3px solid transparent;
-            border-top-color: #4299e1;
-            border-radius: 50%;
-            animation: spin 1.2s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite;
-        }
-        
-        .spinner-circle:nth-child(2) {
-            border-top-color: #38b2ac;
-            animation-delay: -0.4s;
-        }
-        
-        .spinner-circle:nth-child(3) {
-            border-top-color: #ed64a6;
-            animation-delay: -0.8s;
-        }
-        
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        
-        .loading-text {
-            color: #4a5568;
-            font-size: 18px;
-            font-weight: 600;
-            letter-spacing: 1px;
-        }
-        
-        /* ====== 分页样式 ====== */
-        .pagination-container {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-top: 20px;
-            padding: 15px;
-            background: rgba(248, 250, 252, 0.8);
-            border-radius: 12px;
-            border: 1px solid rgba(66, 153, 225, 0.1);
-        }
-        
-        .pagination-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-        }
-        
-        .pagination-info {
-            color: #718096;
-            font-size: 13px;
-            flex-shrink: 0;
-        }
-        
-        .pagination-controls {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        
-        .pagination-bottom {
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            gap: 12px;
-            border-top: 1px solid rgba(66, 153, 225, 0.1);
-            padding-top: 12px;
-        }
-        
-        .pagination-btn {
-            min-width: 36px;
-            height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid rgba(66, 153, 225, 0.3);
-            background: white;
-            color: #4299e1;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            font-size: 14px;
-            font-weight: 500;
-            padding: 0 8px;
-        }
-        
-        .pagination-btn:hover:not(:disabled) {
-            background: rgba(66, 153, 225, 0.1);
-            border-color: #4299e1;
-            transform: translateY(-1px);
-        }
-        
-        .pagination-btn.active {
-            background: linear-gradient(135deg, #4299e1, #38b2ac);
-            color: white;
-            border-color: transparent;
-            box-shadow: 0 2px 8px rgba(66, 153, 225, 0.3);
-        }
-        
-        .pagination-btn:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-            background: #f1f5f9;
-        }
-        
-        .pagination-dots {
-            color: #a0aec0;
-            font-size: 14px;
-            padding: 0 4px;
-        }
-        
-        /* 移动端适配 */
-        @media (max-width: 768px) {
-            .pagination-top {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 10px;
-            }
-            
-            .pagination-info {
-                text-align: center;
-            }
-            
-            .pagination-controls {
-                justify-content: center;
-            }
-            
-            .pagination-bottom {
-                flex-direction: column;
-                gap: 10px;
-            }
-            
-            .pagination-btn {
-                min-width: 32px;
-                height: 32px;
-                font-size: 13px;
-            }
-        }
-    </style>
 </head>
 <body>
 <div id="app" v-cloak>
-    <div class="frame-main">
-        <div class="main-panel"  :style="{ height: adjustedHeight + 'px' }">
-            <div class="main-container">
-                <!-- 加载状态 -->
-                <div v-if="loading" class="state-container">
-                    <div class="loading-state">
-                        <div class="loading-spinner">
-                            <div class="spinner-circle"></div>
-                            <div class="spinner-circle"></div>
-                            <div class="spinner-circle"></div>
-                        </div>
-                        <div class="loading-text">加载数据中...</div>
+    <div class="frame-main gov-fill">
+        <div class="main-panel">
+            <div class="padd20">
+                <div class="panel">
+                    <div class="panel-hader">
+                        <i class="el-icon-s-check"></i> 人员角色授权
                     </div>
-                </div>
-                        
-                <!-- 主要内容 -->
-                <div v-if="!loading">                    
-                    <div class="content-wrapper">
-                        <!-- 左侧：人员列表 -->
-                        <div class="card">
-                            <div class="card-title">
-                                <i class="el-icon-user"></i> 选择人员
-                                <span style="margin-left: auto; font-size: 14px; color: #718096; font-weight: normal;">
-                                    共 {{ totalUserCount }} 人
-                                </span>
-                            </div>
-                            
-                            <div class="search-container">
-                                <input 
-                                    type="text" 
-                                    class="search-input" 
-                                    placeholder="搜索人员姓名..."
-                                    v-model="userSearch"
-                                    @input="handleUserSearch"
-                                >
-                            </div>
-                            
-                            <div class="list-container">
-                                <div 
-                                    class="list-item" 
-                                    v-for="user in userList" 
-                                    :key="user.id"
-                                    :class="{ active: selectedUser && selectedUser.id === user.id }"
-                                    @click="selectUser(user)"
-                                >
-                                    <div class="user-avatar">
-                                        {{ user && user.userName ? user.userName.charAt(0) : '?' }}
+                    <div class="panel-body" v-loading="loading" element-loading-text="加载中...">
+                        <el-row class="gov-auth-row" :gutter="16">
+                            <!-- 左侧：人员列表 -->
+                            <el-col :span="10">
+                                <div class="gov-auth-col">
+                                    <div class="gov-auth-toolbar">
+                                        <span class="gov-auth-title"><i class="el-icon-user"></i>选择人员</span>
+                                        <span class="gov-auth-count">共 {{ totalUserCount }} 人</span>
                                     </div>
-                                    <div class="user-info">
-                                        <div class="user-name">{{ user.userName }}</div>
-                                        <div class="user-department">{{ user.deptName||'暂无部门' }} | {{ user.account }} | {{ user.mobile||'暂无手机号' }}</div>
+                                    <div class="gov-auth-body">
+                                        <el-input class="gov-auth-search" v-model="userSearch" size="small"
+                                                  placeholder="搜索人员姓名" prefix-icon="el-icon-search"
+                                                  clearable @input="handleUserSearch"></el-input>
+                                        <el-table :data="userList" height="100%" highlight-current-row
+                                                  :row-class-name="tableRowClassName" @row-click="selectUser">
+                                            <el-table-column label="姓名" prop="userName" min-width="100"
+                                                             show-overflow-tooltip></el-table-column>
+                                            <el-table-column label="部门" prop="deptName" min-width="120"
+                                                             show-overflow-tooltip></el-table-column>
+                                        </el-table>
+                                        <el-pagination layout="total, prev, pager, next" :total="totalUserCount"
+                                                       :page-size="pageSize" :current-page="currentPage"
+                                                       @current-change="pageChange"></el-pagination>
                                     </div>
                                 </div>
-                                
-                                <div class="empty-state" v-if="userList.length === 0">
-                                    <div class="empty-icon">👤</div>
-                                    <div class="empty-text">未找到相关人员</div>
-                                </div>
-                            </div>
-                            
-                            <!-- 分页控件 -->
-                            <div class="pagination-container" v-if="pageCount > 1">
-                                <div class="pagination-top">
-                                    <div class="pagination-info">
-                                        第 {{ currentPage }} / {{ pageCount }} 页，共 {{ totalUserCount }} 条
-                                    </div>
-                                    <div class="pagination-controls">
-                                        <button 
-                                            class="pagination-btn" 
-                                            @click="goToPage(1)"
-                                            :disabled="currentPage === 1"
-                                            title="首页"
-                                        >
-                                            &laquo;
-                                        </button>
-                                        <button 
-                                            class="pagination-btn" 
-                                            @click="goToPage(currentPage - 1)"
-                                            :disabled="currentPage === 1"
-                                            title="上一页"
-                                        >
-                                            &lsaquo;
-                                        </button>
-                                        
-                                        <template v-for="page in visiblePages" >
-                                            <button 
-                                            	:key="page"
-                                                v-if="page !== '...'"
-                                                class="pagination-btn" 
-                                                :class="{ active: page === currentPage }"
-                                                @click="goToPage(page)"
-                                            >
-                                                {{ page }}
-                                            </button>
-                                            <span v-else class="pagination-dots">...</span>
-                                        </template>
-                                        
-                                        <button 
-                                            class="pagination-btn" 
-                                            @click="goToPage(currentPage + 1)"
-                                            :disabled="currentPage === pageCount"
-                                            title="下一页"
-                                        >
-                                            &rsaquo;
-                                        </button>
-                                        <button 
-                                            class="pagination-btn" 
-                                            @click="goToPage(pageCount)"
-                                            :disabled="currentPage === pageCount"
-                                            title="末页"
-                                        >
-                                            &raquo;
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- 右侧：角色列表（无分组，扁平展示） -->
-                        <div class="card">
-                            <div class="card-title">
-                                <i class="el-icon-lock"></i> 选择角色
-                                <span style="margin-left: auto; font-size: 14px; color: #4299e1; font-weight: normal;">
-                                    已选 {{ selectedRoleCount }} / {{ filteredRoleList.length }} 个角色
-                                </span>
-                            </div>
-                            
-                            <div class="search-container">
-                                <input 
-                                    type="text" 
-                                    class="search-input" 
-                                    placeholder="搜索角色名称或编码..."
-                                    v-model="roleSearch"
-                                    @input="filterRoleList"
-                                >
-                            </div>
-                            
-                            <div class="list-container">
-                                <div class="role-list-simple">
-                                    <div 
-                                        class="role-item" 
-                                        v-for="role in filteredRoleList" 
-                                        :key="role.id"
-                                        :class="{ selected: isRoleSelected(role.id) }"
-                                        @click="toggleRole(role)"
-                                    >
-                                        <div class="role-name">{{ role.roleName }}</div>
-                                        <div class="role-code">{{ role.roleCode }}| {{ role.roleTypeName }}</div>
-                                    </div>
-                                </div>
-                                
-                                <div class="empty-state" v-if="filteredRoleList.length === 0">
-                                    <div class="empty-icon">🔒</div>
-                                    <div class="empty-text">未找到相关角色</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
+                            </el-col>
 
-                    
-                    <!-- 操作按钮 -->
-                    <div class="action-bar">
-                        <button class="action-button reset-button" @click="resetSelection" :disabled="!selectedUser">
-                            <i class="el-icon-refresh"></i> 重置选择
-                        </button>
-                        <button 
-                            class="action-button save-button" 
-                            @click="saveRoleList"
-                            :disabled="!selectedUser || saving"
-                        >
-                            <i class="el-icon-check"></i> 
-                            {{ saving ? '保存中...' : '保存角色配置' }}
-                        </button>
+                            <!-- 右侧：角色清单 -->
+                            <el-col :span="14">
+                                <div class="gov-auth-col">
+                                    <div class="gov-auth-toolbar">
+                                        <span class="gov-auth-title"><i class="el-icon-s-custom"></i>角色配置</span>
+                                        <span class="gov-auth-count">已选 {{ selectedRoleCount }} 个角色</span>
+                                    </div>
+                                    <div class="gov-auth-body">
+                                        <el-input class="gov-auth-search" v-model="roleSearch" size="small"
+                                                  placeholder="搜索角色名称或编码" prefix-icon="el-icon-search"
+                                                  clearable @input="filterRoleList"></el-input>
+                                        <div class="gov-auth-tree">
+                                            <div class="gov-check-row" v-for="role in filteredRoleList" :key="role.id">
+                                                <el-checkbox :value="isRoleSelected(role.id)"
+                                                             @change="toggleRole(role)">{{ role.roleName }}</el-checkbox>
+                                                <span class="gov-code">{{ role.roleCode }} | {{ role.roleTypeName }}</span>
+                                            </div>
+                                            <div class="gov-empty" v-if="filteredRoleList.length === 0">
+                                                <i class="el-icon-s-custom"></i>
+                                                <p>暂无角色数据</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </el-col>
+                        </el-row>
+
+                        <div class="gov-auth-footer">
+                            <el-button size="small" icon="el-icon-refresh" @click="resetSelection"
+                                       :disabled="!selectedUser">重置选择</el-button>
+                            <el-button size="small" type="primary" icon="el-icon-check" :loading="saving"
+                                       :disabled="!selectedUser" @click="saveRoleList">保存角色配置</el-button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -683,75 +89,41 @@
             return {
                 loading: true,
                 saving: false,
-                
+
                 // 人员数据
                 userList: [],
                 pageSize: util.const.pageSize,
-                pageCount: 0,
                 currentPage: 1,
                 totalUserCount: 0,
-                
+
                 userSearch: '',
                 selectedUser: null,
-                
+
                 // 角色数据（扁平无分组）
-                roleList: [],        // 原始角色列表
-                filteredRoleList: [], // 过滤后的角色列表
+                roleList: [],
+                filteredRoleList: [],
                 roleSearch: '',
-                selectedRoleList: [],    // 当前选中角色的ID数组
-                
-                searchTimer: null,
-             	// 初始高度
-                defaultHeight: 300,
+                selectedRoleList: [],
+
+                searchTimer: null
             };
         },
         computed: {
             selectedRoleCount() {
                 return this.selectedRoleList.length;
-            },
-            // 动态计算可见页码
-            visiblePages() {
-                const pages = [];
-                const totalPages = this.pageCount;
-                const current = this.currentPage;
-                const delta = 2;
-                
-                if (totalPages <= 1) return pages;
-                
-                pages.push(1);
-                
-                let start = Math.max(2, current - delta);
-                let end = Math.min(totalPages - 1, current + delta);
-                
-                if (start > 2) {
-                    pages.push('...');
-                }
-                
-                for (let i = start; i <= end; i++) {
-                    pages.push(i);
-                }
-                
-                if (end < totalPages - 1) {
-                    pages.push('...');
-                }
-                
-                if (totalPages > 1) {
-                    pages.push(totalPages);
-                }
-                
-                return pages;
-            },
-            // 计算属性用于动态计算高度
-            adjustedHeight() {
-              // 可以根据需要调整此逻辑
-              var h= window.innerHeight - 5 > this.defaultHeight ? window.innerHeight - 5 : this.defaultHeight;
-              return h;
             }
         },
         mounted() {
             this.loadData();
         },
         methods: {
+            tableRowClassName({row, rowIndex}) {
+                if (rowIndex % 2 === 1) {
+                    return 'success-row';
+                }
+                return '';
+            },
+
             // 加载所有数据
             async loadData() {
                 this.loading = true;
@@ -767,26 +139,24 @@
                     this.loading = false;
                 }
             },
-            
+
             // 加载人员列表（带分页）
             async loadUserList() {
                 try {
-                    var me = this;
+                    const me = this;
                     const response = await axios.post('/iot/userInfo/getUserInfoList', JSON.stringify({
                         enablePaging: true,
                         start: util.calculateStartIndex(me.currentPage, me.pageSize),
                         pageSize: me.pageSize,
                         condition: {
                             'userName': me.userSearch,
-                            'specialType':'specialType'
+                            'specialType': 'specialType'
                         }
                     }));
                     let res = response.data;
                     if (res.code === HTTP.OK) {
                         me.userList = res.data;
                         me.totalUserCount = res.count;
-                        me.pageCount = Math.ceil(res.count / me.pageSize);
-                        
                         // 如果当前页没有数据且不是第一页，回到上一页
                         if (me.userList.length === 0 && me.currentPage > 1) {
                             me.currentPage--;
@@ -803,11 +173,11 @@
                     this.$message.error('人员列表加载失败');
                 }
             },
-            
-            // 加载角色列表（扁平结构，无分组）
+
+            // 加载角色列表（扁平结构）
             async loadRoleList() {
                 try {
-                    var me = this;
+                    const me = this;
                     const response = await axios.post('/iot/roleInfo/getRoleInfoList', JSON.stringify({
                         enablePaging: false
                     }));
@@ -827,24 +197,20 @@
                     this.$message.error('角色列表加载失败');
                 }
             },
-            
+
             // 加载人员已有角色
             async loadUserRoleList(userId) {
                 if (!userId) return;
                 try {
-                    const response = await axios.post('/iot/userInfo/getUserPersonalRoleInfoList', 
-                        JSON.stringify({
-                            condition: {
-                                'userId': userId
-                            }
-                        }));
+                    const response = await axios.post('/iot/userInfo/getUserPersonalRoleInfoList', JSON.stringify({
+                        condition: {
+                            'userId': userId
+                        }
+                    }));
                     const result = response.data;
                     if (result.code === HTTP.OK) {
                         const roleIds = (result.data || []).map(p => p.id).filter(id => id);
-                        this.userRoleListBackup = [...roleIds]; // 内部备份
                         this.selectedRoleList = [...roleIds];
-                        // 触发更新视图
-                        this.$forceUpdate();
                     } else {
                         console.warn('加载人员角色失败:', result.message);
                         this.selectedRoleList = [];
@@ -854,18 +220,17 @@
                     this.selectedRoleList = [];
                 }
             },
-            
+
             // 选择人员
             async selectUser(user) {
                 if (this.selectedUser && this.selectedUser.id === user.id) return;
                 this.selectedUser = user;
-                // 重置角色搜索框
                 this.roleSearch = '';
                 this.filterRoleList();
                 await this.loadUserRoleList(user.id);
             },
-            
-            // 处理用户搜索（防抖）
+
+            // 处理人员搜索
             handleUserSearch() {
                 if (this.searchTimer) {
                     clearTimeout(this.searchTimer);
@@ -875,8 +240,8 @@
                     this.loadUserList();
                 }, 300);
             },
-            
-            // 切换角色选择（无分组逻辑）
+
+            // 切换角色选择
             toggleRole(role) {
                 if (!role || !role.id) return;
                 const index = this.selectedRoleList.indexOf(role.id);
@@ -885,16 +250,15 @@
                 } else {
                     this.selectedRoleList.push(role.id);
                 }
-                // 触发响应式更新
                 this.selectedRoleList = [...this.selectedRoleList];
             },
-            
+
             // 检查角色是否选中
             isRoleSelected(roleId) {
                 return this.selectedRoleList.includes(roleId);
             },
-            
-            // 过滤角色（基于名称或编码，无分组）
+
+            // 过滤角色
             filterRoleList() {
                 if (!this.roleSearch || !this.roleSearch.trim()) {
                     this.filteredRoleList = [...this.roleList];
@@ -907,7 +271,7 @@
                     (role.description && role.description.toLowerCase().includes(search))
                 );
             },
-            
+
             // 保存角色授权
             async saveRoleList() {
                 if (!this.selectedUser) {
@@ -925,9 +289,7 @@
                     let res = response.data;
                     if (res.code === HTTP.OK) {
                         this.$message.success('角色授权保存成功');
-                        // 刷新当前人员的角色缓存
                         await this.loadUserRoleList(this.selectedUser.id);
-                        // 可选：刷新角色列表展示状态
                     } else if (res.code == HTTP.REDIRECT) {
                         this.$message.error(res.data);
                         window.location.href = '/';
@@ -942,32 +304,28 @@
                     this.saving = false;
                 }
             },
-            
-            // 重置当前选中人员的角色配置（清空已选角色）
-            async resetSelection() {
+
+            // 重置选择（恢复服务器已保存的授权）
+            resetSelection() {
                 if (!this.selectedUser) {
                     this.$message.warning('请先选择人员');
                     return;
                 }
-                if (!confirm(`确定要重置人员「${this.selectedUser.userName}」的角色授权吗？`)) {
-                    return;
-                }
-                // 清空当前选中角色
-                this.selectedRoleList = [];
-                // 可选：刷新该用户的角色信息以确保同步
-                await this.loadUserRoleList(this.selectedUser.id);
-                this.$message.info('已重置当前人员的角色配置');
+                this.$confirm(`确定要重置人员「${this.selectedUser.userName}」的角色授权吗？`, '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    this.loadUserRoleList(this.selectedUser.id);
+                    this.$message.info('已重置当前人员的角色配置');
+                }).catch(() => {
+                });
             },
-            
-            // 跳转到指定页
-            async goToPage(page) {
-                if (page < 1 || page > this.pageCount || page === this.currentPage) {
-                    return;
-                }
+
+            // 翻页
+            pageChange(page) {
                 this.currentPage = page;
-                await this.loadUserList();
-                // 平滑滚动到顶部
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                this.loadUserList();
             }
         }
     });

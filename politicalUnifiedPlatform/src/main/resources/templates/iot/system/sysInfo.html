@@ -3,16 +3,13 @@
       xmlns:th="http://www.thymeleaf.org">
 <head>
     <div th:replace="share::head"></div>
-    <style lang="scss"scoped>
-
-	</style>
 </head>
 <body>
 <div id="app" v-cloak >
-    <div class="frame-main">
+    <div class="frame-main gov-fill-scroll">
         <div class="main-panel">
             <div class="padd20">
-                <div class="panel" v-loading="loading" style="overflow-y:auto;height:91.1vh;">
+                <div class="panel" v-loading="loading">
                     <div class="panel-hader">
                         <i class="el-icon-s-tools"></i> 系统管理
                     </div>

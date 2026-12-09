@@ -10,13 +10,11 @@ import com.renhang.iot.common.util.JsonEnhancer;
 import com.renhang.iot.common.util.StringUtils;
 import com.renhang.iot.common.util.sign.VerifyUtils;
 import com.renhang.iot.framwork.hand.WebSocketHandler;
-import com.renhang.iot.project.entity.iot.MWorkOrderInfo;
 import com.renhang.iot.project.entity.param.QueryParam;
 import com.renhang.iot.project.entity.system.SMenuInfo;
 import com.renhang.iot.project.entity.system.SRoleInfo;
 import com.renhang.iot.project.entity.system.SUserInfo;
 import com.renhang.iot.project.entity.vo.WebsocketVo;
-import com.renhang.iot.project.service.iot.MWorkOrderInfoService;
 import com.renhang.iot.project.service.system.SUserInfoService;
 import com.renhang.iot.project.service.system.SUserMenuInfoService;
 import com.renhang.iot.project.service.system.SUserRoleInfoService;
@@ -46,8 +44,6 @@ public class SignScheduleTask {
 
 	 @Autowired
 	 private WebSocketHandler webSocketHandler;
-	 @Autowired
-	 private MWorkOrderInfoService workOrderInfoService;
 
     /**
      * 定时任务
@@ -125,53 +121,4 @@ public class SignScheduleTask {
         	e.printStackTrace();
         }
     }
-    
-    /**
-     * 定时任务
-     * 每1个小时对所有工单进行验签
-     * 执行任务
-     */
-    @Scheduled(cron = "0 0 0/1 * * ?")
-    public void refreshVerifyDeviceData(){
-        try {
-        	
-          	
-        	//对所有工单进行验签
-          	QueryParam orderParam=new QueryParam();
-          	List<MWorkOrderInfo> orderList = workOrderInfoService.getWorkOrderInfoList(orderParam);
-          	if(orderList!=null&&orderList.size()>0) {
-          		 for(MWorkOrderInfo entity:orderList){
-        			 String orderId=entity.getId();
-        			 String status=entity.getStatus();
-        			 String sdagta=orderId+"=@="+status;
-        			 Boolean bo=verifyUtils.verifyData(sdagta, entity.getSignDataContent());
-         			 if(!bo){
-         				//表示验签用户基本信息不通过
-         				WebsocketVo vo=new WebsocketVo("01","工单'"+entity.getOrderName()+"'"+"验签基本信息不通过");
-         				String str=JsonEnhancer.toJson(vo);
-         				webSocketHandler.sendAll(str);
-         				/* 进行websoket推送到指定用户 */
-         				continue;
-         			 }	
-          		}
-          }
-          	 
-        } catch (Exception e) {
-        	e.printStackTrace();
-        }
-    }
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-
-    
- 
 }

@@ -24,8 +24,8 @@ public class MpGenerator {
     @SuppressWarnings("deprecation")
 	public static void main(String[] args) {
     	String url =
-                "jdbc:dm://127.0.0.1:5432/WATERUSER?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true";
-        String username = "wateruser";
+                "jdbc:dm://127.0.0.1:5234/POLITICAL?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true";
+        String username = "political";
         String password = "renhangNo1!";
         // 获取当前项目路径
         String projectPath = System.getProperty("user.dir");

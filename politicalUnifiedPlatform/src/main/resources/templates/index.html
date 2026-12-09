@@ -7,12 +7,12 @@
     .brand-symbol {
 	    height: 39px;
 	    width: 37px;
-	    background: #2468cd;
+	    background: linear-gradient(160deg, #B01F24 0%, #8E1622 100%);
 	    border-radius: 10px 10px 14px 14px;
 	    color: white;
 	    display: grid;
 	    place-items: center;
-	    box-shadow: 0 4px 12px #2468cd24;
+	    box-shadow: 0 4px 12px rgba(176, 31, 36, 0.28);
 	}
 </style>
 </head>
@@ -20,7 +20,7 @@
 <div id="app" v-cloak>
     <el-container class="layout-container">
         <!-- 顶部导航栏 -->
-        <el-header class="navbar-header" height="64px">
+        <el-header class="navbar-header" height="84px">
             <div class="head-left">
                 <div class="brand-symbol">
 	                <svg t="1793867348844" class="icon" viewBox="0 0 1024 1024" version="1.1" p-id="1732" width="25" height="25">
@@ -145,7 +145,7 @@
         el: '#app',
         data: {
             isCollapse: false,
-            currentPath: '/iot/redirect/control',
+            currentPath: '/iot/redirect/home',
             menuList: [],
             defaultHeight: 600,
             currentUser: {
