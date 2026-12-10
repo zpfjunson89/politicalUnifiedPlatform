@@ -86,6 +86,28 @@ public class RedirectController extends BaseController {
 		  logger.info("跳转到系统管理========");
 	      return "iot/system/sysInfo";
 	  }
+
+	  /**
+	   * 跳转到组织机构管理（A1）
+	   *
+	   * @return
+	   */
+	  @RequestMapping(value = "/deptInfo", method = RequestMethod.GET)
+	  public String deptInfo() {
+		  logger.info("跳转到组织机构管理========");
+	      return "iot/system/deptInfo";
+	  }
+
+	  /**
+	   * 跳转到人员档案（A1）
+	   *
+	   * @return
+	   */
+	  @RequestMapping(value = "/personArchiveInfo", method = RequestMethod.GET)
+	  public String personArchiveInfo() {
+		  logger.info("跳转到人员档案========");
+	      return "iot/system/personArchiveInfo";
+	  }
     
 	  /**
 	     * 跳转到资源管理

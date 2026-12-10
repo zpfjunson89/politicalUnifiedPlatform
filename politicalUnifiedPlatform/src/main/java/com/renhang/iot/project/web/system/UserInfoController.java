@@ -10,6 +10,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.renhang.iot.common.util.CommonlyUsedUtils;
 import com.renhang.iot.common.util.Constants;
 import com.renhang.iot.common.util.JsonEnhancer;
 import com.renhang.iot.common.util.StringUtils;
@@ -19,9 +20,11 @@ import com.renhang.iot.framwork.annotation.LogInfo;
 import com.renhang.iot.framwork.annotation.RepeatSubmit;
 import com.renhang.iot.project.entity.Res;
 import com.renhang.iot.project.entity.enums.LogInfoOperationType;
+import com.renhang.iot.project.entity.enums.MenuType;
 import com.renhang.iot.project.entity.enums.ResultEnum;
 import com.renhang.iot.project.entity.param.QueryParam;
 import com.renhang.iot.project.entity.param.RelateInfoDeleteParam;
+import com.renhang.iot.project.entity.param.UserBatchOperateParam;
 import com.renhang.iot.project.entity.param.UserOtherInfoParam;
 import com.renhang.iot.project.entity.param.UserPasswordInfoParam;
 import com.renhang.iot.project.entity.system.SMenuInfo;
@@ -31,6 +34,9 @@ import com.renhang.iot.project.entity.system.SUserInfo;
 import com.renhang.iot.project.entity.system.SUserMenuInfo;
 import com.renhang.iot.project.entity.system.SUserPermissionInfo;
 import com.renhang.iot.project.entity.system.SUserRoleInfo;
+import com.renhang.iot.project.service.iot.TCommonInfoService;
+import com.renhang.iot.project.service.system.SMenuInfoService;
+import com.renhang.iot.project.service.system.SPermissionInfoService;
 import com.renhang.iot.project.service.system.SUserInfoService;
 import com.renhang.iot.project.service.system.SUserMenuInfoService;
 import com.renhang.iot.project.service.system.SUserPermissionInfoService;
@@ -40,8 +46,14 @@ import com.renhang.iot.project.web.BaseController;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,6 +84,14 @@ public class UserInfoController extends BaseController {
 		private TokenObtainUtils tokenObtainUtils;
 	 	@Autowired
 		private VerifyUtils verifyUtils;
+	 	@Autowired
+		private TCommonInfoService commonInfoService;
+	 	@Autowired
+		private SMenuInfoService menuInfoService;
+	 	@Autowired
+		private SPermissionInfoService permissionInfoService;
+	 	@Autowired
+		private CommonlyUsedUtils commonlyUsedUtils;
 	 	/**
 	     * 查询所有用户信息
 	     *
@@ -553,5 +573,233 @@ public class UserInfoController extends BaseController {
 			 userInfoService.updateById(info);
 		 }
 	}
-	 
+
+	 /**
+	  * 查询指定用户最终拥有的菜单树（个人授权 + 角色授权合并，仅链接菜单）
+	  *
+	  * @param param condition.userId
+	  * @return
+	  */
+	 @SuppressWarnings("rawtypes")
+	 @LogInfo(name="查询指定用户最终菜单树",logType = LogInfoOperationType.query)
+	 @RequestMapping(value = "/getUserFinalMenuTreeList", method = RequestMethod.POST)
+	 @ResponseBody
+	 public ResponseEntity<Res> getUserFinalMenuTreeList(@RequestBody(required = false) QueryParam param) {
+		 try {
+			 Integer userId = getConditionUserId(param);
+			 if (userId == null) {
+				 return FAILED("缺少用户ID参数");
+			 }
+			 Set<Integer> menuIds = commonInfoService.getUserFinalAllMenuList(userId);
+			 if (menuIds == null || menuIds.isEmpty()) {
+				 return SUCCESS(new ArrayList<SMenuInfo>());
+			 }
+			 // 获取链接菜单（排除按钮菜单、移动端菜单），与门户侧边栏菜单口径一致
+			 List<SMenuInfo> menuList = menuInfoService.getUserMenuOrButtonInfoList(menuIds, MenuType.type_00.getKey(), "pc");
+			 // 补一个“管理系统”根节点，保证树结构与门户侧边栏一致
+			 menuList.add(new SMenuInfo(1, "管理系统"));
+			 List<SMenuInfo> list = menuList.stream()
+				 .filter(Objects::nonNull)
+				 .collect(Collectors.toMap(
+					 SMenuInfo::getId,
+					 Function.identity(),
+					 (existing, replacement) -> existing
+				 ))
+				 .values()
+				 .stream()
+				 .sorted(Comparator.comparingInt(menu -> parseSortValue(menu.getSorted())))
+				 .collect(Collectors.toList());
+			 return SUCCESS(commonlyUsedUtils.createMenuTree(list));
+		 } catch (Exception e) {
+			 e.printStackTrace();
+			 logger.error("查询指定用户最终菜单树失败，{}", e.getMessage());
+			 return FAILED();
+		 }
+	 }
+
+	 /**
+	  * 查询指定用户最终拥有的操作权限列表（个人授权 + 角色授权合并）
+	  *
+	  * @param param condition.userId
+	  * @return
+	  */
+	 @SuppressWarnings("rawtypes")
+	 @LogInfo(name="查询指定用户最终操作权限列表",logType = LogInfoOperationType.query)
+	 @RequestMapping(value = "/getUserFinalPermissionList", method = RequestMethod.POST)
+	 @ResponseBody
+	 public ResponseEntity<Res> getUserFinalPermissionList(@RequestBody(required = false) QueryParam param) {
+		 try {
+			 Integer userId = getConditionUserId(param);
+			 if (userId == null) {
+				 return FAILED("缺少用户ID参数");
+			 }
+			 Set<Integer> permIds = commonInfoService.getUserFinalOperPermissions(userId);
+			 if (permIds == null || permIds.isEmpty()) {
+				 return SUCCESS(new ArrayList<SPermissionInfo>());
+			 }
+			 List<SPermissionInfo> list = permissionInfoService.getUserPermissionInfoList(permIds);
+			 return SUCCESS(list);
+		 } catch (Exception e) {
+			 e.printStackTrace();
+			 logger.error("查询指定用户最终操作权限失败，{}", e.getMessage());
+			 return FAILED();
+		 }
+	 }
+
+	 /**
+	  * 维护账号的所属部门与关联人员（A1 组织与人员分离）
+	  *
+	  * @param param userId/deptId/personId
+	  * @return
+	  */
+	 @LogInfo(name="维护账号组织与人员",logType = LogInfoOperationType.update)
+	 @SuppressWarnings("rawtypes")
+	 @RequestMapping(value = "/updateUserDeptAndPerson", method = RequestMethod.POST)
+	 @ResponseBody
+	 public ResponseEntity<Res> updateUserDeptAndPerson(@RequestBody UserBatchOperateParam param) {
+		 try {
+			 if (param == null || param.getUserId() == null) {
+				 return FAILED(ResultEnum.PARAM_ERROR.getCode(),
+						 ResultEnum.PARAM_ERROR.getMessages() + "|用户ID不能为空");
+			 }
+			 SUserInfo user = userInfoService.getById(param.getUserId());
+			 if (user == null) {
+				 return FAILED("用户不存在");
+			 }
+			 user.setDepartmentId(StringUtils.isBlank(param.getDeptId()) ? null : param.getDeptId().trim());
+			 user.setPersonId(param.getPersonId());
+			 user.setUpdateTime(new Date());
+			 userInfoService.updateById(user);
+			 return SUCCESS();
+		 } catch (Exception e) {
+			 logger.error("维护账号组织与人员失败，params: {}，errors: {}", JsonEnhancer.toJson(param), e.getMessage());
+			 return FAILED();
+		 }
+	 }
+
+	 /**
+	  * 批量更新用户状态（A1 批量操作）
+	  *
+	  * @param param ids/status
+	  * @return
+	  */
+	 @LogInfo(name="批量更新用户状态",logType = LogInfoOperationType.update)
+	 @SuppressWarnings("rawtypes")
+	 @RequestMapping(value = "/batchUpdateUserStatus", method = RequestMethod.POST)
+	 @ResponseBody
+	 public ResponseEntity<Res> batchUpdateUserStatus(@RequestBody UserBatchOperateParam param) {
+		 try {
+			 if (param == null || param.getIds() == null || param.getIds().isEmpty()) {
+				 return FAILED("请选择需要操作的用户");
+			 }
+			 if (StringUtils.isEmpty(param.getStatus())) {
+				 return FAILED("用户状态不能为空");
+			 }
+			 SUserInfo update = new SUserInfo();
+			 update.setStatus(param.getStatus());
+			 update.setUpdateTime(new Date());
+			 userInfoService.update(update, new QueryWrapper<SUserInfo>().in("id", param.getIds()));
+			 return SUCCESS();
+		 } catch (Exception e) {
+			 logger.error("批量更新用户状态失败，params: {}，errors: {}", JsonEnhancer.toJson(param), e.getMessage());
+			 return FAILED();
+		 }
+	 }
+
+	 /**
+	  * 批量调整用户所属部门（A1 批量操作）
+	  *
+	  * @param param ids/deptId
+	  * @return
+	  */
+	 @LogInfo(name="批量调整用户部门",logType = LogInfoOperationType.update)
+	 @SuppressWarnings("rawtypes")
+	 @RequestMapping(value = "/batchUpdateUserDept", method = RequestMethod.POST)
+	 @ResponseBody
+	 public ResponseEntity<Res> batchUpdateUserDept(@RequestBody UserBatchOperateParam param) {
+		 try {
+			 if (param == null || param.getIds() == null || param.getIds().isEmpty()) {
+				 return FAILED("请选择需要操作的用户");
+			 }
+			 if (StringUtils.isEmpty(param.getDeptId())) {
+				 return FAILED("请选择目标部门");
+			 }
+			 SUserInfo update = new SUserInfo();
+			 update.setDepartmentId(param.getDeptId().trim());
+			 update.setUpdateTime(new Date());
+			 userInfoService.update(update, new QueryWrapper<SUserInfo>().in("id", param.getIds()));
+			 return SUCCESS();
+		 } catch (Exception e) {
+			 logger.error("批量调整用户部门失败，params: {}，errors: {}", JsonEnhancer.toJson(param), e.getMessage());
+			 return FAILED();
+		 }
+	 }
+
+	 /**
+	  * 批量归档用户（软删 is_deleted=1）
+	  *
+	  * @param param ids
+	  * @return
+	  */
+	 @LogInfo(name="批量归档用户",logType = LogInfoOperationType.delete)
+	 @SuppressWarnings("rawtypes")
+	 @RequestMapping(value = "/batchArchiveUserInfo", method = RequestMethod.POST)
+	 @ResponseBody
+	 public ResponseEntity<Res> batchArchiveUserInfo(@RequestBody UserBatchOperateParam param) {
+		 try {
+			 if (param == null || param.getIds() == null || param.getIds().isEmpty()) {
+				 return FAILED("请选择需要归档的用户");
+			 }
+			 SUserInfo update = new SUserInfo();
+			 update.setIsDeleted(1);
+			 update.setUpdateTime(new Date());
+			 userInfoService.update(update, new QueryWrapper<SUserInfo>().in("id", param.getIds()));
+			 return SUCCESS();
+		 } catch (Exception e) {
+			 logger.error("批量归档用户失败，params: {}，errors: {}", JsonEnhancer.toJson(param), e.getMessage());
+			 return FAILED();
+		 }
+	 }
+
+	 /**
+	  * 批量恢复用户（is_deleted=0）
+	  *
+	  * @param param ids
+	  * @return
+	  */
+	 @LogInfo(name="批量恢复用户",logType = LogInfoOperationType.update)
+	 @SuppressWarnings("rawtypes")
+	 @RequestMapping(value = "/batchRestoreUserInfo", method = RequestMethod.POST)
+	 @ResponseBody
+	 public ResponseEntity<Res> batchRestoreUserInfo(@RequestBody UserBatchOperateParam param) {
+		 try {
+			 if (param == null || param.getIds() == null || param.getIds().isEmpty()) {
+				 return FAILED("请选择需要恢复的用户");
+			 }
+			 SUserInfo update = new SUserInfo();
+			 update.setIsDeleted(0);
+			 update.setUpdateTime(new Date());
+			 userInfoService.update(update, new QueryWrapper<SUserInfo>().in("id", param.getIds()));
+			 return SUCCESS();
+		 } catch (Exception e) {
+			 logger.error("批量恢复用户失败，params: {}，errors: {}", JsonEnhancer.toJson(param), e.getMessage());
+			 return FAILED();
+		 }
+	 }
+
+	 /**
+	  * 从查询条件中提取用户ID
+	  */
+	 private Integer getConditionUserId(QueryParam param) {
+		 if (param == null || param.getCondition() == null || param.getCondition().get("userId") == null
+				 || StringUtils.isBlank(param.getCondition().get("userId") + "")) {
+			 return null;
+		 }
+		 try {
+			 return Integer.parseInt(param.getCondition().get("userId") + "");
+		 } catch (NumberFormatException e) {
+			 return null;
+		 }
+	 }
+
 }

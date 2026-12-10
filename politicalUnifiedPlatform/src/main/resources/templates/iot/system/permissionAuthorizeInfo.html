@@ -12,30 +12,52 @@
                 <div class="panel">
                     <div class="panel-hader">
                         <i class="el-icon-s-check"></i> 权限授权
+                        <span class="panel-hader__extra">按人员或角色分配系统菜单与操作权限</span>
                     </div>
                     <div class="panel-body">
-                        <el-row :gutter="16">
-                            <el-col :span="12">
-                                <div class="gov-quick" @click="goTo('/iot/redirect/permissionAuthorizeUserInfo')">
-                                    <i class="el-icon-user"></i>
-                                    <span>人员权限授权</span>
-                                </div>
-                            </el-col>
-                            <el-col :span="12">
-                                <div class="gov-quick" @click="goTo('/iot/redirect/permissionAuthorizeRoleInfo')">
-                                    <i class="el-icon-s-custom"></i>
-                                    <span>角色权限授权</span>
-                                </div>
-                            </el-col>
-                        </el-row>
+                        <div class="gov-intro">
+                            <i class="el-icon-info"></i>
+                            <span>权限授权用于为账号配置可访问的系统功能。调整个别人员权限请使用“人员权限授权”；按岗位、职责统一维护一批用户的权限请使用“角色权限授权”。</span>
+                        </div>
 
-                        <div class="horizontal_line"></div>
-                        <p class="gov-text-secondary" style="line-height: 1.9; margin: 0;">
-                            <i class="el-icon-info"></i> 使用说明<br>
-                            1. 人员权限授权：直接为用户分配权限，适用于个别用户权限调整；<br>
-                            2. 角色权限授权：通过角色批量管理权限，用户继承角色权限；<br>
-                            3. 权限变更后需要重新登录或刷新权限缓存才能生效。
-                        </p>
+                        <div class="gov-entry-grid">
+                            <div class="gov-entry" @click="goTo('/iot/redirect/permissionAuthorizeUserInfo')">
+                                <div class="gov-entry__icon"><i class="el-icon-user"></i></div>
+                                <div class="gov-entry__body">
+                                    <div class="gov-entry__title">人员权限授权</div>
+                                    <p class="gov-entry__desc">直接为指定人员分配系统菜单与操作权限，适用于个别人员的权限调整与临时授权。</p>
+                                    <div class="gov-entry__tags">
+                                        <span class="gov-tag is-danger">单独配置</span>
+                                        <span class="gov-tag">即时调整</span>
+                                        <span class="gov-tag">菜单 + 操作</span>
+                                    </div>
+                                </div>
+                                <span class="gov-entry__arrow"><i class="el-icon-arrow-right"></i></span>
+                            </div>
+
+                            <div class="gov-entry is-blue" @click="goTo('/iot/redirect/permissionAuthorizeRoleInfo')">
+                                <div class="gov-entry__icon"><i class="el-icon-s-custom"></i></div>
+                                <div class="gov-entry__body">
+                                    <div class="gov-entry__title">角色权限授权</div>
+                                    <p class="gov-entry__desc">通过角色批量维护权限，人员继承所属角色的权限，适用于按岗位、职责统一配置。</p>
+                                    <div class="gov-entry__tags">
+                                        <span class="gov-tag is-gold">批量授权</span>
+                                        <span class="gov-tag">角色继承</span>
+                                        <span class="gov-tag">统一维护</span>
+                                    </div>
+                                </div>
+                                <span class="gov-entry__arrow"><i class="el-icon-arrow-right"></i></span>
+                            </div>
+                        </div>
+
+                        <div class="gov-notes">
+                            <div class="gov-notes__title"><i class="el-icon-info"></i>使用说明</div>
+                            <ol>
+                                <li><strong>人员权限授权</strong>：直接为用户分配权限，适用于个别用户权限调整；</li>
+                                <li><strong>角色权限授权</strong>：通过角色批量管理权限，用户继承角色权限；</li>
+                                <li>权限变更后需要重新登录或刷新权限缓存才能生效。</li>
+                            </ol>
+                        </div>
                     </div>
                 </div>
             </div>

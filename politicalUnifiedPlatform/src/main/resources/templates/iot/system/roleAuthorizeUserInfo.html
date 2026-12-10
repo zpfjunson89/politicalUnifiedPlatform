@@ -12,6 +12,7 @@
                 <div class="panel">
                     <div class="panel-hader">
                         <i class="el-icon-s-check"></i> 人员角色授权
+                        <span class="panel-hader__extra">为人员批量配置所属角色</span>
                     </div>
                     <div class="panel-body" v-loading="loading" element-loading-text="加载中...">
                         <el-row class="gov-auth-row" :gutter="16">
@@ -47,12 +48,25 @@
                                         <span class="gov-auth-title"><i class="el-icon-s-custom"></i>角色配置</span>
                                         <span class="gov-auth-count">已选 {{ selectedRoleCount }} 个角色</span>
                                     </div>
+                                    <div class="gov-auth-target" :class="{'is-empty': !selectedUser}">
+                                        <template v-if="selectedUser">
+                                            <i class="el-icon-user-solid"></i>
+                                            <span class="gov-auth-target__label">当前人员</span>
+                                            <span class="gov-auth-target__name">{{ selectedUser.userName }}</span>
+                                            <span class="gov-auth-target__desc" v-if="selectedUser.deptName">{{ selectedUser.deptName }}</span>
+                                        </template>
+                                        <template v-else>
+                                            <i class="el-icon-warning-outline"></i>
+                                            <span>请先在左侧选择人员，再进行角色配置</span>
+                                        </template>
+                                    </div>
                                     <div class="gov-auth-body">
                                         <el-input class="gov-auth-search" v-model="roleSearch" size="small"
                                                   placeholder="搜索角色名称或编码" prefix-icon="el-icon-search"
                                                   clearable @input="filterRoleList"></el-input>
                                         <div class="gov-auth-tree">
-                                            <div class="gov-check-row" v-for="role in filteredRoleList" :key="role.id">
+                                            <div class="gov-check-row" v-for="role in filteredRoleList" :key="role.id"
+                                                 :class="{'is-checked': isRoleSelected(role.id)}">
                                                 <el-checkbox :value="isRoleSelected(role.id)"
                                                              @change="toggleRole(role)">{{ role.roleName }}</el-checkbox>
                                                 <span class="gov-code">{{ role.roleCode }} | {{ role.roleTypeName }}</span>
@@ -68,10 +82,13 @@
                         </el-row>
 
                         <div class="gov-auth-footer">
-                            <el-button size="small" icon="el-icon-refresh" @click="resetSelection"
-                                       :disabled="!selectedUser">重置选择</el-button>
-                            <el-button size="small" type="primary" icon="el-icon-check" :loading="saving"
-                                       :disabled="!selectedUser" @click="saveRoleList">保存角色配置</el-button>
+                            <span class="gov-auth-footer__summary">授权对象：<em>{{ selectedUser ? selectedUser.userName : '未选择' }}</em></span>
+                            <div class="gov-auth-footer__actions">
+                                <el-button size="small" icon="el-icon-refresh" @click="resetSelection"
+                                           :disabled="!selectedUser">重置选择</el-button>
+                                <el-button size="small" type="primary" icon="el-icon-check" :loading="saving"
+                                           :disabled="!selectedUser" @click="saveRoleList">保存角色配置</el-button>
+                            </div>
                         </div>
                     </div>
                 </div>

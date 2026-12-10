@@ -12,6 +12,7 @@
                 <div class="panel">
                     <div class="panel-hader">
                         <i class="el-icon-s-check"></i> 人员权限授权
+                        <span class="panel-hader__extra">为人员直接分配系统菜单与操作权限</span>
                     </div>
                     <div class="panel-body" v-loading="loading" element-loading-text="加载中...">
                         <el-row class="gov-auth-row" :gutter="16">
@@ -47,6 +48,18 @@
                                         <span class="gov-auth-title"><i class="el-icon-lock"></i>权限配置</span>
                                         <span class="gov-auth-count">已选 {{ selectedPermissionCount }} 个权限</span>
                                     </div>
+                                    <div class="gov-auth-target" :class="{'is-empty': !selectedUser}">
+                                        <template v-if="selectedUser">
+                                            <i class="el-icon-user-solid"></i>
+                                            <span class="gov-auth-target__label">当前人员</span>
+                                            <span class="gov-auth-target__name">{{ selectedUser.userName }}</span>
+                                            <span class="gov-auth-target__desc" v-if="selectedUser.deptName">{{ selectedUser.deptName }}</span>
+                                        </template>
+                                        <template v-else>
+                                            <i class="el-icon-warning-outline"></i>
+                                            <span>请先在左侧选择人员，再进行权限配置</span>
+                                        </template>
+                                    </div>
                                     <div class="gov-auth-body">
                                         <el-input class="gov-auth-search" v-model="permissionSearch" size="small"
                                                   placeholder="搜索权限名称或编码" prefix-icon="el-icon-search"
@@ -54,10 +67,12 @@
                                         <div class="gov-auth-tree">
                                             <div v-for="group in filteredPermissionGroups" :key="group.id">
                                                 <div class="gov-group-title">
-                                                    {{ group.name }}（{{ group.selectedCount }}/{{ group.permissions.length }}）
+                                                    <span>{{ group.name }}</span>
+                                                    <span class="gov-group-count">{{ group.selectedCount }}/{{ group.permissions.length }}</span>
                                                 </div>
                                                 <div class="gov-check-row" v-for="permission in group.permissions"
-                                                     :key="permission.id">
+                                                     :key="permission.id"
+                                                     :class="{'is-checked': isPermissionSelected(permission.id)}">
                                                     <el-checkbox :value="isPermissionSelected(permission.id)"
                                                                  @change="togglePermission(permission)">{{ permission.name }}</el-checkbox>
                                                     <span class="gov-code">{{ permission.code }}</span>
@@ -74,10 +89,13 @@
                         </el-row>
 
                         <div class="gov-auth-footer">
-                            <el-button size="small" icon="el-icon-refresh" @click="resetSelection"
-                                       :disabled="!selectedUser">重置选择</el-button>
-                            <el-button size="small" type="primary" icon="el-icon-check" :loading="saving"
-                                       :disabled="!selectedUser" @click="savePermissions">保存权限配置</el-button>
+                            <span class="gov-auth-footer__summary">授权对象：<em>{{ selectedUser ? selectedUser.userName : '未选择' }}</em></span>
+                            <div class="gov-auth-footer__actions">
+                                <el-button size="small" icon="el-icon-refresh" @click="resetSelection"
+                                           :disabled="!selectedUser">重置选择</el-button>
+                                <el-button size="small" type="primary" icon="el-icon-check" :loading="saving"
+                                           :disabled="!selectedUser" @click="savePermissions">保存权限配置</el-button>
+                            </div>
                         </div>
                     </div>
                 </div>

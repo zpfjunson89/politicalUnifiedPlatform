@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.renhang.iot.common.util.JsonEnhancer;
 import com.renhang.iot.framwork.annotation.LogInfo;
 import com.renhang.iot.project.entity.Res;
@@ -16,8 +17,10 @@ import com.renhang.iot.project.entity.param.RelateInfoDeleteParam;
 import com.renhang.iot.project.entity.system.SMenuInfo;
 import com.renhang.iot.project.entity.system.SPermissionInfo;
 import com.renhang.iot.project.entity.system.SRoleInfo;
+import com.renhang.iot.project.entity.system.SRoleDataScopeDept;
 import com.renhang.iot.project.entity.system.SRoleMenuInfo;
 import com.renhang.iot.project.entity.system.SRolePermissionInfo;
+import com.renhang.iot.project.mapper.system.SRoleDataScopeDeptMapper;
 import com.renhang.iot.project.service.system.SRoleInfoService;
 import com.renhang.iot.project.service.system.SRoleMenuInfoService;
 import com.renhang.iot.project.service.system.SRolePermissionInfoService;
@@ -25,7 +28,11 @@ import com.renhang.iot.project.web.BaseController;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,6 +58,101 @@ public class RoleInfoController extends BaseController {
  	private SRolePermissionInfoService rolePermissionInfoService;
  	@Autowired
  	private SRoleMenuInfoService roleMenuInfoService;
+ 	@Autowired
+ 	private SRoleDataScopeDeptMapper roleDataScopeDeptMapper;
+
+ 	/**
+ 	 * 查询角色数据范围（A2 数据权限）
+ 	 *
+ 	 * @param id 角色ID
+ 	 * @return {roleId, dataScope, deptIds}
+ 	 */
+ 	@SuppressWarnings("rawtypes")
+ 	@LogInfo(name="查询角色数据范围",logType = LogInfoOperationType.query)
+ 	@RequestMapping(value = "/getRoleDataScope/{id}", method = RequestMethod.GET)
+ 	@ResponseBody
+ 	public ResponseEntity<Res> getRoleDataScope(@PathVariable("id") Integer id) {
+ 		try {
+ 			SRoleInfo role = roleInfoService.getById(id);
+ 			if (role == null) {
+ 				return FAILED("角色不存在");
+ 			}
+ 			Map<String, Object> data = new HashMap<>();
+ 			data.put("roleId", id);
+ 			data.put("dataScope", role.getDataScope() == null ? "1" : role.getDataScope());
+ 			List<SRoleDataScopeDept> list = roleDataScopeDeptMapper.selectList(
+ 					new QueryWrapper<SRoleDataScopeDept>().eq("role_id", id));
+ 			List<String> deptIds = new ArrayList<>();
+ 			if (list != null) {
+ 				for (SRoleDataScopeDept item : list) {
+ 					if (item.getDeptId() != null) {
+ 						deptIds.add(item.getDeptId());
+ 					}
+ 				}
+ 			}
+ 			data.put("deptIds", deptIds);
+ 			return SUCCESS(data);
+ 		} catch (Exception e) {
+ 			logger.error("查询角色数据范围失败，id: {}，errors: {}", id, e.getMessage());
+ 			return FAILED();
+ 		}
+ 	}
+
+ 	/**
+ 	 * 保存角色数据范围（A2 数据权限）
+ 	 *
+ 	 * @param body roleId/dataScope/deptIds
+ 	 * @return
+ 	 */
+ 	@SuppressWarnings({ "unchecked", "rawtypes" })
+ 	@LogInfo(name="保存角色数据范围",logType = LogInfoOperationType.insertOrUpdate)
+ 	@RequestMapping(value = "/saveRoleDataScope", method = RequestMethod.POST)
+ 	@ResponseBody
+ 	public ResponseEntity<Res> saveRoleDataScope(@RequestBody Map<String, Object> body) {
+ 		try {
+ 			if (body == null || body.get("roleId") == null) {
+ 				return FAILED("角色ID不能为空");
+ 			}
+ 			Integer roleId;
+ 			try {
+ 				roleId = Integer.parseInt(body.get("roleId") + "");
+ 			} catch (NumberFormatException e) {
+ 				return FAILED("角色ID格式错误");
+ 			}
+ 			SRoleInfo role = roleInfoService.getById(roleId);
+ 			if (role == null) {
+ 				return FAILED("角色不存在");
+ 			}
+ 			String dataScope = body.get("dataScope") == null ? "1" : body.get("dataScope") + "";
+ 			List<String> deptIds = (List<String>) body.get("deptIds");
+ 			if ("4".equals(dataScope) && (deptIds == null || deptIds.isEmpty())) {
+ 				return FAILED("自定义数据范围至少选择一个部门");
+ 			}
+ 			role.setDataScope(dataScope);
+ 			role.setUpdateTime(new Date());
+ 			roleInfoService.updateById(role);
+ 			// 全量替换自定义部门
+ 			roleDataScopeDeptMapper.delete(
+ 					new QueryWrapper<SRoleDataScopeDept>().eq("role_id", roleId));
+ 			if ("4".equals(dataScope)) {
+ 				Date now = new Date();
+ 				for (String deptId : deptIds) {
+ 					if (deptId == null || deptId.isEmpty()) {
+ 						continue;
+ 					}
+ 					SRoleDataScopeDept item = new SRoleDataScopeDept();
+ 					item.setRoleId(roleId);
+ 					item.setDeptId(deptId);
+ 					item.setCreateTime(now);
+ 					roleDataScopeDeptMapper.insert(item);
+ 				}
+ 			}
+ 			return SUCCESS();
+ 		} catch (Exception e) {
+ 			logger.error("保存角色数据范围失败，params: {}，errors: {}", JsonEnhancer.toJson(body), e.getMessage());
+ 			return FAILED();
+ 		}
+ 	}
 
  	/**
      * 查询所有角色信息

@@ -250,6 +250,26 @@ public class SRoleInfo implements Serializable {
 		this.roleTypeName = roleTypeName;
 	}
 
+	/**
+	 * 数据范围名称（A2 数据权限，展示用）
+	 */
+	public String getDataScopeName() {
+		if (dataScope == null) {
+			return "全部数据";
+		}
+		switch (dataScope) {
+			case "2":
+				return "本部门";
+			case "3":
+				return "本部门及子部门";
+			case "4":
+				return "自定义部门";
+			case "1":
+			default:
+				return "全部数据";
+		}
+	}
+
 	public Integer getUserCount() {
 		return userCount;
 	}

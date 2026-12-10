@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <div th:replace="share::head"></div>
+</head>
+<body>
+<div id="app" v-cloak>
+    <div class="frame-main gov-fill">
+        <div class="main-panel">
+            <div class="padd20">
+                <div class="panel">
+                    <div class="panel-hader">
+                        <i class="el-icon-office-building"></i> 组织机构管理
+                        <span class="panel-hader__extra">维护多级组织架构，组织信息用于人员档案与数据范围</span>
+                    </div>
+                    <div class="panel-body">
+                        <el-row class="gov-auth-row" :gutter="16">
+                            <!-- 左栏：组织树 -->
+                            <el-col :span="9">
+                                <div class="gov-auth-col">
+                                    <div class="gov-auth-toolbar">
+                                        <span class="gov-auth-title"><i class="el-icon-share"></i>组织架构</span>
+                                        <el-input size="small" v-model="filterText" placeholder="搜索组织名称"
+                                                  clearable style="width: 150px; margin-left: auto;"></el-input>
+                                        <el-button size="mini" type="primary" icon="el-icon-plus"
+                                                   @click="addRoot">新增一级组织</el-button>
+                                    </div>
+                                    <div class="gov-auth-tree">
+                                        <el-tree ref="deptTree" :data="deptTree" node-key="id"
+                                                 :props="{label: 'name', children: 'children'}"
+                                                 default-expand-all highlight-current
+                                                 :expand-on-click-node="false"
+                                                 :filter-node-method="filterNode"
+                                                 @node-click="onNodeClick">
+                                            <span class="gov-tree-node" slot-scope="{ node, data }">
+                                                <span class="gov-tree-node__label">
+                                                    <i class="el-icon-folder" v-if="!data.children || !data.children.length"></i>
+                                                    <i class="el-icon-folder-opened" v-else></i>
+                                                    {{ data.name }}
+                                                    <el-tag size="mini" type="info" v-if="data.status === '0'">停用</el-tag>
+                                                </span>
+                                                <span class="gov-tree-node__actions">
+                                                    <el-button type="text" @click.stop="addChild(data)">新增下级</el-button>
+                                                    <el-button type="text" @click.stop="editDept(data, node)">编辑</el-button>
+                                                    <el-button type="text" @click.stop="removeDept(data)">删除</el-button>
+                                                </span>
+                                            </span>
+                                        </el-tree>
+                                        <div class="perm-empty" v-if="!deptTree.length">暂无组织数据，点击右上角“新增一级组织”开始维护</div>
+                                    </div>
+                                </div>
+                            </el-col>
+                            <!-- 右栏：组织信息表单 -->
+                            <el-col :span="15">
+                                <div class="gov-auth-col">
+                                    <div class="gov-auth-toolbar">
+                                        <span class="gov-auth-title"><i class="el-icon-document"></i>组织信息</span>
+                                        <span class="gov-auth-count" v-if="formMode === 'add' && form.parentId">
+                                            上级组织：{{ parentName }}
+                                        </span>
+                                        <span class="gov-auth-count" v-else-if="formMode === 'edit'">
+                                            正在编辑：{{ currentDept ? currentDept.name : '' }}
+                                        </span>
+                                    </div>
+                                    <div class="gov-auth-target" :class="{'is-empty': formMode === ''}">
+                                        <template v-if="formMode !== ''">
+                                            <i class="el-icon-office-building"></i>
+                                            <span class="gov-auth-target__label">{{ formMode === 'add' ? '新增组织' : '编辑组织' }}</span>
+                                            <span class="gov-auth-target__name">{{ form.name || '未命名组织' }}</span>
+                                            <span class="gov-auth-target__desc" v-if="parentName">上级：{{ parentName }}</span>
+                                        </template>
+                                        <template v-else>
+                                            <i class="el-icon-warning-outline"></i>
+                                            <span>在左侧选择组织节点后进行编辑，或点击“新增一级组织”</span>
+                                        </template>
+                                    </div>
+                                    <div class="gov-auth-scroll">
+                                        <el-form v-if="formMode !== ''" :model="form" ref="deptForm"
+                                                 :rules="deptRule" label-width="100px" size="small"
+                                                 class="gov-form-block">
+                                            <el-form-item label="组织名称" prop="name">
+                                                <el-input v-model="form.name" maxlength="100"
+                                                          placeholder="请输入组织名称"></el-input>
+                                            </el-form-item>
+                                            <el-form-item label="组织编码" prop="code">
+                                                <el-input v-model="form.code" maxlength="50"
+                                                          placeholder="如：310101、JD001（选填）"></el-input>
+                                            </el-form-item>
+                                            <el-form-item label="组织类型" prop="deptType">
+                                                <el-input v-model="form.deptType" maxlength="50"
+                                                          placeholder="如：区委政法委 / 街道 / 职能部门（选填）"></el-input>
+                                            </el-form-item>
+                                            <el-form-item label="负责人" prop="managerId">
+                                                <el-select v-model="form.managerId" placeholder="请选择负责人"
+                                                           clearable filterable style="width: 100%;">
+                                                    <el-option v-for="u in users" :key="u.id"
+                                                               :label="u.userName + '（' + u.account + '）'"
+                                                               :value="u.id"></el-option>
+                                                </el-select>
+                                            </el-form-item>
+                                            <el-row :gutter="16">
+                                                <el-col :span="12">
+                                                    <el-form-item label="排序号" prop="sortOrder">
+                                                        <el-input-number v-model="form.sortOrder" :min="0"
+                                                                         :max="9999" style="width: 100%;"></el-input-number>
+                                                    </el-form-item>
+                                                </el-col>
+                                                <el-col :span="12">
+                                                    <el-form-item label="状态" prop="status">
+                                                        <el-radio-group v-model="form.status">
+                                                            <el-radio label="1">启用</el-radio>
+                                                            <el-radio label="0">停用</el-radio>
+                                                        </el-radio-group>
+                                                    </el-form-item>
+                                                </el-col>
+                                            </el-row>
+                                            <el-form-item label="备注" prop="remark">
+                                                <el-input type="textarea" :rows="3" v-model="form.remark"
+                                                          maxlength="500" show-word-limit
+                                                          placeholder="选填"></el-input>
+                                            </el-form-item>
+                                            <el-form-item>
+                                                <el-button type="primary" :loading="saveLoading"
+                                                           @click="saveDept">保存</el-button>
+                                                <el-button @click="cancelEdit">取消</el-button>
+                                            </el-form-item>
+                                        </el-form>
+                                        <div class="perm-empty" v-else>选择左侧组织查看与维护，或在右上角新增组织</div>
+                                    </div>
+                                </div>
+                            </el-col>
+                        </el-row>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+<div th:replace="share::commonjs"></div>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    new Vue({
+        el: '#app',
+        data() {
+            return {
+                // 组织树
+                deptTree: [],
+                // 组织扁平表（父级名称回显）
+                flatDepts: [],
+                // 树搜索关键字
+                filterText: '',
+                // 当前选中组织
+                currentDept: null,
+                // 表单模式: '' | 'add' | 'edit'
+                formMode: '',
+                // 编辑时的原始节点（保留未在表单中的字段）
+                editRaw: null,
+                // 组织表单
+                form: {
+                    id: null,
+                    parentId: null,
+                    name: '',
+                    code: '',
+                    deptType: '',
+                    managerId: null,
+                    sortOrder: 0,
+                    status: '1',
+                    remark: ''
+                },
+                // 表单校验
+                deptRule: {
+                    name: [
+                        {required: true, message: '请输入组织名称', trigger: 'blur'},
+                        {min: 1, max: 100, message: '长度在 1 到 100 个字符', trigger: 'change'}
+                    ]
+                },
+                // 负责人候选
+                users: [],
+                // 保存中
+                saveLoading: false
+            }
+        },
+        computed: {
+            parentName() {
+                if (!this.form.parentId) {
+                    return '';
+                }
+                var hit = this.flatDepts.find(function (d) {
+                    return d.id === this.form.parentId;
+                }.bind(this));
+                return hit ? hit.name : '';
+            }
+        },
+        mounted() {
+            this.loadTree();
+            this.loadUsers();
+        },
+        watch: {
+            filterText(val) {
+                this.$refs.deptTree.filter(val);
+            }
+        },
+        methods: {
+            filterNode(value, data) {
+                if (!value) {
+                    return true;
+                }
+                return data.name && data.name.indexOf(value) !== -1;
+            },
+            // 加载组织树
+            loadTree() {
+                var me = this;
+                axios.post('/iot/departmentInfo/getTreeDepartmentList',
+                    JSON.stringify({condition: {showTree: 'showTree'}}))
+                    .then(function (response) {
+                        var res = response.data;
+                        if (res.code == HTTP.OK) {
+                            me.deptTree = res.data || [];
+                            me.flatDepts = [];
+                            me.flatten(me.deptTree);
+                        } else if (res.code == HTTP.REDIRECT) {
+                            me.$message.error(res.data);
+                            window.location.href = '/selfLogin';
+                        } else {
+                            me.$message.error('查询组织架构失败');
+                        }
+                    })
+                    .catch(function (error) {
+                        console.log(error);
+                    });
+            },
+            // 树转扁平
+            flatten(list) {
+                var me = this;
+                (list || []).forEach(function (item) {
+                    me.flatDepts.push(item);
+                    if (item.children && item.children.length) {
+                        me.flatten(item.children);
+                    }
+                });
+            },
+            // 负责人候选（取用户列表前200）
+            loadUsers() {
+                var me = this;
+                axios.post('/iot/userInfo/getUserInfoList',
+                    JSON.stringify({enablePaging: true, start: 0, pageSize: 200, condition: {}}))
+                    .then(function (response) {
+                        var res = response.data;
+                        if (res.code == HTTP.OK) {
+                            me.users = res.data || [];
+                        }
+                    })
+                    .catch(function (error) {
+                        console.log(error);
+                    });
+            },
+            onNodeClick(data) {
+                this.editDept(data);
+            },
+            // 新增一级组织
+            addRoot() {
+                this.formMode = 'add';
+                this.editRaw = null;
+                this.currentDept = null;
+                this.$refs.deptTree.setCurrentKey(null);
+                this.form = {id: null, parentId: null, name: '', code: '', deptType: '', managerId: null, sortOrder: 0, status: '1', remark: ''};
+            },
+            // 新增下级组织
+            addChild(data) {
+                this.formMode = 'add';
+                this.editRaw = null;
+                this.currentDept = data;
+                this.form = {id: null, parentId: data.id, name: '', code: '', deptType: '', managerId: null, sortOrder: 0, status: '1', remark: ''};
+            },
+            // 编辑组织
+            editDept(data) {
+                this.formMode = 'edit';
+                this.editRaw = data;
+                this.currentDept = data;
+                this.form = {
+                    id: data.id,
+                    parentId: data.parentId,
+                    name: data.name,
+                    code: data.code,
+                    deptType: data.deptType,
+                    managerId: data.managerId,
+                    sortOrder: data.sortOrder || 0,
+                    status: data.status || '1',
+                    remark: data.remark
+                };
+            },
+            // 取消编辑
+            cancelEdit() {
+                this.formMode = '';
+                this.editRaw = null;
+                this.currentDept = null;
+                this.$refs.deptTree.setCurrentKey(null);
+            },
+            // 保存组织
+            saveDept() {
+                var me = this;
+                this.$refs.deptForm.validate(function (valid) {
+                    if (!valid) {
+                        return;
+                    }
+                    var payload;
+                    if (me.formMode === 'edit' && me.editRaw) {
+                        payload = util.clone(me.editRaw);
+                        delete payload.children;
+                        delete payload.userCount;
+                        Object.assign(payload, me.form);
+                        payload.updateTime = new Date();
+                    } else {
+                        payload = util.clone(me.form);
+                        // S_DEPARTMENT_INFO 主键为手动输入（IdType.INPUT），新增时前端生成
+                        payload.id = 'D' + (new Date().getTime()) + Math.floor(Math.random() * 90 + 10);
+                        payload.hasChild = 0;
+                        payload.isDeleted = 0;
+                        payload.createTime = new Date();
+                        delete payload.children;
+                    }
+                    me.saveLoading = true;
+                    axios.post('/iot/departmentInfo/saveOrUpdateDepartment', JSON.stringify(payload))
+                        .then(function (response) {
+                            me.saveLoading = false;
+                            var res = response.data;
+                            if (res.code == HTTP.OK) {
+                                me.$message({message: '保存组织成功', type: 'success'});
+                                me.cancelEdit();
+                                me.loadTree();
+                            } else if (res.code == HTTP.REDIRECT) {
+                                me.$message.error(res.data);
+                                window.location.href = '/selfLogin';
+                            } else {
+                                me.$message.error(res.messages || '保存组织失败');
+                            }
+                        })
+                        .catch(function (error) {
+                            me.saveLoading = false;
+                            console.log(error);
+                        });
+                });
+            },
+            // 删除组织
+            removeDept(data) {
+                var me = this;
+                this.$confirm('确定要删除组织[' + data.name + ']吗？存在下级组织或已关联用户时将无法删除。', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(function () {
+                    axios.get('/iot/departmentInfo/deleteDepartment/' + data.id)
+                        .then(function (response) {
+                            var res = response.data;
+                            if (res.code == HTTP.OK) {
+                                me.$message({message: '删除成功', type: 'success'});
+                                if (me.currentDept && me.currentDept.id === data.id) {
+                                    me.cancelEdit();
+                                }
+                                me.loadTree();
+                            } else {
+                                me.$message.error(res.messages || '删除失败');
+                            }
+                        })
+                        .catch(function (error) {
+                            console.log(error);
+                        });
+                }).catch(function () {
+                });
+            }
+        }
+    });
+    /*]]>*/
+</script>
+</html>

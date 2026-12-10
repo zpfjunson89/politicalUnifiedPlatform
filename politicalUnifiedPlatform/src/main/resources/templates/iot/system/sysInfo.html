@@ -3,6 +3,26 @@
       xmlns:th="http://www.thymeleaf.org">
 <head>
     <div th:replace="share::head"></div>
+    <style>
+  /* 仅作用于本页 panel-hader，不影响 resourcesInfo */
+  .sys-header {
+    /* 以下按你实际对比结果取舍，只保留有差异的项 */
+    height: 40px;                /* 若 resourcesInfo header 是固定高度 */
+    line-height: 40px;
+    padding: 0 20px;
+    background-color: #f5f7fa;   /* 若 resourcesInfo 有背景 */
+    color: #303133;
+    font-size: 16px;
+    font-weight: 600;
+    border-bottom: 1px solid #ebeef5;
+    display: flex;
+    align-items: center;
+  }
+  .sys-header i {
+    color: var(--gov-red);
+    margin-right: 6px;
+  }
+</style>
 </head>
 <body>
 <div id="app" v-cloak >
@@ -10,7 +30,7 @@
         <div class="main-panel">
             <div class="padd20">
                 <div class="panel" v-loading="loading">
-                    <div class="panel-hader">
+                    <div class="panel-hader sys-header">
                         <i class="el-icon-s-tools"></i> 系统管理
                     </div>
                     <div class="panel-sub-hader">

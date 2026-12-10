@@ -12,6 +12,7 @@
                 <div class="panel">
                     <div class="panel-hader">
                         <i class="el-icon-s-check"></i> 角色菜单授权
+                        <span class="panel-hader__extra">通过角色批量维护可访问的系统菜单</span>
                     </div>
                     <div class="panel-body" v-loading="loading" element-loading-text="加载中...">
                         <el-row class="gov-auth-row" :gutter="16">
@@ -47,6 +48,18 @@
                                         <span class="gov-auth-title"><i class="el-icon-menu"></i>菜单权限</span>
                                         <span class="gov-auth-count">已选 {{ selectedMenuCount }} 个菜单</span>
                                     </div>
+                                    <div class="gov-auth-target" :class="{'is-empty': !selectedRole}">
+                                        <template v-if="selectedRole">
+                                            <i class="el-icon-s-custom"></i>
+                                            <span class="gov-auth-target__label">当前角色</span>
+                                            <span class="gov-auth-target__name">{{ selectedRole.roleName }}</span>
+                                            <span class="gov-auth-target__desc" v-if="selectedRole.roleCode">{{ selectedRole.roleCode }}</span>
+                                        </template>
+                                        <template v-else>
+                                            <i class="el-icon-warning-outline"></i>
+                                            <span>请先在左侧选择角色，再进行菜单配置</span>
+                                        </template>
+                                    </div>
                                     <div class="gov-auth-body">
                                         <el-input class="gov-auth-search" v-model="menuSearch" size="small"
                                                   placeholder="搜索菜单名称或编码" prefix-icon="el-icon-search"
@@ -72,10 +85,13 @@
                         </el-row>
 
                         <div class="gov-auth-footer">
-                            <el-button size="small" icon="el-icon-refresh" @click="resetSelection"
-                                       :disabled="!selectedRole">重置选择</el-button>
-                            <el-button size="small" type="primary" icon="el-icon-check" :loading="saving"
-                                       :disabled="!selectedRole" @click="saveMenus">保存菜单配置</el-button>
+                            <span class="gov-auth-footer__summary">授权对象：<em>{{ selectedRole ? selectedRole.roleName : '未选择' }}</em></span>
+                            <div class="gov-auth-footer__actions">
+                                <el-button size="small" icon="el-icon-refresh" @click="resetSelection"
+                                           :disabled="!selectedRole">重置选择</el-button>
+                                <el-button size="small" type="primary" icon="el-icon-check" :loading="saving"
+                                           :disabled="!selectedRole" @click="saveMenus">保存菜单配置</el-button>
+                            </div>
                         </div>
                     </div>
                 </div>

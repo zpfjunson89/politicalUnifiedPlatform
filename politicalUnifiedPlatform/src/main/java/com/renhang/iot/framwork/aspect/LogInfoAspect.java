@@ -89,70 +89,70 @@ public class LogInfoAspect {
 			// 获取请求详情
 			HttpServletRequest request = attributes.getRequest();
 			String path=request.getServletPath();
-			if(path.equals("/error")) {
-				return "";
+			if (!"/error".equals(path)) {   // /error 请求跳过日志记录即可，不动返回值
+				// 提前提取用户信息
+			    TokenUserVo userVo = null;
+			    if (request != null) {
+			        userVo = tokenObtainUtils.getUserInfo(request);
+			    }
+			    final TokenUserVo finalUserVo = userVo; 
+				String requestParam = getRequestParam(args,request );
+				LogEntity log = builderLogEntity(ex, startTime, requestParam,request,result);
+				MethodSignature methodSignature= (MethodSignature) process.getSignature();
+				Method method= methodSignature.getMethod();
+				Object finalResult = result;
+				executor.execute(() -> {
+						try {
+							LogInfo logInfo = null;
+							String logTypeValue="操作";
+							if(null != method && method.isAnnotationPresent(LogInfo.class)) {
+								logInfo =  method.getAnnotation(LogInfo.class);
+								String name=logInfo.name();
+								log.setLogTitle(name);
+								log.setInterfaceFunction(logInfo.interfaceFunction().name());
+								log.setInterfaceType(logInfo.interfaceType().name());
+								String logTypeKey=logInfo.logType().name();
+								logTypeValue=LogInfoOperationType.getValByKey(logTypeKey);
+								log.setCorpName(logInfo.modelName());
+							}
+							log.setLogType(logTypeValue);
+							if(StringUtils.isEmpty(log.getLogTitle())){
+								log.setLogTitle("未知接口");
+							}
+							if(null != method && method.isAnnotationPresent(LogInfo.class)) {
+								logInfo = method.getAnnotation(LogInfo.class);
+							}
+							if(StringUtils.isBlank(log.getRequestUri())){
+								logger.error("保存到接口日志记录，无法获取到请求地址 log.getRequestUri");
+							}
+							buildResultStatus(finalResult, log, logInfo);
+							int successFlag = "否".equals(log.getIsException()) ? 0 : 1;
+							log.setSuccessFlag(successFlag);
+							
+							String account="";
+							// 使用提前提取的信息，而不是在异步中访问request
+			                if (finalUserVo != null) {
+			                	account=finalUserVo.getAccount() + "";
+			                }
+			                log.setCreateBy(account);
+		                    log.setCreateByName(account);
+		                    //张三 在某时间 操作 某功能
+							String remark="账号"+"'"+account+"'"+"在"+DateUtils.format(log.getCreateDate())+"操作"+log.getLogTitle();
+							
+							log.setRemark(remark);
+							// 输出日志
+							logService.insertLog(log);
+						}catch (Exception e){
+							e.printStackTrace();
+							logger.error("接口日志插入数据库异常,",e);
+						}
+				});
 			}
-			// 提前提取用户信息
-		    TokenUserVo userVo = null;
-		    if (request != null) {
-		        userVo = tokenObtainUtils.getUserInfo(request);
-		    }
-		    final TokenUserVo finalUserVo = userVo; 
-			String requestParam = getRequestParam(args,request );
-			LogEntity log = builderLogEntity(ex, startTime, requestParam,request,result);
-			MethodSignature methodSignature= (MethodSignature) process.getSignature();
-			Method method= methodSignature.getMethod();
-			Object finalResult = result;
-			executor.execute(() -> {
-					try {
-						LogInfo logInfo = null;
-						String logTypeValue="操作";
-						if(null != method && method.isAnnotationPresent(LogInfo.class)) {
-							logInfo =  method.getAnnotation(LogInfo.class);
-							String name=logInfo.name();
-							log.setLogTitle(name);
-							log.setInterfaceFunction(logInfo.interfaceFunction().name());
-							log.setInterfaceType(logInfo.interfaceType().name());
-							String logTypeKey=logInfo.logType().name();
-							logTypeValue=LogInfoOperationType.getValByKey(logTypeKey);
-							log.setCorpName(logInfo.modelName());
-						}
-						log.setLogType(logTypeValue);
-						if(StringUtils.isEmpty(log.getLogTitle())){
-							log.setLogTitle("未知接口");
-						}
-						if(null != method && method.isAnnotationPresent(LogInfo.class)) {
-							logInfo = method.getAnnotation(LogInfo.class);
-						}
-						if(StringUtils.isBlank(log.getRequestUri())){
-							logger.error("保存到接口日志记录，无法获取到请求地址 log.getRequestUri");
-						}
-						buildResultStatus(finalResult, log, logInfo);
-						int successFlag = "否".equals(log.getIsException()) ? 0 : 1;
-						log.setSuccessFlag(successFlag);
-						
-						String account="";
-						// 使用提前提取的信息，而不是在异步中访问request
-		                if (finalUserVo != null) {
-		                	account=finalUserVo.getAccount() + "";
-		                }
-		                log.setCreateBy(account);
-	                    log.setCreateByName(account);
-	                    //张三 在某时间 操作 某功能
-						String remark="账号"+"'"+account+"'"+"在"+DateUtils.format(log.getCreateDate())+"操作"+log.getLogTitle();
-						
-						log.setRemark(remark);
-						// 输出日志
-						logService.insertLog(log);
-					}catch (Exception e){
-						e.printStackTrace();
-						logger.error("接口日志插入数据库异常,",e);
-					}
-			});
-		}
-		if(result instanceof ErrorDetailModel){
-			return ((ErrorDetailModel)result).getResult();
-		}
+			if(result instanceof ErrorDetailModel){
+				return ((ErrorDetailModel)result).getResult();
+			}
+			}
+			
 		return result;
 	}
 

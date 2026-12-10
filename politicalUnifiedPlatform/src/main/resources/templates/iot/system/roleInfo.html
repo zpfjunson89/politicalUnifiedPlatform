@@ -13,7 +13,7 @@
 		                    <el-col :span="24">
 		                        <el-form ref="form" :model="searchForm" label-width="80px"  class="form-cont">
 		                            <el-col :span="5">
-		                                <el-select v-model="searchForm.searchText" placeholder="请选择角色" clearable size="medium" >
+		                                <el-select v-model="searchForm.searchText" placeholder="请选择角色" style="width:100%" clearable size="medium" >
 		                                    <el-option
 		                                            v-for="item in roleArray"
 		                                            :key="item.id"
@@ -22,8 +22,10 @@
 		                                    </el-option>
 		                                </el-select>
 		                            </el-col>
-		                            <el-button type="primary" size="small"  @click="getRoleList">查询</el-button>
-		                            <el-button type="success" size="small"   @click="showDialog(true)">新增</el-button>
+		                            <el-col :span="5">
+		                            	<el-button type="primary" size="small"  @click="getRoleList">查询</el-button>
+		                            	<el-button type="success" size="small"   @click="showDialog(true)">新增</el-button>
+		                            </el-col>
 		                        </el-form>
 		                    </el-col>
 		        </el-row>
@@ -61,6 +63,11 @@
 			                    align="center">
 			            </el-table-column>
 			            <el-table-column
+			                    label="数据范围"
+			                    property="dataScopeName"
+			                    align="center">
+			            </el-table-column>
+			            <el-table-column
 			                    label="创建时间"
 			                    property="createTime"
 			                    align="center">
@@ -68,6 +75,7 @@
 			            <el-table-column label="操作"  align="left">
 			                <template slot-scope="scope">
 			                    <el-button size="mini" type="text" icon="el-icon-edit" style="color: #E6A23C;" @click="editRole(scope.$index, scope.row)">编辑</el-button>
+			                    <el-button size="mini" type="text" icon="el-icon-set-up" style="color: #409EFF;" @click="openDataScope(scope.row)">数据范围</el-button>
 			                    <el-button size="mini" type="text" icon="el-icon-delete" style="color: #F56C6C;" @click="deleteRole(scope.$index, scope.row)">删除</el-button>
 			                </template>
 			            </el-table-column>
@@ -110,6 +118,36 @@
 		                </el-form-item>
 		            </el-form>
 		        </el-dialog>
+		<!-- 数据范围配置面板（A2） -->
+		<el-dialog title="数据范围配置" :visible.sync="scopeDialogVisible" width="520px">
+			<button type="button" aria-label="Close" class="el-dialog__headerbtn" @click="scopeDialogVisible=false"><i class="el-dialog__close el-icon el-icon-circle-close"></i></button>
+			<div class="gov-auth-target" v-if="scopeForm.roleName">
+				<i class="el-icon-s-custom"></i>
+				<span class="gov-auth-target__label">授权角色</span>
+				<span class="gov-auth-target__name">{{ scopeForm.roleName }}</span>
+				<span class="gov-auth-target__desc">数据范围决定该角色可见的业务数据</span>
+			</div>
+			<el-form label-width="100px" size="small" style="margin-top: 12px;">
+				<el-form-item label="数据范围">
+					<el-radio-group v-model="scopeForm.dataScope">
+						<el-radio label="1">全部数据</el-radio>
+						<el-radio label="2">本部门</el-radio>
+						<el-radio label="3">本部门及子部门</el-radio>
+						<el-radio label="4">自定义部门</el-radio>
+					</el-radio-group>
+				</el-form-item>
+				<el-form-item label="选择部门" v-if="scopeForm.dataScope === '4'">
+					<div class="gov-auth-tree" style="max-height: 260px;">
+						<el-tree ref="scopeTree" :data="deptTree" node-key="id" show-checkbox
+						         default-expand-all :props="{label: 'name', children: 'children'}"></el-tree>
+					</div>
+				</el-form-item>
+				<el-form-item>
+					<el-button type="primary" :loading="scopeLoading" @click="saveDataScope">保存</el-button>
+					<el-button @click="scopeDialogVisible=false">取消</el-button>
+				</el-form-item>
+			</el-form>
+		</el-dialog>
 		<div>
         </div>
     </div>
@@ -143,6 +181,16 @@
                 // 当前页
                 currentPage: 1,
                 roleArray:[],
+                // 数据范围配置（A2）
+                scopeDialogVisible: false,
+                scopeLoading: false,
+                scopeForm: {
+                    roleId: null,
+                    roleName: '',
+                    dataScope: '1'
+                },
+                // 组织树（自定义数据范围选择）
+                deptTree: [],
                 // form表单
                 role: {
                     id: null,
@@ -173,6 +221,8 @@
             this.getRoleTypeList();
             // 加载角色
             this.getSelectRoleList();
+            // 加载组织树
+            this.loadDeptTree();
         },
         methods: {
         	tableRowClassName({row, rowIndex}) {
@@ -338,6 +388,90 @@
                 }).catch(() => {
 
                 });
+            },
+            /**
+             * 加载组织树（数据范围自定义部门选择）
+             */
+            loadDeptTree() {
+                var me = this;
+                axios.post('/iot/departmentInfo/getTreeDepartmentList',
+                    JSON.stringify({condition: {showTree: 'showTree'}}))
+                    .then(function (response) {
+                        let res = response.data;
+                        if (res.code == HTTP.OK) {
+                            me.deptTree = res.data || [];
+                        }
+                    })
+                    .catch(function (error) {
+                        console.log(error)
+                    });
+            },
+            /**
+             * 打开数据范围配置（A2）
+             */
+            openDataScope(row) {
+                var me = this;
+                axios.get('/iot/roleInfo/getRoleDataScope/' + row.id)
+                    .then(function (response) {
+                        let res = response.data;
+                        if (res.code == HTTP.OK) {
+                            me.scopeForm = {
+                                roleId: row.id,
+                                roleName: row.roleName,
+                                dataScope: res.data.dataScope || '1'
+                            };
+                            me.scopeDialogVisible = true;
+                            me.$nextTick(function () {
+                                if (me.$refs.scopeTree) {
+                                    me.$refs.scopeTree.setCheckedKeys(res.data.deptIds || []);
+                                }
+                            });
+                        } else {
+                            me.$message.error(res.messages || '加载数据范围失败');
+                        }
+                    })
+                    .catch(function (error) {
+                        console.log(error)
+                    });
+            },
+            /**
+             * 保存数据范围（A2）
+             */
+            saveDataScope() {
+                var me = this;
+                var deptIds = [];
+                if (me.scopeForm.dataScope === '4') {
+                    deptIds = me.$refs.scopeTree ? me.$refs.scopeTree.getCheckedKeys() : [];
+                    if (!deptIds.length) {
+                        me.$message.warning('请至少勾选一个部门');
+                        return;
+                    }
+                }
+                me.scopeLoading = true;
+                axios.post('/iot/roleInfo/saveRoleDataScope',
+                    JSON.stringify({
+                        roleId: me.scopeForm.roleId,
+                        dataScope: me.scopeForm.dataScope,
+                        deptIds: deptIds
+                    }))
+                    .then(function (response) {
+                        me.scopeLoading = false;
+                        let res = response.data;
+                        if (res.code == HTTP.OK) {
+                            me.scopeDialogVisible = false;
+                            me.$message({message: '数据范围保存成功', type: 'success'});
+                            me.getRoleList();
+                        } else if (res.code == HTTP.REDIRECT) {
+                            me.$message.error(res.data);
+                            window.location.href = '/selfLogin';
+                        } else {
+                            me.$message.error(res.messages || '保存数据范围失败');
+                        }
+                    })
+                    .catch(function (error) {
+                        me.scopeLoading = false;
+                        console.log(error)
+                    });
             },
             /**
              * 翻页

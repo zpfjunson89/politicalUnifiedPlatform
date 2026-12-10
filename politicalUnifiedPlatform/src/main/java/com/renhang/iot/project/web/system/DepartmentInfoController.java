@@ -15,7 +15,9 @@ import com.renhang.iot.project.entity.enums.LogInfoOperationType;
 import com.renhang.iot.project.entity.enums.ResultEnum;
 import com.renhang.iot.project.entity.param.QueryParam;
 import com.renhang.iot.project.entity.system.SDepartmentInfo;
+import com.renhang.iot.project.entity.system.SUserInfo;
 import com.renhang.iot.project.service.system.SDepartmentInfoService;
+import com.renhang.iot.project.service.system.SUserInfoService;
 import com.renhang.iot.project.web.BaseController;
 
 import java.util.List;
@@ -42,6 +44,8 @@ public class DepartmentInfoController extends BaseController {
     private CommonlyUsedUtils commonlyUsedUtils;
 	@Autowired
  	private SDepartmentInfoService departmentInfoInfoService;
+	@Autowired
+	private SUserInfoService userInfoService;
 	/**
      * 查询树形部门
      *
@@ -105,6 +109,17 @@ public class DepartmentInfoController extends BaseController {
             if (null == id) {
                 return FAILED(ResultEnum.PARAM_ERROR.getCode(),
                         ResultEnum.PARAM_ERROR.getMessages() + "|部门ID不能为空");
+            }
+            // 存在子组织或已关联用户时禁止删除（A1）
+            long children = departmentInfoInfoService.count(
+                    new QueryWrapper<SDepartmentInfo>().eq("parent_id", id).eq("is_deleted", 0));
+            if (children > 0) {
+                return FAILED("该组织存在下级组织，请先删除或调整下级组织");
+            }
+            long users = userInfoService.count(
+                    new QueryWrapper<SUserInfo>().eq("department_id", id).eq("is_deleted", 0));
+            if (users > 0) {
+                return FAILED("该组织已关联用户，请先调整用户所属组织");
             }
             departmentInfoInfoService.removeById(id);
             return SUCCESS();

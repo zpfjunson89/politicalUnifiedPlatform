@@ -88,10 +88,17 @@ public class SUserInfo implements Serializable {
      * 所属部门ID
      */
     @TableField("department_id")
-    private Integer departmentId;
+    private String departmentId;
     @TableField(exist=false)
     private String deptName;
-      
+
+      /**
+     * 关联人员ID（A1 组织与人员分离，对应 s_person_info.id）
+     */
+    @TableField("person_id")
+    private Long personId;
+    @TableField(exist=false)
+    private String personName;
       
 
     /**
@@ -293,11 +300,11 @@ public class SUserInfo implements Serializable {
           this.avatar = avatar;
       }
     
-    public Integer getDepartmentId() {
+    public String getDepartmentId() {
         return departmentId;
     }
 
-      public void setDepartmentId(Integer departmentId) {
+      public void setDepartmentId(String departmentId) {
           this.departmentId = departmentId;
       }
     
@@ -468,6 +475,18 @@ public class SUserInfo implements Serializable {
 	}
 	public void setDeptName(String deptName) {
 		this.deptName = deptName;
+	}
+	public Long getPersonId() {
+		return personId;
+	}
+	public void setPersonId(Long personId) {
+		this.personId = personId;
+	}
+	public String getPersonName() {
+		return personName;
+	}
+	public void setPersonName(String personName) {
+		this.personName = personName;
 	}
 	public String getUserRoleName() {
 		return userRoleName;

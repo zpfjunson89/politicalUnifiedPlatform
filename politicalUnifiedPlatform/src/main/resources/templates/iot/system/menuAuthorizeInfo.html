@@ -12,30 +12,52 @@
                 <div class="panel">
                     <div class="panel-hader">
                         <i class="el-icon-s-check"></i> 菜单授权
+                        <span class="panel-hader__extra">按人员或角色分配可访问的系统菜单</span>
                     </div>
                     <div class="panel-body">
-                        <el-row :gutter="16">
-                            <el-col :span="12">
-                                <div class="gov-quick" @click="goTo('/iot/redirect/menuAuthorizeUserInfo')">
-                                    <i class="el-icon-user"></i>
-                                    <span>人员菜单授权</span>
-                                </div>
-                            </el-col>
-                            <el-col :span="12">
-                                <div class="gov-quick" @click="goTo('/iot/redirect/menuAuthorizeRoleInfo')">
-                                    <i class="el-icon-s-custom"></i>
-                                    <span>角色菜单授权</span>
-                                </div>
-                            </el-col>
-                        </el-row>
+                        <div class="gov-intro">
+                            <i class="el-icon-info"></i>
+                            <span>菜单授权用于配置账号可访问的系统功能入口。调整个别人员菜单请使用“人员菜单授权”；按岗位、职责统一维护一批用户的菜单请使用“角色菜单授权”。</span>
+                        </div>
 
-                        <div class="horizontal_line"></div>
-                        <p class="gov-text-secondary" style="line-height: 1.9; margin: 0;">
-                            <i class="el-icon-info"></i> 使用说明<br>
-                            1. 人员菜单授权：直接为用户分配菜单，适用于个别用户菜单调整；<br>
-                            2. 角色菜单授权：通过角色批量管理菜单，用户继承角色菜单；<br>
-                            3. 菜单变更后需要重新登录或刷新菜单缓存才能生效。
-                        </p>
+                        <div class="gov-entry-grid">
+                            <div class="gov-entry" @click="goTo('/iot/redirect/menuAuthorizeUserInfo')">
+                                <div class="gov-entry__icon"><i class="el-icon-user"></i></div>
+                                <div class="gov-entry__body">
+                                    <div class="gov-entry__title">人员菜单授权</div>
+                                    <p class="gov-entry__desc">直接为指定人员勾选可访问的系统菜单，适用于个别人员的菜单调整与临时开放。</p>
+                                    <div class="gov-entry__tags">
+                                        <span class="gov-tag is-danger">单独配置</span>
+                                        <span class="gov-tag">即时调整</span>
+                                        <span class="gov-tag">菜单管控</span>
+                                    </div>
+                                </div>
+                                <span class="gov-entry__arrow"><i class="el-icon-arrow-right"></i></span>
+                            </div>
+
+                            <div class="gov-entry is-blue" @click="goTo('/iot/redirect/menuAuthorizeRoleInfo')">
+                                <div class="gov-entry__icon"><i class="el-icon-s-custom"></i></div>
+                                <div class="gov-entry__body">
+                                    <div class="gov-entry__title">角色菜单授权</div>
+                                    <p class="gov-entry__desc">通过角色统一维护可访问的菜单，人员继承所属角色的菜单范围，适用于按岗位、职责配置。</p>
+                                    <div class="gov-entry__tags">
+                                        <span class="gov-tag is-gold">批量授权</span>
+                                        <span class="gov-tag">角色继承</span>
+                                        <span class="gov-tag">统一维护</span>
+                                    </div>
+                                </div>
+                                <span class="gov-entry__arrow"><i class="el-icon-arrow-right"></i></span>
+                            </div>
+                        </div>
+
+                        <div class="gov-notes">
+                            <div class="gov-notes__title"><i class="el-icon-info"></i>使用说明</div>
+                            <ol>
+                                <li><strong>人员菜单授权</strong>：直接为用户分配菜单，适用于个别用户菜单调整；</li>
+                                <li><strong>角色菜单授权</strong>：通过角色批量管理菜单，用户继承角色菜单；</li>
+                                <li>菜单变更后需要重新登录或刷新菜单缓存才能生效。</li>
+                            </ol>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -131,6 +131,16 @@ a {
     font-size: 16px;
 }
 
+/* 面板标题右侧辅助说明 */
+.panel-hader__extra,
+.panel-header__extra {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--gov-text-3);
+    letter-spacing: 0.5px;
+}
+
 .panel-sub-hader {
     display: flex;
     align-items: center;
@@ -484,6 +494,20 @@ a {
 
 .el-table--striped .el-table__body tr.el-table__row--striped td {
     background: #FAFBFD;
+}
+
+/* 斑马纹（页面通过 row-class-name 返回 success-row） */
+.el-table .success-row td {
+    background: #FAFBFD;
+}
+
+/* 当前选中行：左侧政法红标识条 */
+.el-table__body tr.current-row > td {
+    background: var(--gov-red-soft);
+}
+
+.el-table__body tr.current-row > td:first-child {
+    box-shadow: inset 3px 0 0 var(--gov-red);
 }
 
 .el-table--enable-row-hover .el-table__body tr:hover > td {
@@ -1124,7 +1148,201 @@ a {
 /* ==================== 授权配置页通用布局（菜单 / 权限 / 角色授权） ==================== */
 
 /*
- * 结构：panel-body >（el-row.gov-auth-row + .gov-auth-footer）
+ * 授权入口页：panel-body >（.gov-intro + .gov-entry-grid + .gov-notes）
+ */
+
+/* 入口页顶部说明条 */
+.gov-intro {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--gov-text-2);
+    background: linear-gradient(90deg, var(--gov-red-soft), #FFFFFF);
+    border: 1px solid #F0D4D6;
+    border-left: 3px solid var(--gov-red);
+    border-radius: var(--gov-radius);
+}
+
+.gov-intro > i {
+    flex: 0 0 auto;
+    font-size: 16px;
+    color: var(--gov-red);
+}
+
+/* 授权方式入口卡片 */
+.gov-entry-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.gov-entry {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px;
+    background: var(--gov-card);
+    border: 1px solid var(--gov-line);
+    border-radius: var(--gov-radius-lg);
+    box-shadow: var(--gov-shadow-1);
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.gov-entry::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gov-red), var(--gov-gold));
+    opacity: 0;
+    transition: opacity 0.18s ease;
+}
+
+.gov-entry:hover {
+    border-color: #E8BFC1;
+    box-shadow: var(--gov-shadow-2);
+    transform: translateY(-2px);
+}
+
+.gov-entry:hover::before {
+    opacity: 1;
+}
+
+.gov-entry__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    flex: 0 0 auto;
+    border-radius: 10px;
+    font-size: 26px;
+    color: var(--gov-red);
+    background: var(--gov-red-soft);
+}
+
+.gov-entry.is-blue .gov-entry__icon {
+    color: var(--gov-blue);
+    background: #EDF2F9;
+}
+
+.gov-entry__body {
+    flex: 1;
+    min-width: 0;
+}
+
+.gov-entry__title {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--gov-text);
+    letter-spacing: 1px;
+}
+
+.gov-entry__desc {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--gov-text-2);
+}
+
+.gov-entry__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.gov-entry__arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    font-size: 16px;
+    color: var(--gov-text-3);
+    background: #F4F6FA;
+    transition: color 0.18s ease, background 0.18s ease;
+}
+
+.gov-entry:hover .gov-entry__arrow {
+    color: #FFFFFF;
+    background: var(--gov-red);
+}
+
+/* 使用说明 */
+.gov-notes {
+    padding: 14px 18px 16px;
+    background: #FAFBFD;
+    border: 1px dashed var(--gov-line-strong);
+    border-radius: var(--gov-radius-lg);
+}
+
+.gov-notes__title {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gov-text);
+    letter-spacing: 0.5px;
+}
+
+.gov-notes__title i {
+    margin-right: 6px;
+    color: var(--gov-red);
+}
+
+.gov-notes ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: gov-note;
+}
+
+.gov-notes li {
+    position: relative;
+    padding: 4px 0 4px 30px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--gov-text-2);
+    counter-increment: gov-note;
+}
+
+.gov-notes li::before {
+    content: counter(gov-note);
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--gov-red);
+    background: var(--gov-red-soft);
+    border: 1px solid #E8BFC1;
+    border-radius: 50%;
+}
+
+.gov-notes li strong {
+    color: var(--gov-text);
+    font-weight: 600;
+}
+
+/*
+ * 授权工作页：panel-body >（el-row.gov-auth-row + .gov-auth-footer）
  * 左栏为人员/角色列表，右栏为菜单树 / 权限清单 / 角色清单。
  */
 .gov-auth-row {
@@ -1159,6 +1377,12 @@ a {
     border-bottom: 1px solid var(--gov-line);
 }
 
+/* 控件较多的工具栏允许换行（A1 账号/人员列表） */
+.gov-auth-toolbar--wrap {
+    flex-wrap: wrap;
+    row-gap: 8px;
+}
+
 .gov-auth-title {
     display: flex;
     align-items: center;
@@ -1178,6 +1402,46 @@ a {
     color: var(--gov-text-3);
 }
 
+/* 当前授权对象状态条 */
+.gov-auth-target {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--gov-text-2);
+    background: #F8FAFD;
+    border-bottom: 1px solid var(--gov-line);
+}
+
+.gov-auth-target > i {
+    flex: 0 0 auto;
+    font-size: 15px;
+    color: var(--gov-red);
+}
+
+.gov-auth-target__label {
+    color: var(--gov-text-3);
+}
+
+.gov-auth-target__name {
+    font-weight: 600;
+    color: var(--gov-text);
+}
+
+.gov-auth-target__desc {
+    color: var(--gov-text-3);
+}
+
+.gov-auth-target.is-empty {
+    color: var(--gov-text-3);
+}
+
+.gov-auth-target.is-empty > i {
+    color: var(--gov-gold);
+}
+
 .gov-auth-body {
     display: flex;
     flex-direction: column;
@@ -1189,6 +1453,11 @@ a {
 .gov-auth-body > .el-table {
     flex: 1;
     min-height: 0;
+}
+
+/* 左栏列表行可点击选择 */
+.gov-auth-body .el-table .el-table__body tr.el-table__row {
+    cursor: pointer;
 }
 
 .gov-auth-body > .el-pagination {
@@ -1227,31 +1496,133 @@ a {
     min-height: 100%;
 }
 
+/* 组织树节点（A1 组织与人员：悬停显示行内操作） */
+.gov-tree-node {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding-right: 4px;
+}
+
+.gov-tree-node__label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gov-tree-node__actions {
+    display: none;
+    flex: 0 0 auto;
+}
+
+.gov-tree-node:hover .gov-tree-node__actions {
+    display: inline-flex;
+}
+
+.gov-tree-node__actions .el-button {
+    margin: 0 0 0 6px;
+    padding: 0;
+    font-size: 12px;
+}
+
+/* 两栏工作页右侧滚动内容区（表单等） */
+.gov-auth-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 14px 16px;
+}
+
+.gov-form-block {
+    max-width: 760px;
+}
+
 .gov-auth-footer {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
     gap: 10px;
     flex: 0 0 auto;
-    padding-top: 12px;
+    margin: 12px -16px -16px;
+    padding: 12px 16px;
+    background: #FAFBFD;
+    border-top: 1px solid var(--gov-line);
+}
+
+.gov-auth-footer__summary {
+    margin-right: auto;
+    font-size: 13px;
+    color: var(--gov-text-3);
+}
+
+.gov-auth-footer__summary em {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--gov-red);
+}
+
+.gov-auth-footer__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 /* 权限分组清单（人员 / 角色权限授权通用） */
 .gov-group-title {
-    padding: 8px 4px 6px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 4px;
+    padding: 7px 10px;
     font-size: 13px;
     font-weight: 600;
-    color: var(--gov-text-2);
+    color: var(--gov-text);
+    background: #F6F8FB;
+    border-left: 3px solid var(--gov-red);
+    border-radius: 0 3px 3px 0;
+}
+
+.gov-group-title:first-child {
+    margin-top: 2px;
+}
+
+.gov-group-count {
+    margin-left: auto;
+    padding: 0 8px;
+    height: 20px;
+    line-height: 18px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gov-red);
+    background: #FDF3F4;
+    border: 1px solid #F0D4D6;
+    border-radius: 10px;
+    white-space: nowrap;
 }
 
 .gov-check-row {
     display: flex;
     align-items: center;
-    padding: 2px 4px;
+    padding: 3px 6px;
     border-radius: 3px;
+    transition: background 0.15s ease;
 }
 
 .gov-check-row:hover {
     background: #F6F9FD;
+}
+
+/* 已勾选的权限项 */
+.gov-check-row.is-checked {
+    background: var(--gov-red-soft);
+}
+
+.gov-check-row.is-checked .el-checkbox__label {
+    color: var(--gov-text);
 }
 
 .gov-check-row .el-checkbox {
@@ -1318,7 +1689,6 @@ a {
     position: relative;
     border-radius: var(--gov-radius);
 }
-
 .nav-aside .el-menu-item.is-active {
     background: linear-gradient(90deg, #A61B22 0%, #8E1622 100%) !important;
     box-shadow: 0 4px 12px rgba(176, 31, 36, 0.32);
@@ -1344,6 +1714,39 @@ a {
     box-shadow: 0 0 0 1px var(--gov-red);
 }
 
+/* ==================== 用户详情-权限Tab ==================== */
+
+.user-perm-pane .perm-block {
+    margin-bottom: 18px;
+}
+
+.user-perm-pane .perm-block:last-child {
+    margin-bottom: 0;
+}
+
+.user-perm-pane .perm-count {
+    color: var(--gov-red);
+    font-weight: 600;
+}
+
+.user-perm-pane .perm-empty {
+    padding: 14px 0;
+    text-align: center;
+    color: var(--gov-text-3);
+    font-size: 13px;
+    background: var(--gov-bg);
+    border: 1px dashed var(--gov-line);
+    border-radius: var(--gov-radius);
+}
+
+.user-perm-pane .perm-menu-tree {
+    max-height: 220px;
+    overflow: auto;
+    padding: 8px 12px;
+    border: 1px solid var(--gov-line);
+    border-radius: var(--gov-radius);
+}
+
 /* ==================== 响应式 ==================== */
 
 @media (max-width: 1280px) {
@@ -1364,6 +1767,10 @@ a {
     .gov-stat-grid,
     .gov-quick-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gov-entry-grid {
+        grid-template-columns: 1fr;
     }
 
     .gov-page-header {

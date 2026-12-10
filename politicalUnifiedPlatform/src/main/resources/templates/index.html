@@ -70,7 +70,7 @@
             <!-- 左侧深色导航 -->
             <el-aside class="nav-aside" :width="isCollapse ? '64px' : '260px'">
                 <el-menu
-			    :default-active="currentPath"
+			    :default-active="activeMenu"
 			    class="el-menu-vertical"
 			    background-color="transparent"
 			    text-color="#b8c4d9"
@@ -145,7 +145,8 @@
         el: '#app',
         data: {
             isCollapse: false,
-            currentPath: '/iot/redirect/home',
+            currentPath: '/iot/redirect/home',   // 只给 iframe，可带 ?t=
+            activeMenu: '/iot/redirect/home',    // 只给菜单，永远不带 ?t=
             menuList: [],
             defaultHeight: 600,
             currentUser: {
@@ -175,8 +176,8 @@
                 this.currentPath = url + '?t=' + Math.random();
             },
             menuActive(index, path) {
-                var url = (index || path[1]) + '?t=' + Math.random();
-                this.currentPath = url;
+            	this.activeMenu = index || path[1];
+                this.currentPath = (index || path[1]) + '?t=' + Math.random();
             },
             getMenuList() {
                 var me = this;
@@ -204,7 +205,7 @@
                             me.currentUser = res.data;
                             var avatar = me.currentUser.avatar;
                             if (avatar) {
-                                me.imgSrc = '/iot' + avatar;
+                                me.imgSrc = '/iot/' + avatar;
                             }
                             if (window.setMark) window.setMark(me.currentUser.account);
                         } else if (res.code == HTTP.REDIRECT) {

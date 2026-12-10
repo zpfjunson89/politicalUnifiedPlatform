@@ -14,6 +14,7 @@
         <result column="email" property="email" />
         <result column="avatar" property="avatar" />
         <result column="department_id" property="departmentId" />
+        <result column="person_id" property="personId" />
         <result column="position" property="position" />
         <result column="user_type" property="userType" />
         <result column="status" property="status" />
@@ -32,7 +33,7 @@
     <!-- 通用查询结果列 -->
     <sql id="Base_Column_List">
         a.id, a.auth_user_id, a.account, a.user_name, a.PASSWORD, a.gender, a.mobile, a.email, a.avatar, 
-        a.department_id, a.position, a.user_type, a.status, a.last_login_time, a.last_login_ip, a.login_fail_count, 
+        a.department_id, a.person_id, a.position, a.user_type, a.status, a.last_login_time, a.last_login_ip, a.login_fail_count, 
         a.sign_data_content, a.is_deleted, a.create_time, a.update_time, a.create_by, a.update_by, a.remark, 
         a.role_sign_data_content, a.menu_sign_data_content,a.notify_way,a.open_id
     </sql>
@@ -42,6 +43,7 @@
     <select id="count" parameterType="com.renhang.iot.project.entity.param.QueryParam" resultType="java.lang.Long">
        SELECT COUNT(*) FROM S_USER_INFO a
        left join S_DEPARTMENT_INFO d on(a.department_id=d.id)
+       left join s_person_info p on(a.person_id=p.id)
         <where>
              <if test="condition.userName != null and condition.userName != ''">
                 and a.user_name like '%'||#{condition.userName}||'%' 
@@ -51,6 +53,18 @@
             </if>
             <if test="condition.deptId != null and condition.deptId != ''">
                 and a.department_id = #{condition.deptId}
+            </if>
+            <if test="condition.deptIds != null and condition.deptIds.size() > 0">
+                and a.department_id in
+                <foreach collection="condition.deptIds" item="did" open="(" separator="," close=")">
+                    #{did}
+                </foreach>
+            </if>
+            <if test="condition.personName != null and condition.personName != ''">
+                and p.name like '%'||#{condition.personName}||'%'
+            </if>
+            <if test="condition.personId != null and condition.personId != ''">
+                and a.person_id = #{condition.personId}
             </if>
             <if test="condition.signDataContentNull == 'isnotnull'">
                 and a.sign_data_content is not null
@@ -70,8 +84,9 @@
     <!-- 查询列表 -->
     <select id="getUserInfoList" parameterType="com.renhang.iot.project.entity.param.QueryParam" 
     resultType="com.renhang.iot.project.entity.system.SUserInfo">
-       SELECT <include refid="Base_Column_List"/> ,d.name as deptName FROM S_USER_INFO a
+       SELECT <include refid="Base_Column_List"/> ,d.name as deptName, p.name as personName FROM S_USER_INFO a
        left join S_DEPARTMENT_INFO d on(a.department_id=d.id)
+       left join s_person_info p on(a.person_id=p.id)
         <where>
            <if test="condition.userName != null and condition.userName != ''">
                 and a.user_name like '%'||#{condition.userName}||'%' 
@@ -81,6 +96,18 @@
             </if>
             <if test="condition.deptId != null and condition.deptId != ''">
                 and a.department_id = #{condition.deptId}
+            </if>
+            <if test="condition.deptIds != null and condition.deptIds.size() > 0">
+                and a.department_id in
+                <foreach collection="condition.deptIds" item="did" open="(" separator="," close=")">
+                    #{did}
+                </foreach>
+            </if>
+            <if test="condition.personName != null and condition.personName != ''">
+                and p.name like '%'||#{condition.personName}||'%'
+            </if>
+            <if test="condition.personId != null and condition.personId != ''">
+                and a.person_id = #{condition.personId}
             </if>
             <if test="condition.signDataContentNull == 'isnotnull'">
                 and a.sign_data_content is not null
